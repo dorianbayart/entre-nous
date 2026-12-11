@@ -503,11 +503,12 @@ test('donations: a link in the settings and on the landing page', { timeout: 60_
   assert.equal(await link.getAttribute('href'), 'https://liberapay.com/0xdba/donate');
   await d.context.close();
 
-  // the landing page: Liberapay and GitHub Sponsors (its gauge needs a goal set on Liberapay)
+  // the landing page: Liberapay, Ko-fi and GitHub Sponsors (its gauge needs a goal set on Liberapay)
   const root = APP.replace(/app\/$/, '');
   for (const [path, name] of [['fr/', 'Faire un don sur Liberapay'], ['en/', 'Donate on Liberapay']]) {
     const html = await (await fetch(root + path)).text();
-    assert.ok(html.includes(name) && html.includes('https://github.com/sponsors/dorianbayart'), path);
+    assert.ok(html.includes(name) && html.includes('https://ko-fi.com/0xdba')
+      && html.includes('https://github.com/sponsors/dorianbayart'), path);
   }
   assert.ok([200, 404].includes((await fetch(root + 'funding.json')).status));
   assert.deepEqual(problems, []);

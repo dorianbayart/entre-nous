@@ -1,6 +1,9 @@
 # Nouveautés
 [English](CHANGELOG.en.md)
 
+## 0.1.62 — 2026-12-11
+- Faire un don sur Ko-fi.
+
 ## 0.1.61 — 2026-11-26
 - Envoi plus fiable de nombreux fichiers.
 

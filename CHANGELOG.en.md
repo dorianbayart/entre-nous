@@ -1,6 +1,9 @@
 # What's new
 [Français](CHANGELOG.md)
 
+## 0.1.62 — 2026-12-11
+- Donate on Ko-fi.
+
 ## 0.1.61 — 2026-11-26
 - More reliable sending of many files.
 
