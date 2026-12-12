@@ -52,11 +52,17 @@ coupure, suppression pendant un envoi, retrait d'un appareil, mode local (avec u
 Les images de la documentation (`docs/images/`) se refont avec `npm run screenshots` (relais lancé,
 Chrome et ffmpeg) : trois appareils de démonstration dans Chrome, dont un Mac dont le pont natif est
 simulé ; captures, mises en scène et animation. Il refait aussi celles de la page d'accueil du relais
-(`web/public/images/` : les trois appareils en clair et en sombre, l'animation en WebP). Il tourne
+(`web/public/images/` : les trois appareils, l'animation en vidéo MP4 et les captures de la FAQ, chacune
+en clair et en sombre). Il tourne
 en français puis en anglais : les images anglaises finissent par `-en`
 (`node scripts/screenshots.mjs en` pour une seule langue). Les schémas SVG (`chiffrement.svg`,
 `reseau.svg` et leurs versions `-en.svg`) sont écrits à la main ; la page d'accueil les reprend,
 copiés à la construction (`build.mjs`).
+Les schémas mermaid de la documentation, que GitHub dessine lui-même, sont dessinés pour le site
+par `node scripts/diagrams.mjs` (Chrome) : un SVG par schéma, clair et sombre dans le même fichier,
+dans `docs/images/schemas/`, nommé d'après son code. À relancer après avoir modifié un schéma
+(la construction signale un schéma manquant). Les images d'aperçu des liens partagés (`web/public/images/partage.jpg` et `partage-en.jpg`,
+1200 × 630) se refont ensuite avec `node scripts/og.mjs`.
 
 ### Langues
 
@@ -69,6 +75,13 @@ Les applis de bureau reçoivent la langue de l'interface (`setLang`) pour le men
 La page d'accueil existe en deux fichiers, `web/public/index.html` (français) et
 `web/public/en/index.html` : `/` sert l'une ou l'autre selon `Accept-Language`, `/fr/` et `/en/`
 les servent directement. La documentation anglaise est dans `docs/en/` et `README.en.md`.
+
+Les autres pages du site sont générées par `web/site.mjs` à la construction, dans les deux langues :
+Nouveautés (depuis le changelog), la documentation (`docs/*.md` et `docs/en/*.md`, liens et ancres
+réécrits pour le site), les articles de `web/site/` (comparatif, alternatives à AirDrop et à
+Pushbullet, ligne de commande, auto-hébergement), la page 404, `robots.txt` et `sitemap.xml`.
+Chaque page a son adresse canonique et celle de sa traduction ; `SITE_URL` change l'adresse publique
+(par défaut celle du relais public). Le comparatif est daté : à revérifier quand un outil change.
 
 Les tests d'interface (`test/ui/`) ouvrent l'appli servie par le relais dans plusieurs profils Chrome
 (un par appareil, dont un téléphone Android simulé) : note, confirmations, envoi en cours et

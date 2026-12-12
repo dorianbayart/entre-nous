@@ -1,8 +1,8 @@
 # Using Entre Nous
 [Français](../utilisation.md)
 
-Copy on one device, paste on another. No account: your devices form a **group**, paired by
-QR code.
+Copy on one device, paste on another. No account: your devices form a **group**:
+you pair them by scanning a QR code.
 
 ```mermaid
 flowchart LR
@@ -10,6 +10,15 @@ flowchart LR
   B --> C["3. Scan the QR code<br/>with the other device"]
   C --> D["4. Copy, paste"]
 ```
+
+- [1. Install](#1-install)
+- [2. Pair your devices](#2-pair-your-devices)
+- [3. Send](#3-send)
+- [4. Receive](#4-receive)
+- [5. Share with someone outside the group](#5-share-with-someone-outside-the-group)
+- [6. Group settings](#6-group-settings)
+- [7. Use your own server](#7-use-your-own-server)
+- [8. Losing or removing a device](#8-losing-or-removing-a-device)
 
 ## 1. Install
 
@@ -77,8 +86,8 @@ history as a single item, with all its subfolders.
 
 - **Mac, Linux, Windows, Android**: whatever arrives goes straight into the clipboard. Just
   paste. A file received on a computer can also be pasted in the file manager.
-- **iPhone**: tap **Copy** on the item (iOS doesn't allow writing to the clipboard without a
-  user gesture).
+- **iPhone**: tap **Copy** on the item (iOS doesn't let an app fill the clipboard unless you tap a
+  button).
 - **History**: everything that was shared stays available on every device until it expires:
   **Copy**, **Save**, **Share**, or **Delete** (for everyone: the confirmation reads
   **Delete everywhere**). **Delete all** clears the history and the note.
@@ -180,7 +189,7 @@ still being sent.
 
 The magnifier at the top opens the search (⌘F or Ctrl+F on a computer). Type a few letters: the
 history only shows the items holding them, in their text, the file name, the start of a text file
-or the device name. Accents and case do not matter. The chips under the field show only one type:
+or the device name. Accents and case do not matter. The buttons under the field (texts, links…) show only one type:
 texts, links, images, videos, audio, documents or folders. A folder is found by its name, not by
 the files inside it.
 
@@ -235,12 +244,12 @@ Any device in the group can change them:
 | Keep on the server for | 10 min, 1 h, 24 h (default), 7 days; after that, everything is deleted |
 | History size | 1, 10 (default) or unlimited |
 | Share automatically up to | 1 MB (default), 10 MB, 100 MB |
-| Local network only | content goes straight from one device to another, never through the relay server |
+| Local network only | content goes straight from one device to another, never through the server |
 
 **Direct transfers**: when two devices are on the same network, content goes from one to the
 other without the internet, automatically ("· direct to Pixel" is shown). With **Local network
 only**, an item is only available while its sender is connected on the same network; once the
-setting is turned off, **Send to server** lets you hand it over to the relay, manually.
+setting is turned off, **Send to server** lets you hand it over to the server, manually.
 
 **Language**: the app follows the language of your system or browser (French or English, and
 English for any other language); you can change it in **Settings → Language**.
@@ -248,7 +257,7 @@ English for any other language); you can change it in **Settings → Language**.
 ## 7. Use your own server
 
 In the apps: **Settings → Server → Server address**, then **Change server**.
-See [deployment.md](deployment.md) to host a relay server.
+To host your own server: [Host your Entre Nous server](deployment.md).
 
 ## 8. Losing or removing a device
 

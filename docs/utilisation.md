@@ -1,8 +1,8 @@
 # Utiliser Entre Nous
 [English](en/usage.md)
 
-Copie sur un appareil, colle sur un autre. Pas de compte : tes appareils forment un **groupe**,
-associé par QR code.
+Copie sur un appareil, colle sur un autre. Pas de compte : tes appareils forment un **groupe** :
+tu les associes en scannant un QR code.
 
 ```mermaid
 flowchart LR
@@ -10,6 +10,15 @@ flowchart LR
   B --> C["3. Scanne le QR code<br/>avec l'autre appareil"]
   C --> D["4. Copie, colle"]
 ```
+
+- [1. Installer](#1-installer)
+- [2. Associer tes appareils](#2-associer-tes-appareils)
+- [3. Envoyer](#3-envoyer)
+- [4. Recevoir](#4-recevoir)
+- [5. Partager avec quelqu'un hors du groupe](#5-partager-avec-quelquun-hors-du-groupe)
+- [6. Réglages du groupe](#6-réglages-du-groupe)
+- [7. Utiliser ton propre serveur](#7-utiliser-ton-propre-serveur)
+- [8. Perdre ou retirer un appareil](#8-perdre-ou-retirer-un-appareil)
 
 ## 1. Installer
 
@@ -51,12 +60,12 @@ Tu peux créer d'autres groupes (un pour la famille, un pour le travail) : ils s
 - **Note** : le champ texte en haut se synchronise à chaque frappe sur tous les appareils.
   **Envoyer** l'ajoute à l'historique, la note restant en place.
 - **Pause** (ordinateurs) : bouton ⏸ ou menu de l'icône. Plus rien n'est lu ni envoyé tout seul
-  tant que la pause dure ; les copies faites pendant ce temps ne partent jamais. Pour envoyer
+  tant que la pause dure ; les copies faites pendant ce temps ne sont jamais envoyées. Pour envoyer
   quand même ce que tu viens de copier : **Envoyer le presse-papier** (ou Cmd/Ctrl+V dans la
   fenêtre), comme quand le partage automatique est désactivé dans les Réglages (le bouton ⏸
   disparaît alors).
 - **Limite du partage automatique** (réglage du groupe, 1 Mo par défaut) : au-delà, le contenu
-  n'est pas envoyé tout seul, passe par **Fichier**. Un envoi manuel n'a pas de limite.
+  n'est pas envoyé tout seul : passe par **Fichier**. Un envoi manuel n'a pas de limite.
 
 ### Envoyer un dossier
 
@@ -65,11 +74,11 @@ dans l'appli Android, ou glisse-le dans la fenêtre (sur Mac, sur l'icône de la
 aussi). Il arrive dans l'historique en un seul élément, avec tous ses sous-dossiers.
 
 - **Plus de 10 fichiers ou plus de 40 Mo** : l'appli te montre d'abord ce qu'il contient, et la
-  place libre sur le serveur ; **Envoyer** le fait partir.
-- **Copié dans le Finder ou l'Explorateur** : un petit dossier part tout seul, comme un fichier ;
+  place libre sur le serveur ; **Envoyer** l'envoie.
+- **Copié dans le Finder ou l'Explorateur** : un petit dossier est envoyé tout seul, comme un fichier ;
   un plus gros attend ton accord (une notification te prévient).
 - **Fichiers système** (.DS_Store, Thumbs.db, desktop.ini) : laissés de côté. Les autres fichiers
-  cachés partent.
+  cachés sont envoyés.
 - **Aperçus** : l'appareil qui envoie prépare un aperçu de chaque photo, vidéo et PDF ; pour un gros
   dossier, ça prend quelques secondes (« Préparation » au-dessus de l'historique).
 - Un iPhone, ou le navigateur d'un téléphone, ne sait pas choisir un dossier : il les reçoit, mais
@@ -79,7 +88,7 @@ aussi). Il arrive dans l'historique en un seul élément, avec tous ses sous-dos
 
 - **Mac, Linux, Windows, Android** : ce qui arrive est mis directement dans le presse-papier.
   Colle. Un fichier reçu par un ordinateur se colle aussi dans le gestionnaire de fichiers.
-- **iPhone** : touche **Copier** sur l'élément (iOS n'autorise pas l'écriture sans geste).
+- **iPhone** : touche **Copier** sur l'élément (iOS ne laisse pas une appli remplir le presse-papier sans que tu touches un bouton).
 - **Historique** : tout ce qui a été partagé reste disponible jusqu'à expiration, sur tous les
   appareils : **Copier**, **Enregistrer**, **Partager**, ou **Supprimer** (pour tous : la
   confirmation dit « Supprimer partout »). **Tout supprimer** vide l'historique et la note.
@@ -121,7 +130,7 @@ clavier) passent d'un élément à l'autre ; Échap ferme.
   d'une vidéo, la durée d'un fichier audio, la première page et le nombre de pages d'un PDF, les
   premiers mots d'un texte. L'appareil qui envoie les prépare et les joint,
   chiffrés, à l'élément ; le serveur n'en voit rien. Un aperçu ne garde aucune métadonnée de la
-  photo (lieu, appareil) ; le fichier lui-même part tel quel. En mode « Réseau local uniquement »,
+  photo (lieu, appareil) ; le fichier lui-même est envoyé tel quel. En mode « Réseau local uniquement »,
   rien de tout ça ne passe par le serveur : l'élément s'affiche sans aperçu.
 - **Photo** : tu la vois en grand tout de suite, sans la télécharger. Elle ne se télécharge que si
   tu la copies ou l'enregistres. JPEG, PNG, GIF, WebP, AVIF et SVG ont un aperçu depuis tous les
@@ -189,7 +198,7 @@ dossier. On peut le parcourir pendant qu'il est encore en cours d'envoi.
 La loupe, en haut, ouvre la recherche (⌘F ou Ctrl+F sur ordinateur). Tape quelques lettres :
 l'historique n'affiche plus que les éléments qui les contiennent, dans leur texte, le nom du
 fichier, le début d'un fichier texte ou le nom de l'appareil. Les accents et les majuscules ne
-comptent pas. Les puces sous le champ n'affichent qu'un type : textes, liens, images, vidéos,
+comptent pas. Les boutons sous le champ (textes, liens…) n'affichent qu'un type : textes, liens, images, vidéos,
 audio, documents ou dossiers. Un dossier se trouve par son nom, pas par les fichiers qu'il contient.
 
 Sur ordinateur, les flèches choisissent un résultat et Entrée le copie. Échap efface, puis ferme la
@@ -219,7 +228,7 @@ vidéo, écouter la musique ou télécharger le fichier.
 Pour récupérer les photos d'une soirée ou les fichiers d'un collègue, touche l'icône **Recevoir des
 fichiers** en haut de l'écran. Un lien et son QR code s'affichent tout de suite, valables 24 heures.
 La personne l'ouvre dans son navigateur, sans compte ni installation, écrit son prénom si elle veut,
-et choisit ses fichiers : chacun part dès qu'il est choisi, et arrive dans l'historique de tous tes
+et choisit ses fichiers : chacun est envoyé dès qu'il est choisi, et arrive dans l'historique de tous tes
 appareils.
 
 - **Message** : facultatif, il s'affiche sur la page (« Les photos de samedi »).
@@ -244,12 +253,12 @@ Modifiables par n'importe quel appareil du groupe :
 | Durée de conservation sur le serveur | 10 min, 1 h, 24 h (défaut), 7 jours ; passé ce délai, tout s'efface |
 | Taille de l'historique | 1, 10 (défaut) ou illimitée |
 | Partage automatique jusqu'à | 1 Mo (défaut), 10 Mo, 100 Mo |
-| Réseau local uniquement | le contenu passe directement d'un appareil à l'autre, jamais par le serveur relais |
+| Réseau local uniquement | le contenu passe directement d'un appareil à l'autre, jamais par le serveur |
 
 **Transferts directs** : quand deux appareils sont sur le même réseau, le contenu passe de l'un à
 l'autre sans internet, automatiquement (« · en direct vers Pixel » s'affiche). Avec **Réseau local
 uniquement**, un élément n'est disponible que tant que son expéditeur est connecté sur le même
-réseau ; une fois le réglage désactivé, **Envoyer au serveur** permet de le confier au relais, à la main.
+réseau ; une fois le réglage désactivé, **Envoyer au serveur** permet de le confier au serveur, à la main.
 
 **Langue** : l'appli suit la langue du système ou du navigateur (français ou anglais, l'anglais
 pour les autres langues) ; **Réglages → Langue** permet de la changer.
@@ -257,7 +266,7 @@ pour les autres langues) ; **Réglages → Langue** permet de la changer.
 ## 7. Utiliser ton propre serveur
 
 Dans les applis : **Réglages → Serveur → Adresse du serveur**, puis **Changer de serveur**.
-Voir [deploiement.md](deploiement.md) pour héberger un serveur relais.
+Pour héberger ton propre serveur : [Héberger ton serveur Entre Nous](deploiement.md).
 
 ## 8. Perdre ou retirer un appareil
 

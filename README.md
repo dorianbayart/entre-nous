@@ -6,6 +6,15 @@
 Un presse-papier malin, partagé, multiplateforme, chiffré de bout en bout, éphémère, sans compte,
 sans trace.
 
+Tu copies un texte sur ton ordinateur : il est déjà sur ton téléphone. Tu prends une photo : elle
+t'attend sur ton Mac ou ton PC, en pleine qualité.
+
+**Télécharger :** [Android](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-android.apk) ·
+[Mac](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-mac.zip) ·
+[Windows](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-windows.exe) ·
+[Linux](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb) ([AppImage](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.AppImage)) ·
+iPhone et navigateur : [appli web](https://entrenous.0xdba.dev/app/) · [CLI](https://entrenous.0xdba.dev/cli/)
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/apercu-sombre.png">
@@ -49,9 +58,21 @@ Essayer : <https://entrenous.0xdba.dev>
 | Linux | zone de notification, partage automatique (Tauri) : `.deb`, `.AppImage` | **nouvelle, pas encore testée** |
 | Windows | zone de notification, partage automatique (Tauri) : installeur `.exe` | **nouvelle, pas encore testée** |
 | Navigateur | appli web, rien à installer | fonctionne |
-| Terminal | commande `entrenous`, pour les serveurs, les scripts et les agents d'IA (Node.js) | **nouveau** |
+| CLI | commande `entrenous`, pour les serveurs, les scripts et les agents d'IA (Node.js) | **nouveau** |
+
+## Et AirDrop, KDE Connect, LocalSend ?
+
+AirDrop et le presse-papiers universel sont faits pour les appareils Apple, à proximité. KDE Connect
+et LocalSend restent sur ton réseau local. Entre Nous relie tous tes appareils, quelle que soit leur
+marque, chez toi comme à distance, avec un historique commun chiffré de bout en bout.
+
+[Le comparatif](https://entrenous.0xdba.dev/comparatif/) (AirDrop, Quick Share, Lien avec Windows, KDE Connect, LocalSend,
+PairDrop, Pushbullet) · [Alternative à AirDrop](https://entrenous.0xdba.dev/alternative-airdrop/) ·
+[Alternative à Pushbullet](https://entrenous.0xdba.dev/alternative-pushbullet/)
 
 ## Documentation
+
+Aussi sur le site : <https://entrenous.0xdba.dev/docs/>.
 
 | | |
 |---|---|
@@ -94,7 +115,7 @@ Détails, proxy et réglages : [docs/deploiement.md](docs/deploiement.md).
 ## Comment ça marche, en bref
 
 <p align="center">
-  <img src="docs/images/chiffrement.svg" width="840" alt="Le contenu est chiffré sur le Mac ; le relais ne transporte que des données illisibles ; le téléphone le déchiffre">
+  <img src="docs/images/chiffrement.svg" width="840" alt="Le contenu est chiffré sur le Mac ; le serveur ne transporte que des données illisibles ; le téléphone le déchiffre">
 </p>
 <p align="center">
   <img src="docs/images/reseau.svg" width="840" alt="Sur le même Wi-Fi, le contenu passe en direct (WebRTC) ; ailleurs, par le relais, toujours chiffré">

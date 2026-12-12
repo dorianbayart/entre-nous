@@ -553,6 +553,52 @@ test('languages: English by the browser, French by the settings, the landing pag
   assert.deepEqual(problems, []);
 });
 
+test('site: one address per page, canonical links, sitemap, 404, compression, video', { timeout: 60_000 }, async () => {
+  const root = APP.replace(/app\/$/, '');
+  const get = (path, headers = {}) => fetch(root + path, { headers, redirect: 'manual' });
+  // pages in both languages, each pointing to itself and to the other one
+  for (const [fr, en] of [['fr/', 'en/'], ['comparatif/', 'en/compare/'], ['cli/', 'en/cli/'], ['auto-hebergement/', 'en/self-hosting/'],
+    ['docs/securite/', 'en/docs/security/'], ['nouveautes/', 'en/changelog/']]) {
+    for (const [path, other] of [[fr, en], [en, fr]]) {
+      const res = await get(path);
+      assert.equal(res.status, 200, path);
+      const html = await res.text();
+      assert.match(html, new RegExp(`<link rel="canonical" href="https://[^"]+/${path}">`), path);
+      assert.match(html, new RegExp(`hreflang="\\w\\w" href="https://[^"]+/${other}"`), path);
+    }
+  }
+  // the same page has one address
+  for (const [path, to] of [['fr', '/fr/'], ['index.html', '/fr/'], ['en/index.html', '/en/'], ['comparatif', '/comparatif/'], ['docs?x=1', '/docs/?x=1']]) {
+    const res = await get(path);
+    assert.equal(res.status, 301, path);
+    assert.equal(res.headers.get('location'), to, path);
+  }
+  // the documentation's diagrams are pictures, not code
+  const security = await (await get('docs/securite/')).text();
+  assert.match(security, /<img src="\/images\/schemas\/\w+\.svg"/);
+  assert.doesNotMatch(security, /language-mermaid/);
+  const sitemap = await (await get('sitemap.xml')).text();
+  assert.ok(sitemap.includes('/alternative-airdrop/') && sitemap.includes('/en/docs/usage/'));
+  assert.match(await (await get('robots.txt')).text(), /Sitemap: https:\/\/.+\/sitemap\.xml/);
+  // an unknown page: a page that leads home, not indexed
+  const missing = await get('nowhere/');
+  assert.equal(missing.status, 404);
+  assert.match(await missing.text(), /noindex[\s\S]*href="\/fr\/"/);
+  // the app and the pages of a share link are not for search engines
+  assert.equal((await get('app/')).headers.get('x-robots-tag'), 'noindex');
+  assert.equal((await get('s/')).headers.get('x-robots-tag'), 'noindex');
+  // text compressed, pictures and videos kept in the cache, videos by byte ranges (Safari)
+  const packed = await get('fr/', { 'Accept-Encoding': 'gzip' });
+  assert.equal(packed.headers.get('content-encoding'), 'gzip');
+  assert.match(await packed.text(), /<html lang="fr">/); // fetch unpacks it
+  const video = await get('images/demo.mp4', { Range: 'bytes=0-99' });
+  assert.equal(video.status, 206);
+  assert.match(video.headers.get('content-range'), /^bytes 0-99\/\d+$/);
+  assert.equal((await video.arrayBuffer()).byteLength, 100);
+  assert.match(video.headers.get('cache-control'), /max-age=/);
+  assert.deepEqual(problems, []);
+});
+
 const FIXTURES = new URL('./fixtures/', import.meta.url).pathname;
 
 test('previews: tiles, image, Markdown (safe), text, streamed video, deletion', { timeout: 120_000 }, async () => {

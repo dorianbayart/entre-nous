@@ -127,7 +127,7 @@ Rien n'est jamais remplacé : un fichier qui existe déjà donne `nom (2).pdf`, 
 `-o` qui existe déjà est une erreur, sauf avec `--force`. Le chemin du fichier enregistré s'affiche
 sur la sortie standard.
 
-**Un dossier** part en un seul élément, avec ses sous-dossiers (`entrenous send ~/Photos/Vacances/`),
+**Un dossier** est envoyé en un seul élément, avec ses sous-dossiers (`entrenous send ~/Photos/Vacances/`),
 sans ses fichiers système (.DS_Store, Thumbs.db). `get` le recrée de la même façon : `Vacances`, ou
 `Vacances (2)` s'il existe ; `-o -` l'écrit en ZIP sur la sortie standard
 (`entrenous get -o - > vacances.zip`).

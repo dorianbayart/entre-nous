@@ -1,6 +1,9 @@
 # What's new
 [Français](CHANGELOG.md)
 
+## 0.1.64 — 2026-12-12
+- Comparison and documentation on the website.
+
 ## 0.1.62 — 2026-12-11
 - Donate on Ko-fi.
 
@@ -8,7 +11,7 @@
 - More reliable sending of many files.
 
 ## 0.1.59 — 2026-11-26
-- The CLI installs with Homebrew.
+- The entrenous command installs with Homebrew.
 
 ## 0.1.58 — 2026-11-26
 - Donation gauge on the home page.
@@ -20,13 +23,13 @@
 - An Open button on every file.
 
 ## 0.1.55 — 2026-11-26
-- Fix: the Mac, Linux and Windows apps no longer get stuck on their logo when the keychain is locked; a Try again button shows.
+- The Mac, Linux and Windows apps no longer get stuck on their logo when the keychain is locked; a Try again button shows.
 
 ## 0.1.54 — 2026-11-26
 - Audio player: previous, next and repeat.
 
 ## 0.1.53 — 2026-11-26
-- Fix: the history stays where it was when coming back from another page or a preview.
+- The history stays where it was when coming back from another page or a preview.
 
 ## 0.1.52 — 2026-11-26
 - Open a received link, show a text as a QR code.
@@ -35,19 +38,19 @@
 - Pin an item to the top of the history.
 
 ## 0.1.50 — 2026-11-25
-- Fix: your clipboard is sent even when no other device is connected.
+- Your clipboard is sent even when no other device is connected.
 
 ## 0.1.49 — 2026-11-24
 - Link to receive files from someone outside the group.
 
 ## 0.1.48 — 2026-11-24
-- Fix: read receipts also show on the receiving device in a group of two.
+- Read receipts also show on the receiving device in a group of two.
 
 ## 0.1.47 — 2026-11-24
 - Search and filters in your history.
 
 ## 0.1.46 — 2026-11-24
-- Fix: "Offline" shows when the network is down, and a note is no longer sent twice.
+- "Offline" shows when the network is down, and a note is no longer sent twice.
 
 ## 0.1.45 — 2026-11-24
 - Delivery and read receipts.
@@ -59,7 +62,7 @@
 - Share links for people outside the group.
 
 ## 0.1.42 — 2026-11-24
-- Fix: thumbnails of files shared from Android are now generated correctly.
+- Thumbnails of files shared from Android are now generated correctly.
 
 ## 0.1.40 — 2026-11-24
 - A thumbnail lets you preview images without downloading them.

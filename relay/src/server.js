@@ -5,6 +5,8 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import zlib from 'node:zlib';
 import { WebSocketServer } from 'ws';
 import { startRedis } from './redis-process.js';
 import { Store } from './store.js';
@@ -21,6 +23,9 @@ const PUBLIC_DIR = env.PUBLIC_DIR || fileURLToPath(new URL('../public', import.m
 const RELEASES = env.RELEASES ?? 'dorianbayart/entre-nous';
 // Liberapay account whose donations the landing page shows ("off": none)
 const LIBERAPAY = env.LIBERAPAY ?? '0xdba';
+
+const brotli = promisify(zlib.brotliCompress);
+const gzip = promisify(zlib.gzip);
 
 const CHUNK_MAX = 1024 * 1024 + 128 * 1024; // 1 MiB of plaintext + padding and tag
 const META_MAX = 512 * 1024;
@@ -161,6 +166,9 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.mp4': 'video/mp4',
+  '.xml': 'application/xml; charset=utf-8',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
 };
@@ -253,11 +261,15 @@ async function serveStatic(req, res) {
     res.writeHead(302, { Location: `https://github.com/${RELEASES}/releases/latest/download/${download[1]}` }).end();
     return;
   }
-  if (['/app', '/s', '/r', '/fr', '/en', '/nouveautes', '/en/changelog'].includes(url.pathname)) {
-    res.writeHead(301, { Location: url.pathname + '/' }).end();
+  let path = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
+  // one address per page: /x/index.html and /x go to /x/ (search engines see no duplicates)
+  // (the French landing page is index.html, at /fr/)
+  let dir = path.endsWith('/index.html') ? path.slice(0, -'index.html'.length) : !extname(path) && !path.endsWith('/') ? path + '/' : null;
+  if (dir === '/') dir = '/fr/';
+  if (dir && (await isFile(join(PUBLIC_DIR, dir === '/fr/' ? '/' : dir, 'index.html')))) {
+    res.writeHead(301, { Location: dir + url.search }).end();
     return;
   }
-  let path = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
   // landing page: / in the visitor's language, /fr/ and /en/ in theirs (index.html is French)
   const negotiated = path === '/';
   if (negotiated) path = landingLang(req.headers['accept-language']) === 'fr' ? '/' : '/en/';
@@ -268,35 +280,110 @@ async function serveStatic(req, res) {
     res.writeHead(403).end();
     return;
   }
-  try {
-    if (!(await stat(file)).isFile()) throw new Error('not a file');
-  } catch {
-    // The app (/app/) is a single page; anything else unknown is a 404.
-    if (!path.startsWith('/app/')) {
-      res.writeHead(404, { ...securityHeaders(req), 'Content-Type': 'text/plain; charset=utf-8' }).end('Introuvable');
-      return;
+  let status = 200;
+  if (!(await isFile(file))) {
+    // The app (/app/) is a single page; anything else unknown is a 404, with a page that leads home.
+    if (path.startsWith('/app/')) file = join(PUBLIC_DIR, 'app', 'index.html');
+    else {
+      status = 404;
+      // under /en/, the page in English
+      file = join(PUBLIC_DIR, path.startsWith('/en/') && (await isFile(join(PUBLIC_DIR, 'en', '404.html'))) ? 'en' : '', '404.html');
+      if (!(await isFile(file))) {
+        res.writeHead(404, { ...securityHeaders(req), 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');
+        return;
+      }
     }
-    file = join(PUBLIC_DIR, 'app', 'index.html');
   }
   try {
-    const body = await readFile(file);
-    const etag = '"' + createHash('sha256').update(body).digest('base64url').slice(0, 22) + '"';
+    const { body, etag } = await readStatic(file);
+    const type = MIME[extname(file)] || 'application/octet-stream';
+    const encoding = COMPRESSIBLE.test(type) ? acceptedEncoding(req.headers['accept-encoding']) : null;
+    // each encoding is its own representation: its own tag
+    const tag = encoding ? etag.slice(0, -1) + '-' + encoding + '"' : etag;
+    const vary = [negotiated && 'Accept-Language', COMPRESSIBLE.test(type) && 'Accept-Encoding'].filter(Boolean).join(', ');
     const headers = {
       ...securityHeaders(req),
-      'Content-Type': MIME[extname(file)] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
-      ...(negotiated ? { Vary: 'Accept-Language' } : {}),
-      'Content-Length': body.length,
-      ETag: etag,
+      'Content-Type': type,
+      // pictures a day; the site's style, scripts and icon 12 hours; the pages, the app and the rest
+      // checked every time (a new version shows at once)
+      'Cache-Control': /^\/(images|docs\/images)\//.test(path)
+        ? 'public, max-age=86400'
+        : /^\/(landing\.(css|js)|site\.js|platform\.js|favicon\.(ico|svg))$/.test(path)
+          ? 'public, max-age=43200'
+          : 'no-cache',
+      ...(vary ? { Vary: vary } : {}),
+      // the app and the pages of a share link or a file request are not for search engines
+      ...(/^\/(app|s|r)\//.test(path) ? { 'X-Robots-Tag': 'noindex' } : {}),
+      ETag: tag,
     };
-    if (req.headers['if-none-match'] === etag) {
+    if (status === 200 && req.headers['if-none-match'] === tag) {
       res.writeHead(304, headers).end();
       return;
     }
-    res.writeHead(200, headers).end(req.method === 'HEAD' ? undefined : body);
+    if (encoding) {
+      const packed = await compressed(file, etag, body, encoding);
+      res.writeHead(status, { ...headers, 'Content-Encoding': encoding, 'Content-Length': packed.length });
+      res.end(req.method === 'HEAD' ? undefined : packed);
+      return;
+    }
+    // byte ranges: Safari plays a video only from a server that serves them
+    const range = status === 200 && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+    if (range && (range[1] || range[2])) {
+      const size = body.length;
+      const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      if (start >= size || start > end) {
+        res.writeHead(416, { ...headers, 'Content-Range': `bytes */${size}` }).end();
+        return;
+      }
+      res.writeHead(206, { ...headers, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+      res.end(req.method === 'HEAD' ? undefined : body.subarray(start, end + 1));
+      return;
+    }
+    res.writeHead(status, { ...headers, 'Accept-Ranges': 'bytes', 'Content-Length': body.length });
+    res.end(req.method === 'HEAD' ? undefined : body);
   } catch {
     res.writeHead(404).end();
   }
+}
+
+async function isFile(file) {
+  try {
+    return (await stat(file)).isFile();
+  } catch {
+    return false;
+  }
+}
+
+// Static files: read once per change (mtime), compressed once per encoding.
+const COMPRESSIBLE = /^(text\/|application\/(json|javascript|xml|manifest\+json)|image\/svg\+xml)/;
+const statics = new Map(); // file -> { mtime, body, etag, packed: { br?, gzip? } }
+
+async function readStatic(file) {
+  const { mtimeMs } = await stat(file);
+  const known = statics.get(file);
+  if (known && known.mtime === mtimeMs) return known;
+  const body = await readFile(file);
+  const etag = '"' + createHash('sha256').update(body).digest('base64url').slice(0, 22) + '"';
+  const entry = { mtime: mtimeMs, body, etag, packed: {} };
+  statics.set(file, entry);
+  return entry;
+}
+
+function acceptedEncoding(header = '') {
+  const accepted = header.split(',').map((part) => part.trim().split(';')[0].toLowerCase());
+  return accepted.includes('br') ? 'br' : accepted.includes('gzip') ? 'gzip' : null;
+}
+
+async function compressed(file, etag, body, encoding) {
+  const entry = statics.get(file);
+  if (entry?.etag === etag && entry.packed[encoding]) return entry.packed[encoding];
+  const packed =
+    encoding === 'br'
+      ? await brotli(body, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: body.length } })
+      : await gzip(body, { level: 9 });
+  if (entry?.etag === etag) entry.packed[encoding] = packed;
+  return packed;
 }
 
 // ---------------------------------------------------------------- websocket protocol

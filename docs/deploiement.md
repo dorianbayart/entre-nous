@@ -3,7 +3,7 @@
 
 Le relais est un seul conteneur Docker (Node + Redis en mémoire). Il sert aussi la page d'accueil
 et l'appli web (`/app/`) ; les applis se téléchargent depuis les releases GitHub. Il ne voit que des données
-chiffrées (voir [securite.md](securite.md)), mais l'héberger soi-même permet de ne dépendre de
+chiffrées (voir [la page Sécurité](securite.md)), mais l'héberger soi-même permet de ne dépendre de
 personne et de garder les métadonnées (adresses IP, heures d'envoi) chez soi.
 
 - [Ce qu'il faut](#ce-quil-faut)
@@ -11,7 +11,7 @@ personne et de garder les métadonnées (adresses IP, heures d'envoi) chez soi.
 - [HTTPS : le reverse proxy](#https--le-reverse-proxy)
 - [Réglages](#réglages)
 - [Faire pointer les applis sur ton relais](#faire-pointer-les-applis-sur-ton-relais)
-- [Proposer les applis au téléchargement](#proposer-les-applis-au-téléchargement)
+- [Les applis à télécharger](#les-applis-à-télécharger)
 - [Un relais à la maison](#un-relais-à-la-maison)
 - [Mettre à jour](#mettre-à-jour)
 
@@ -161,7 +161,7 @@ Les applis exigent un relais en HTTPS (sauf `http://127.0.0.1` pour le développ
 
 Les boutons de la page d'accueil pointent vers la dernière release GitHub
 (`…/releases/latest/download/Entre-Nous-mac.zip`, etc.), que la CI publie à chaque push sur
-`master` (voir [developpement.md](developpement.md)). Les anciennes adresses `/download/…` du relais
+`master` (voir [Développer Entre Nous](developpement.md)). Les anciennes adresses `/download/…` du relais
 y redirigent.
 
 Pour distribuer tes propres applis (un autre relais intégré, ta propre clé Android), publie-les

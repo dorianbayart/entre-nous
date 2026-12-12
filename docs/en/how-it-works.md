@@ -14,7 +14,7 @@ they're on the same network.
 - [History, expiry, note](#history-expiry-note)
 - [Relay protocol](#relay-protocol)
 
-Security (algorithms, keys, what the server sees) is covered in detail in [security.md](security.md).
+Security (algorithms, keys, what the server sees) is covered in detail on [the Security page](security.md).
 
 ## The building blocks
 
@@ -101,7 +101,7 @@ sequenceDiagram
 ## Local mode: direct on the same network
 
 When two devices in the group are on the same network, content goes **straight from one to the
-other** over WebRTC, without going through the internet. It's transparent: nothing to set up.
+other** over WebRTC, without going through the internet. There's nothing to set up.
 
 ![On the same Wi-Fi, content goes direct; elsewhere, through the relay, always encrypted](../images/reseau-en.svg)
 
@@ -127,7 +127,7 @@ sequenceDiagram
 
 - **No STUN or TURN server**: only local network addresses are exchanged, so the link can only
   be made locally, never through a third party or across the internet.
-- **The relay acts as a switchboard**: it passes along the connection setup messages (encrypted,
+- **The relay puts the devices in touch**: it passes along the messages that let them find each other (encrypted,
   never stored) and keeps the history and the group's state. It's still needed in local mode,
   at least for the announcements.
 - **What goes over the link**: exactly the same encrypted chunks as on the relay, served by the

@@ -5,7 +5,11 @@ WORKDIR /build
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/ ./
+# the documentation, also published on the site (/docs/, /en/docs/), and its schemas
+COPY docs/*.md /docs/
+COPY docs/en/ /docs/en/
 COPY docs/images/chiffrement.svg docs/images/reseau.svg docs/images/chiffrement-en.svg docs/images/reseau-en.svg /docs/images/
+COPY docs/images/schemas/ /docs/images/schemas/
 # the changelog: what's new in the apps, the site's "What's new" pages
 COPY CHANGELOG.md CHANGELOG.en.md /
 COPY scripts/changelog.mjs /scripts/

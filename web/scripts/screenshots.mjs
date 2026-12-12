@@ -198,7 +198,27 @@ async function invite(host, open) {
   await host.locator('section.main').waitFor();
 }
 
-const shot = (page) => page.screenshot({ type: 'png' });
+/** Every screenshot is also taken in the dark theme: the landing page shows the one that matches. */
+const DARK = new Map(); // light screenshot → the same, dark
+const repaint = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+async function shot(page) {
+  const light = await page.screenshot({ type: 'png' });
+  // colours change at once, no transition caught half-way
+  const still = await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await repaint(page);
+  DARK.set(light, await page.screenshot({ type: 'png' }));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await repaint(page);
+  await still.evaluate((el) => el.remove());
+  return light;
+}
+/** A state of the film (or a still) with the dark screenshots. */
+const darkState = (state) => {
+  const s = { ...state };
+  for (const slot of SLOTS) for (const f of [slot, slot + 'Next']) if (s[f]) s[f] = DARK.get(s[f]) ?? s[f];
+  return s;
+};
 
 /** Opens the preview of the item named `name` (its tile), and waits until it is drawn. */
 async function openPreview(page, name) {
@@ -531,8 +551,8 @@ async function composer(theme, scale) {
 }
 
 /** Two screenshots side by side, under a title (documentation). */
-function pair({ title, left, right, leftLabel, rightLabel, leftPhone = false }) {
-  const p = PALETTE.light;
+function pair({ title, left, right, leftLabel, rightLabel, leftPhone = false, theme = 'light' }) {
+  const p = PALETTE[theme];
   const pane = (png, label, isPhone) =>
     isPhone
       ? `<div class="col"><div class="frame"><div class="island"></div>${STATUSBAR}<img class="ph" src="${dataUrl(png)}"></div><div class="label">${label}</div></div>`
@@ -544,7 +564,7 @@ function pair({ title, left, right, leftLabel, rightLabel, leftPhone = false }) 
     h1 { margin: 0; padding: 30px 0 0; text-align: center; font-size: 30px; letter-spacing: -.02em; font-weight: 750; height: 80px; box-sizing: border-box; }
     .row { display: flex; align-items: center; justify-content: center; gap: 90px; height: 700px; }
     .col { display: flex; flex-direction: column; align-items: center; }
-    .win { width: 360px; height: 576px; border-radius: 14px; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 24px 60px rgba(0,0,0,.16); }
+    .win { width: 360px; height: 576px; border-radius: 14px; box-shadow: 0 0 0 1px ${theme === 'dark' ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.08)'}, 0 24px 60px rgba(0,0,0,.16); }
     .frame { position: relative; padding: 9px; border-radius: 46px; background: ${p.frame}; box-shadow: 0 0 0 2px #3a3a38, 0 24px 60px rgba(0,0,0,.2); }
     .ph { display: block; width: 262px; height: 567px; border-radius: 0 0 38px 38px; }
     .statusbar { width: 262px; height: 30px; border-radius: 38px 38px 0 0; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box;
@@ -561,6 +581,14 @@ function pair({ title, left, right, leftLabel, rightLabel, leftPhone = false }) 
 }
 
 const docs = await (await browser.newContext({ viewport: { width: 900, height: 780 }, deviceScaleFactor: 2 })).newPage();
+/** Where a dark still waits before it is made lighter for the landing page. */
+const darkPng = (name) => join(tmpdir(), `entrenous-${name}-sombre.png`);
+/** A pair for the documentation (light), and its dark twin for the landing page. */
+async function pairs(options, name) {
+  await renderPair(pair(options), file(OUT, name, '.png'));
+  const dark = { ...options, theme: 'dark', left: DARK.get(options.left) ?? options.left, right: DARK.get(options.right) ?? options.right };
+  await renderPair(pair(dark), darkPng(name));
+}
 async function renderPair(html, file) {
   await docs.setContent(html);
   await docs.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
@@ -758,40 +786,19 @@ const devices = async (theme, shots, name) => {
   rmSync(tmp);
 };
 await devices('light', last, 'appareils' + (LANG === 'en' ? '-en' : ''));
-for (const d of [mac, phone, pc]) await d.emulateMedia({ colorScheme: 'dark' });
-await sleep(300);
-await devices('dark', await trioShots(), 'appareils-sombre' + (LANG === 'en' ? '-en' : ''));
-for (const d of [mac, phone, pc]) await d.emulateMedia({ colorScheme: 'light' });
-await sleep(300);
+await devices('dark', darkState(last), 'appareils-sombre' + (LANG === 'en' ? '-en' : ''));
 
 const hero = S.hero;
-await (await composer('light', 2)).draw({ ...(await duoShots()), ...hero }, file(OUT, 'apercu', '.png'));
-for (const d of [mac, phone]) await d.emulateMedia({ colorScheme: 'dark' });
-await sleep(300);
-const dark = await duoShots();
-for (const d of [mac, phone]) await d.emulateMedia({ colorScheme: 'light' });
-await (await composer('dark', 2)).draw({ ...dark, ...hero }, file(OUT, 'apercu-sombre', '.png'));
+const duo = await duoShots();
+await (await composer('light', 2)).draw({ ...duo, ...hero }, file(OUT, 'apercu', '.png'));
+await (await composer('dark', 2)).draw({ ...darkState(duo), ...hero }, file(OUT, 'apercu-sombre', '.png'));
 
-await renderPair(
-  pair({
-    ...S.pairing,
-    left: inviteMac,
-    right: welcomePhone,
-  }),
-  file(OUT, 'association', '.png'),
-);
+await pairs({ ...S.pairing, left: inviteMac, right: welcomePhone }, 'association');
 
 // previews: the Markdown file on the Mac, the photo on the phone
 await openPreview(mac, S.md.name);
 await openPreview(phone, 'IMG_4127');
-await renderPair(
-  pair({
-    ...S.previewsPair,
-    left: await shot(mac),
-    right: await shot(phone),
-  }),
-  file(OUT, 'apercus', '.png'),
-);
+await pairs({ ...S.previewsPair, left: await shot(mac), right: await shot(phone) }, 'apercus');
 await closePreview(mac);
 await closePreview(phone);
 
@@ -819,13 +826,9 @@ for (const d of [mac, pc]) {
 await oneChunk(phone, [mac, pc]);
 await oneChunk(phone, [mac, pc]);
 await sleep(600);
-await (await composer('light', 2)).draw(
-  {
-    ...(await trioShots()),
-    ...S.uploading,
-  },
-  file(OUT, 'envoi-en-cours', '.png'),
-);
+const uploading = await trioShots();
+await (await composer('light', 2)).draw({ ...uploading, ...S.uploading }, file(OUT, 'envoi-en-cours', '.png'));
+await (await composer('dark', 2)).draw({ ...darkState(uploading), ...S.uploading }, darkPng('envoi-en-cours'));
 await phone.evaluate(() => window.__release());
 for (const d of [mac, pc]) await d.locator('.transfer').first().waitFor({ state: 'detached' });
 
@@ -835,47 +838,53 @@ await phone.getByLabel(S.settings).click();
 await phone.locator('h3', { hasText: S.devices }).scrollIntoViewIfNeeded();
 await phone.evaluate(() => window.scrollBy(0, 220));
 await sleep(400);
-await renderPair(
-  pair({
-    ...S.settingsPair,
-    left: await shot(mac),
-    right: await shot(phone),
-  }),
-  file(OUT, 'reglages', '.png'),
-);
+await pairs({ ...S.settingsPair, left: await shot(mac), right: await shot(phone) }, 'reglages');
 
-// landing page: the pictures of the documentation shown in its FAQ, lighter
+// landing page: the pictures of the documentation shown in its FAQ, lighter, and their dark twins
 for (const name of ['association', 'apercus', 'envoi-en-cours', 'reglages']) {
   execFileSync('magick', [file(OUT, name, '.png'), '-resize', '1200x', '-quality', '82', file(LANDING, name, '.webp')]);
+  execFileSync('magick', [darkPng(name), '-resize', '1200x', '-quality', '82', file(LANDING, name + '-sombre', '.webp')]);
+  rmSync(darkPng(name));
 }
 
 // ------------------------------------------------------------------ the film
 
-const film = await composer('light', 1);
-const dir = mkdtempSync(join(tmpdir(), 'entrenous-gif-'));
-let list = '';
-for (const [i, f] of timeline.entries()) {
-  const file = join(dir, `f${String(i).padStart(4, '0')}.png`);
-  await film.draw(f.state, file);
-  list += `file '${file}'\nduration ${f.seconds.toFixed(4)}\n`;
+// light, then dark: the GIF of the documentation is the light one; the landing page shows the
+// film of the visitor's theme
+for (const theme of ['light', 'dark']) {
+  const film = await composer(theme, 1);
+  const state = theme === 'dark' ? darkState : (x) => x;
+  const suffix = theme === 'dark' ? '-sombre' : '';
+  const dir = mkdtempSync(join(tmpdir(), 'entrenous-film-'));
+  let list = '';
+  for (const [i, f] of timeline.entries()) {
+    const file = join(dir, `f${String(i).padStart(4, '0')}.png`);
+    await film.draw(state(f.state), file);
+    list += `file '${file}'\nduration ${f.seconds.toFixed(4)}\n`;
+  }
+  list += `file '${join(dir, `f${String(timeline.length - 1).padStart(4, '0')}.png`)}'\n`; // the last duration counts
+  writeFileSync(join(dir, 'list.txt'), list);
+  if (theme === 'light') {
+    execFileSync('ffmpeg', [
+      '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(dir, 'list.txt'),
+      '-vf', `fps=${FPS},scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`,
+      '-loop', '0', file(OUT, 'demo', '.gif'),
+    ]);
+  }
+  // landing page: the same film, as an MP4 video (a quarter of an animated WebP, which the browser
+  // downloads whole before the page is done), and a still for the visitors who ask for less motion
+  execFileSync('ffmpeg', [
+    '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(dir, 'list.txt'),
+    '-vf', `fps=${FPS},scale=1000:-2:flags=lanczos,format=yuv420p`,
+    '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '26', '-tune', 'animation', '-movflags', '+faststart', '-an',
+    file(LANDING, 'demo' + suffix, '.mp4'),
+  ]);
+  await film.draw(state(poster), join(dir, 'poster.png'));
+  execFileSync('magick', [join(dir, 'poster.png'), '-resize', '1000x', '-quality', '80', file(LANDING, 'demo-fixe' + suffix, '.webp')]);
+  rmSync(dir, { recursive: true });
 }
-list += `file '${join(dir, `f${String(timeline.length - 1).padStart(4, '0')}.png`)}'\n`; // the last duration counts
-writeFileSync(join(dir, 'list.txt'), list);
-execFileSync('ffmpeg', [
-  '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(dir, 'list.txt'),
-  '-vf', `fps=${FPS},scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`,
-  '-loop', '0', file(OUT, 'demo', '.gif'),
-]);
-// landing page: the same film, as an animated WebP (far lighter than the GIF), and a still
-// for the visitors who ask for less motion
-const frames = [];
-for (const [i, f] of timeline.entries()) frames.push('-delay', `${Math.max(1, Math.round(f.seconds * FPS))}x${FPS}`, join(dir, `f${String(i).padStart(4, '0')}.png`));
-execFileSync('magick', [...frames, '-resize', '1000x', '-loop', '0', '-quality', '70', file(LANDING, 'demo', '.webp')], { maxBuffer: 1 << 26 });
-await film.draw(poster, join(dir, 'poster.png'));
-execFileSync('magick', [join(dir, 'poster.png'), '-resize', '1000x', '-quality', '80', file(LANDING, 'demo-fixe', '.webp')]);
-rmSync(dir, { recursive: true });
 
 await browser.close();
 const x = LANG === 'en' ? '-en' : '';
 console.log(`docs/images: apercu${x}.png, apercu-sombre${x}.png, demo${x}.gif (${timeline.length} images), association${x}.png, apercus${x}.png, envoi-en-cours${x}.png, reglages${x}.png`);
-console.log(`web/public/images: appareils(-sombre)${x}.webp, demo(-fixe)${x}.webp, association${x}.webp, apercus${x}.webp, envoi-en-cours${x}.webp, reglages${x}.webp`);
+console.log(`web/public/images: appareils, demo (.mp4), demo-fixe, association, apercus, envoi-en-cours, reglages: (-sombre)${x}.webp`);

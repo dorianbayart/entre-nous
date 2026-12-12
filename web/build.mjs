@@ -1,6 +1,6 @@
-// Builds dist/: the landing page (/, landing.js), the PWA (/app/, app/app.js), the page of
-// a share link (/s/, s/share.js) and that of a file request (/r/, r/drop.js), plus the static
-// files of public/.
+// Builds dist/: the landing page (/, landing.js) and the site's other pages (site.mjs), the PWA
+// (/app/, app/app.js), the page of a share link (/s/, s/share.js) and that of a file request
+// (/r/, r/drop.js), plus the static files of public/.
 import * as esbuild from 'esbuild';
 import { execSync } from 'node:child_process';
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
@@ -22,64 +22,17 @@ const watch = process.argv.includes('--watch');
 
 // ---------------------------------------------------------------- changelog
 // CHANGELOG.md and CHANGELOG.en.md (../scripts/changelog.mjs): app/changelog.json for the apps
-// (what's new after an update), and the "What's new" pages of the site.
+// (what's new after an update), and the "What's new" pages of the site (site.mjs).
 const { load: loadChangelog } = await import('../scripts/changelog.mjs');
-
-const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-/** A change: text, **bold** and `code` only. */
-const changeHtml = (s) =>
-  escapeHtml(s)
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/`(.+?)`/g, '<code>$1</code>');
-
-function changelogPage(entries, lang) {
-  const fr = lang === 'fr';
-  const date = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString(fr ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  const sections = entries
-    .map((e) => `    <section class="version">
-      <h2>${e.version} <span>${date(e.date)}</span></h2>
-      <ul>
-${e[lang].map((c) => `        <li>${changeHtml(c)}</li>`).join('\n')}
-      </ul>
-    </section>`)
-    .join('\n');
-  const other = fr ? { href: '/en/changelog/', label: 'English', lang: 'en' } : { href: '/nouveautes/', label: 'Français', lang: 'fr' };
-  return `<!doctype html>
-<html lang="${lang}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="description" content="${fr ? 'Ce que chaque version d’Entre Nous apporte.' : 'What each version of Entre Nous brings.'}">
-  <title>Entre Nous · ${fr ? 'Nouveautés' : 'What’s new'}</title>
-  <link rel="alternate" hreflang="fr" href="/nouveautes/">
-  <link rel="alternate" hreflang="en" href="/en/changelog/">
-  <link rel="icon" href="/app/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/landing.css">
-</head>
-<body>
-<main class="page changelog">
-  <a class="lang-switch" href="${other.href}" hreflang="${other.lang}" lang="${other.lang}">${other.label}</a>
-  <header class="hero">
-    <a href="${fr ? '/fr/' : '/en/'}"><img class="logo" src="/app/icon.svg" alt="Entre Nous" width="48" height="48"></a>
-    <h1>${fr ? 'Nouveautés' : 'What’s new'}</h1>
-    <p class="sub">${fr ? 'Ce que chaque version apporte. Les applis l’affichent aussi quand une mise à jour est proposée.' : 'What each version brings. The apps show it too when an update is offered.'}</p>
-  </header>
-${sections}
-  <footer>Entre&nbsp;Nous · <a href="${fr ? '/fr/' : '/en/'}">${fr ? 'Accueil' : 'Home'}</a> ·
-    <a href="/app/">${fr ? 'Ouvrir l’appli web' : 'Open the web app'}</a> ·
-    <a href="https://github.com/dorianbayart/entre-nous/blob/master/${fr ? 'CHANGELOG.md' : 'CHANGELOG.en.md'}">GitHub</a></footer>
-</main>
-</body>
-</html>
-`;
-}
+const { buildSite } = await import('./site.mjs');
 
 const outdir = fileURLToPath(new URL('./dist/', import.meta.url)); // a real path on Windows too
 
 await rm(outdir, { recursive: true, force: true });
 await mkdir(outdir, { recursive: true });
 await cp(fileURLToPath(new URL('./public/', import.meta.url)), outdir, { recursive: true });
+// the site's icon at the root: the app's folder is not for search engines
+await cp(outdir + 'app/icon.svg', outdir + 'favicon.svg');
 // the landing page shows the schemas of the documentation (docs/images/, the only copy)
 for (const name of ['chiffrement.svg', 'reseau.svg', 'chiffrement-en.svg', 'reseau-en.svg']) {
   const schema = fileURLToPath(new URL('../docs/images/' + name, import.meta.url));
@@ -93,15 +46,14 @@ await cp(pdfWorker, outdir + 'app/pdf.worker.js');
 await cp(pdfWorker, outdir + 'r/pdf.worker.js');
 const changelog = loadChangelog();
 await writeFile(outdir + 'app/changelog.json', JSON.stringify(changelog));
-await mkdir(outdir + 'nouveautes', { recursive: true });
-await writeFile(outdir + 'nouveautes/index.html', changelogPage(changelog, 'fr'));
-await mkdir(outdir + 'en/changelog', { recursive: true });
-await writeFile(outdir + 'en/changelog/index.html', changelogPage(changelog, 'en'));
+// the site's other pages: "What's new", articles, documentation, 404, robots.txt, sitemap.xml
+await buildSite(outdir, changelog);
 
 const options = {
   entryPoints: [
     { in: 'src/ui/main.ts', out: 'app/app' },
     { in: 'src/landing/main.ts', out: 'landing' },
+    { in: 'src/landing/site.ts', out: 'site' },
     // the page of a share link (/s/), served by the relay only
     { in: 'src/share/main.ts', out: 's/share' },
     // the page of a file request (/r/), served by the relay only

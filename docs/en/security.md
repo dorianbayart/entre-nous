@@ -9,6 +9,8 @@ carries and stores opaque data, in memory, until it expires.
 - [Algorithms](#algorithms)
 - [The keys](#the-keys)
 - [Encrypting an item](#encrypting-an-item)
+- [Share links](#share-links)
+- [File requests](#file-requests)
 - [Storage on the devices](#storage-on-the-devices)
 - [The relay](#the-relay)
 - [Known limitations and threats](#known-limitations-and-threats)
@@ -16,7 +18,7 @@ carries and stores opaque data, in memory, until it expires.
 
 ## What the server sees, and what it doesn't
 
-![Content is encrypted on the sending device; the relay only carries unreadable data](../images/chiffrement-en.svg)
+![Content is encrypted on the sending device; the server only carries unreadable data](../images/chiffrement-en.svg)
 
 | The relay never sees | The relay sees |
 |---|---|

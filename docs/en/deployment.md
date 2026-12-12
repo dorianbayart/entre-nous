@@ -3,7 +3,7 @@
 
 The relay is a single Docker container (Node + Redis in memory). It also serves the home page and
 the web app (`/app/`); the apps are downloaded from the GitHub releases. It only ever sees
-encrypted data (see [security.md](security.md)), but hosting it yourself means you don't depend
+encrypted data (see [the Security page](security.md)), but hosting it yourself means you don't depend
 on anyone and you keep the metadata (IP addresses, send times) to yourself.
 
 - [What you need](#what-you-need)
@@ -161,7 +161,7 @@ The apps require an HTTPS relay (except `http://127.0.0.1` for development).
 
 The home page buttons point to the latest GitHub release
 (`…/releases/latest/download/Entre-Nous-mac.zip`, etc.), which the CI publishes on every push to
-`master` (see [development.md](development.md)). The relay's old `/download/…` URLs redirect
+`master` (see [Developing Entre Nous](development.md)). The relay's old `/download/…` URLs redirect
 there.
 
 To distribute your own apps (a different built-in relay, your own Android key), publish them in

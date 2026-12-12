@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" role="img" aria-labelledby="t d">
   <title id="t">Chiffré de bout en bout</title>
-  <desc id="d">Le contenu est chiffré sur le Mac, le relais ne transporte que des données illisibles, le téléphone le déchiffre.</desc>
+  <desc id="d">Le contenu est chiffré sur le Mac, le serveur ne transporte que des données illisibles, le téléphone le déchiffre.</desc>
   <style>
     .bg { fill: #f6f5f2; } .card { fill: #fff; stroke: #e4e2dc; } .text { fill: #1b1b1a; } .muted { fill: #74726c; }
     .accent { fill: #2f5d50; } .accent-stroke { stroke: #2f5d50; } .soft { fill: #e3ece8; } .cipher { fill: #9a988f; }
@@ -18,7 +18,7 @@
     @keyframes scramble2 { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
   </style>
   <rect class="bg" width="960" height="380" rx="20"/>
-  <text class="text h" x="480" y="40" text-anchor="middle" style="font-size:19px">Le relais transporte, il ne lit pas</text>
+  <text class="text h" x="480" y="40" text-anchor="middle" style="font-size:19px">Le serveur transporte, il ne lit pas</text>
   <text class="muted s" x="480" y="62" text-anchor="middle">Le contenu n’existe en clair que sur tes appareils.</text>
 
   <!-- Mac -->
@@ -34,7 +34,7 @@
   <!-- relay -->
   <rect class="relay" x="360" y="92" width="240" height="196" rx="16"/>
   <g transform="translate(382 108)"><rect class="muted" x="0" y="0" width="22" height="7" rx="2"/><rect class="muted" x="0" y="9" width="22" height="7" rx="2"/><circle class="bg" cx="17" cy="3.5" r="1.5"/><circle class="bg" cx="17" cy="12.5" r="1.5"/></g>
-  <text class="text h" x="414" y="124">Serveur relais</text>
+  <text class="text h" x="414" y="124">Serveur</text>
   <g class="cipher mono" style="font-size:13.5px">
     <g class="scramble"><text x="380" y="164">8f3a c91e 07d2 4be6</text><text x="380" y="186">a1f0 9c37 e51b 2d88</text><text x="380" y="208">60c4 f7a9 13de b05f</text></g>
     <g class="scramble b2"><text x="380" y="164">d72e 05b9 fa41 6c03</text><text x="380" y="186">3e8d b1c6 47f0 92aa</text><text x="380" y="208">c58b 0e7d a926 1f34</text></g>

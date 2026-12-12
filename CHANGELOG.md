@@ -1,6 +1,9 @@
 # Nouveautés
 [English](CHANGELOG.en.md)
 
+## 0.1.64 — 2026-12-12
+- Comparatif et documentation sur le site.
+
 ## 0.1.62 — 2026-12-11
 - Faire un don sur Ko-fi.
 
@@ -8,7 +11,7 @@
 - Envoi plus fiable de nombreux fichiers.
 
 ## 0.1.59 — 2026-11-26
-- Le CLI s'installe avec Homebrew.
+- La commande entrenous s'installe avec Homebrew.
 
 ## 0.1.58 — 2026-11-26
 - Jauge des dons sur la page d'accueil.
@@ -20,13 +23,13 @@
 - Bouton Ouvrir sur tous les fichiers.
 
 ## 0.1.55 — 2026-11-26
-- Fix: les applis Mac, Linux et Windows ne restent plus bloquées sur leur logo quand le trousseau est verrouillé ; un bouton Réessayer s'affiche.
+- Les applis Mac, Linux et Windows ne restent plus bloquées sur leur logo quand le trousseau est verrouillé ; un bouton Réessayer s'affiche.
 
 ## 0.1.54 — 2026-11-26
 - Lecteur audio : précédent, suivant et boucle.
 
 ## 0.1.53 — 2026-11-26
-- Fix: l'historique reste à sa place quand on revient d'une autre page ou d'un aperçu.
+- L'historique reste à sa place quand on revient d'une autre page ou d'un aperçu.
 
 ## 0.1.52 — 2026-11-26
 - Ouvrir un lien reçu, afficher un texte en QR code.
@@ -35,19 +38,19 @@
 - Épingler un élément en haut de l'historique.
 
 ## 0.1.50 — 2026-11-25
-- Fix: le presse-papier est envoyé même quand aucun autre appareil n'est connecté.
+- Le presse-papier est envoyé même quand aucun autre appareil n'est connecté.
 
 ## 0.1.49 — 2026-11-24
 - Lien pour recevoir des fichiers d'une personne hors du groupe.
 
 ## 0.1.48 — 2026-11-24
-- Fix: accusés de réception visibles aussi sur l'appareil qui reçoit, dans un groupe de deux appareils.
+- Accusés de réception visibles aussi sur l'appareil qui reçoit, dans un groupe de deux appareils.
 
 ## 0.1.47 — 2026-11-24
 - Recherche et filtres dans l'historique.
 
 ## 0.1.46 — 2026-11-24
-- Fix: « Hors ligne » quand le réseau est coupé, et une note n'est plus envoyée en double.
+- « Hors ligne » quand le réseau est coupé, et une note n'est plus envoyée en double.
 
 ## 0.1.45 — 2026-11-24
 - Accusés de réception et de lecture.
@@ -59,7 +62,7 @@
 - Création de lien de partage pour une personne hors du groupe.
 
 ## 0.1.42 — 2026-11-24
-- Fix: les vignettes des fichiers partagés depuis Android sont correctement générées.
+- Les vignettes des fichiers partagés depuis Android sont correctement générées.
 
 ## 0.1.40 — 2026-11-24
 - Une vignette permet de prévisualiser les images sans les télécharger.

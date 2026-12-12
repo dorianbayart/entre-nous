@@ -9,6 +9,8 @@ données opaques, en mémoire, jusqu'à leur expiration.
 - [Algorithmes](#algorithmes)
 - [Les clés](#les-clés)
 - [Chiffrement d'un élément](#chiffrement-dun-élément)
+- [Liens de partage](#liens-de-partage)
+- [Demandes de fichiers](#demandes-de-fichiers)
 - [Stockage sur les appareils](#stockage-sur-les-appareils)
 - [Le relais](#le-relais)
 - [Limites et menaces connues](#limites-et-menaces-connues)
@@ -16,7 +18,7 @@ données opaques, en mémoire, jusqu'à leur expiration.
 
 ## Ce que voit le serveur, ce qu'il ne voit pas
 
-![Le contenu est chiffré sur l'appareil qui envoie ; le relais ne transporte que des données illisibles](images/chiffrement.svg)
+![Le contenu est chiffré sur l'appareil qui envoie ; le serveur ne transporte que des données illisibles](images/chiffrement.svg)
 
 | Le relais ne voit jamais | Le relais voit |
 |---|---|

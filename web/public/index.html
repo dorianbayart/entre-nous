@@ -6,291 +6,359 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="Le copier-coller, en mieux. Un presse-papier malin, partagé, multiplateforme, chiffré de bout en bout, éphémère, sans compte, sans trace.">
-  <title>Entre Nous · Le copier-coller, en mieux</title>
-  <link rel="alternate" hreflang="fr" href="/fr/">
-  <link rel="alternate" hreflang="en" href="/en/">
-  <link rel="alternate" hreflang="x-default" href="/">
-  <link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+  <title>Presse-papier partagé Android, iPhone, Mac, PC · Entre Nous</title>
+  <meta name="description" content="Copie sur ton PC, colle sur ton téléphone. Photos, vidéos et fichiers entre Android, iPhone, Mac, Windows et Linux. Chiffré de bout en bout, sans compte, gratuit.">
+  <link rel="canonical" href="https://entrenous.0xdba.dev/fr/">
+  <link rel="alternate" hreflang="fr" href="https://entrenous.0xdba.dev/fr/">
+  <link rel="alternate" hreflang="en" href="https://entrenous.0xdba.dev/en/">
+  <link rel="alternate" hreflang="x-default" href="https://entrenous.0xdba.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Entre Nous">
+  <meta property="og:title" content="Entre Nous · Le copier-coller, en mieux">
+  <meta property="og:description" content="Un presse-papier malin, partagé, multiplateforme, chiffré de bout en bout, éphémère, sans compte, sans trace.">
+  <meta property="og:url" content="https://entrenous.0xdba.dev/fr/">
+  <meta property="og:image" content="https://entrenous.0xdba.dev/images/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Entre Nous sur un Mac, un téléphone Android et un PC : le même historique partout">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/app/icon-192.png">
   <link rel="stylesheet" href="/landing.css">
+  <link rel="preload" as="image" href="/images/demo-fixe.webp" media="(prefers-color-scheme: light)">
+  <link rel="preload" as="image" href="/images/demo-fixe-sombre.webp" media="(prefers-color-scheme: dark)">
+  <script src="/platform.js"></script>
   <script type="module" src="/landing.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Entre Nous",
+    "url": "https://entrenous.0xdba.dev/fr/",
+    "description": "Presse-papier partagé entre tes appareils, chiffré de bout en bout, éphémère et sans compte : textes, photos, vidéos, fichiers et dossiers.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Android, iOS, iPadOS, macOS, Windows, Linux",
+    "inLanguage": ["fr", "en"],
+    "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    "image": "https://entrenous.0xdba.dev/images/partage.jpg",
+    "sameAs": ["https://github.com/dorianbayart/entre-nous"]
+  }
+  </script>
 </head>
 <body>
-<main class="page">
-  <a class="lang-switch" href="/en/" hreflang="en" lang="en">English</a>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="page">
 
   <header class="hero">
+    <a class="lang-switch" href="/en/" hreflang="en" lang="en">English</a>
     <img class="logo" src="/app/icon.svg" alt="" width="64" height="64">
     <h1>Entre&nbsp;Nous</h1>
     <p class="lead">Le copier-coller, en mieux.</p>
     <p class="sub">Un presse-papier malin, partagé, multiplateforme, chiffré de bout en bout, éphémère, sans compte, sans trace.</p>
+    <p class="scene"><span>Tu copies un texte sur ton ordinateur&nbsp;: il est déjà sur ton téléphone.</span>
+      <span>Tu prends une photo&nbsp;: elle t’attend sur ton Mac ou ton PC, sans perte de qualité.</span></p>
 
     <div class="cta">
       <a class="button primary" id="web" href="/app/">Ouvrir l’appli web</a>
       <a class="button secondary download" id="android" href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-android.apk">
-        <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
         Télécharger pour Android
       </a>
       <a class="button secondary download" id="mac" href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-mac.zip">
-        <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
         Télécharger pour Mac
       </a>
       <a class="button secondary download" id="windows" href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-windows.exe">
-        <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
         Télécharger pour Windows
       </a>
       <a class="button secondary download" id="linux" href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb">
-        <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
         Télécharger pour Linux
       </a>
     </div>
-    <p class="note download-note" id="android-note">Android 7 ou plus récent</p>
-    <p class="note download-note" id="mac-note">macOS 14 ou plus récent</p>
-    <p class="note download-note" id="windows-note">Windows 10 ou 11 · version bêta</p>
+    <p class="note download-note" id="android-note">Android 7 ou plus récent<span class="size"></span> · <a href="#installer-android">Android te demandera d’autoriser l’installation</a></p>
+    <p class="note download-note" id="mac-note">macOS 14 ou plus récent<span class="size"></span> · <a href="#installer-mac">macOS demande une confirmation au premier lancement</a></p>
+    <p class="note download-note" id="windows-note">Windows 10 ou 11<span class="size"></span> · version bêta · <a href="#installer-windows">Windows affiche un avertissement au premier lancement</a></p>
     <p class="note download-note" id="linux-note">Debian, Ubuntu et dérivées<span class="size"></span> · <a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.AppImage">AppImage</a> pour les autres distributions · version bêta</p>
     <p class="note" id="ios-note">Sur iPhone, ajoute l’appli web à ton écran d’accueil.</p>
-    <p class="platforms">Mac · Android · iPhone · Windows · Linux · CLI</p>
-    <p class="note" id="version" hidden></p>
+    <p class="qr desktop-only"><img id="qr" alt="QR&nbsp;code vers cette page" width="88" height="88"><span>Sur ton téléphone&nbsp;? Scanne ce code.</span></p>
+    <p class="platforms">Installer sur&nbsp;:
+      <a href="#installer-mac">Mac</a> · <a href="#installer-android">Android</a> · <a href="#installer-iphone">iPhone</a> ·
+      <a href="#installer-windows">Windows</a> · <a href="#installer-linux">Linux</a> · <a href="/cli/">CLI</a></p>
+    <p class="note version"><a id="version" href="/nouveautes/" hidden></a></p>
   </header>
 
-  <picture class="shot wide">
-    <source media="(prefers-color-scheme: dark)" srcset="/images/appareils-sombre.webp">
-    <img src="/images/appareils.webp" width="2144" height="1226"
-         alt="Entre Nous sur un Mac (barre des menus), un téléphone Android et un PC dans un navigateur : le même historique partout">
-  </picture>
-
-  <section class="qr-card desktop-only" aria-label="Sur ton téléphone">
-    <img id="qr" alt="QR&nbsp;code vers cette page" width="148" height="148">
-    <div>
-      <h2>Sur ton téléphone</h2>
-      <p>Scanne ce code pour ouvrir cette page sur ton téléphone.</p>
+  <main id="contenu">
+    <div class="demo wide">
+      <video id="demo" width="1000" height="668" muted loop playsinline preload="none"
+             aria-label="Une copie sur le Mac arrive, chiffrée, sur le téléphone ; une photo partagée depuis Android arrive en même temps sur le Mac et sur un PC ; le Mac en affiche l’aperçu ; le téléphone affiche un document Markdown mis en forme ; une note partagée s’écrit en direct sur les trois appareils">
+        <source src="/images/demo-sombre.mp4" type="video/mp4" media="(prefers-color-scheme: dark)">
+        <source src="/images/demo.mp4" type="video/mp4">
+      </video>
+      <button class="demo-toggle" type="button" aria-label="Mettre la vidéo en pause" data-pause="Mettre la vidéo en pause" data-play="Lire la vidéo" hidden>
+        <svg class="pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>
+        <svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>
+      </button>
     </div>
-  </section>
 
-  <section>
-    <h2>Comment ça marche</h2>
-    <ol class="steps">
-      <li><strong>Installe Entre&nbsp;Nous</strong> sur un premier appareil, ou ouvre l’appli web.</li>
-      <li><strong>Ajoute tes autres appareils</strong>&nbsp;: scanne un QR&nbsp;code ou colle un lien. Aucun compte à créer.</li>
-      <li><strong>Copie, colle.</strong> Textes, photos, vidéos, fichiers&nbsp;: tout arrive sur tes autres appareils en un instant.</li>
-      <li><strong>Envoie un dossier aussi facilement qu’un fichier.</strong> Tu vois ce qu’il y a dedans, tu ne télécharges que ce que tu veux.</li>
-      <li><strong>Partage et reçois des fichiers avec n’importe qui</strong>, avec un simple lien (ou un QR&nbsp;code).</li>
-      <li><strong>Retrouve un texte ou un fichier</strong> en quelques lettres.</li>
-    </ol>
-    <picture class="demo wide">
-      <source media="(prefers-reduced-motion: reduce)" srcset="/images/demo-fixe.webp">
-      <img src="/images/demo.webp" width="1000" height="667" loading="lazy"
-           alt="Une copie sur le Mac arrive, chiffrée, sur le téléphone ; une photo partagée depuis Android arrive en même temps sur le Mac et sur un PC ; le Mac en affiche l’aperçu ; le téléphone affiche un document Markdown mis en forme ; une note partagée s’écrit en direct sur les trois appareils">
-    </picture>
-  </section>
 
-  <section>
-    <h2>Entre nous, et personne d’autre</h2>
-    <img class="schema wide" src="/images/chiffrement.svg" width="960" height="380" loading="lazy"
-         alt="Le contenu est chiffré sur le Mac ; le serveur relais ne transporte que des données illisibles ; le téléphone le déchiffre">
-    <ul class="facts">
-      <li><strong>Chiffré de bout en bout.</strong> Seuls tes appareils peuvent lire ce que tu partages.</li>
-      <li><strong>Éphémère.</strong> Tout s’efface automatiquement, après 10&nbsp;minutes à 7&nbsp;jours, selon ton choix.</li>
-      <li><strong>Sans compte.</strong> Pas d’inscription, pas d’e-mail, pas de mot de passe.</li>
-      <li><strong>Sans pistage.</strong> Aucune publicité, aucun traceur, aucun log.</li>
-      <li><strong>Open source.</strong> Le code est public (licence AGPL)&nbsp;: tout le monde peut le vérifier. <a href="https://github.com/dorianbayart/entre-nous">Voir le code sur GitHub</a></li>
-    </ul>
-  </section>
+    <section>
+      <h2>Envoyer un texte, une photo ou un fichier d’un appareil à l’autre</h2>
+      <ol class="steps">
+        <li><strong>Installe Entre&nbsp;Nous</strong> sur un premier appareil, ou ouvre l’appli web.</li>
+        <li><strong>Ajoute tes autres appareils</strong>&nbsp;: scanne un QR&nbsp;code ou colle un lien. Aucun compte à créer.</li>
+        <li><strong>Copie, colle.</strong> Textes, photos, vidéos, fichiers&nbsp;: tout arrive sur tes autres appareils en un instant.</li>
+      </ol>
+      <h3>Au quotidien</h3>
+      <ul class="everyday">
+        <li>Depuis n’importe quelle appli Android, <strong>Partager → Entre&nbsp;Nous</strong>, et c’est sur ton Mac ou ton PC.</li>
+        <li>Tu envoies <strong>un dossier aussi facilement qu’un fichier</strong>&nbsp;: tu vois ce qu’il contient, tu ne télécharges que ce que tu veux.</li>
+        <li>Tu regardes <strong>une photo, un PDF ou un document Markdown sans le télécharger</strong>, et tu lances une vidéo pendant qu’elle arrive.</li>
+        <li>Un fichier à envoyer à quelqu’un, ou à lui demander&nbsp;? <strong>Un simple lien suffit</strong>, sans appli ni compte de son côté.</li>
+        <li>Tape quelques lettres, et <strong>tu retrouves un texte ou un fichier</strong>.</li>
+      </ul>
+    </section>
 
-  <section>
-    <h2>Installer</h2>
-    <details data-platform="android">
-      <summary>Android</summary>
-      <p>Télécharge <a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-android.apk">l’appli</a> et ouvre le fichier.
-        Android te demande d’autoriser l’installation, car Entre&nbsp;Nous n’est pas sur le Play Store.</p>
-      <p>Entre&nbsp;Nous apparaît ensuite dans le menu <strong>Partager</strong> de toutes tes applis.</p>
-      <p>Sans rien installer, <a href="/app/">l’appli web</a> fonctionne aussi dans Chrome.</p>
-    </details>
-    <details data-platform="ios">
-      <summary>iPhone et iPad</summary>
-      <p>Ouvre <a href="/app/">l’appli web</a> dans Safari, puis
-        <strong>Partager → Sur l’écran d’accueil</strong>.</p>
-      <p>Pour ajouter ton iPhone, ouvre ensuite Entre&nbsp;Nous depuis cette icône, pas depuis Safari.</p>
-    </details>
-    <details data-platform="mac">
-      <summary>Mac</summary>
-      <p>Décompresse le fichier et glisse <strong>Entre&nbsp;Nous</strong> dans Applications.
-        L’appli se loge dans la barre des menus, en haut de l’écran.
-        Pour envoyer un fichier, glisse-le sur son icône.</p>
-      <p>Au premier lancement, macOS la bloque, car elle n’est pas encore validée par Apple.
-        Va dans <strong>Réglages Système → Confidentialité et sécurité</strong>, puis clique
-        sur <strong>Ouvrir quand même</strong>.</p>
-      <p>Si ton Mac demande l’accès au trousseau, choisis <strong>Toujours autoriser</strong>.</p>
-    </details>
-    <details data-platform="windows">
-      <summary>Windows</summary>
-      <p>Télécharge <a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-windows.exe">l’installeur</a> et lance-le.
-        Si Windows affiche «&nbsp;Windows a protégé votre ordinateur&nbsp;», clique sur
-        <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>&nbsp;:
-        Entre&nbsp;Nous n’est pas encore signé par un éditeur reconnu.</p>
-      <p>L’appli se loge dans la zone de notification, en bas à droite de l’écran.
-        Pour envoyer un fichier, glisse-le dans sa fenêtre.</p>
-    </details>
-    <details data-platform="linux">
-      <summary>Linux</summary>
-      <p>Sur Debian, Ubuntu et leurs dérivées, installe <a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb">le paquet .deb</a>.
-        Ailleurs, télécharge <a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.AppImage">l’AppImage</a>,
-        rends-la exécutable et lance-la.</p>
-      <p>L’appli se loge dans la zone de notification. Sous GNOME, il faut l’extension
-        AppIndicator pour voir son icône. Pour envoyer un fichier, glisse-le dans sa fenêtre.</p>
-    </details>
-    <details data-platform="other">
-      <summary>Autres appareils</summary>
-      <p>Rien à installer&nbsp;: <a href="/app/">l’appli web</a> fonctionne dans tout navigateur
-        récent. Pour envoyer un fichier, colle-le (Ctrl+V) ou glisse-le dans la page.</p>
-    </details>
-    <details data-platform="cli">
-      <summary>CLI</summary>
-      <p>Pour les serveurs, les scripts et les agents d’IA&nbsp;: la commande <strong>entrenous</strong>,
-        avec Homebrew, ou avec npm et Node.js&nbsp;22 ou plus récent.</p>
-      <pre><code>brew install dorianbayart/tap/entrenous
-# ou : npm install -g https://github.com/dorianbayart/entre-nous/releases/latest/download/entrenous-cli.tgz
+    <section>
+      <h2>Entre nous, et personne d’autre</h2>
+      <img class="schema wide" src="/images/chiffrement.svg" width="960" height="380" loading="lazy"
+           alt="Le contenu est chiffré sur le Mac ; le serveur ne transporte que des données illisibles ; le téléphone le déchiffre">
+      <ul class="facts">
+        <li><strong>Chiffré de bout en bout.</strong> Seuls tes appareils peuvent lire ce que tu partages.</li>
+        <li><strong>Éphémère.</strong> Tout s’efface automatiquement, après 10&nbsp;minutes à 7&nbsp;jours, selon ton choix.</li>
+        <li><strong>Sans compte.</strong> Pas d’inscription, pas d’e-mail, pas de mot de passe.</li>
+        <li><strong>Sans pistage.</strong> Aucune publicité, aucun traceur, aucun log.</li>
+        <li><strong>Open source.</strong> Le code est public (licence AGPL)&nbsp;: tout le monde peut le vérifier. <a href="https://github.com/dorianbayart/entre-nous">Voir le code sur GitHub</a></li>
+      </ul>
+      <p><a class="more" href="/docs/securite/">Ce que voit le serveur, et ce qu’il ne voit pas</a></p>
+    </section>
+
+    <section>
+      <h2>Et AirDrop, KDE&nbsp;Connect ou LocalSend&nbsp;?</h2>
+      <p>AirDrop et le Presse-papiers universel sont faits pour des appareils Apple proches l’un de l’autre.
+        KDE Connect et LocalSend restent sur ton réseau local. Entre&nbsp;Nous relie tous tes appareils,
+        quelle que soit leur marque, chez toi comme à distance, avec un historique commun chiffré de bout en bout.</p>
+      <p><a class="more" href="/comparatif/">Le comparatif</a> · <a href="/alternative-airdrop/">Alternative à AirDrop</a> ·
+        <a href="/alternative-pushbullet/">Alternative à Pushbullet</a></p>
+    </section>
+
+    <section id="installer">
+      <h2>Installer sur Android, iPhone, Mac, Windows ou Linux</h2>
+      <details id="installer-android" data-platform="android">
+        <summary>Android</summary>
+        <p>Télécharge <a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-android.apk">l’appli</a> et ouvre le fichier.
+          Android te demande d’autoriser l’installation, car Entre&nbsp;Nous n’est pas sur le Play Store.</p>
+        <p>Entre&nbsp;Nous apparaît ensuite dans le menu <strong>Partager</strong> de toutes tes applis.</p>
+        <p>Sans rien installer, <a href="/app/">l’appli web</a> fonctionne aussi dans Chrome.</p>
+      </details>
+      <details id="installer-iphone" data-platform="ios">
+        <summary>iPhone et iPad</summary>
+        <p>Ouvre <a href="/app/">l’appli web</a> dans Safari, puis
+          <strong>Partager → Sur l’écran d’accueil</strong>.</p>
+        <p>Ensuite, pour associer ton iPhone, ouvre Entre&nbsp;Nous depuis cette icône, pas depuis Safari.</p>
+      </details>
+      <details id="installer-mac" data-platform="mac">
+        <summary>Mac</summary>
+        <p>Télécharge <a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-mac.zip">l’appli pour Mac</a>, décompresse-la et glisse <strong>Entre&nbsp;Nous</strong> dans Applications.
+          L’appli se loge dans la barre des menus, en haut de l’écran.
+          Pour envoyer un fichier, glisse-le sur son icône.</p>
+        <p>Au premier lancement, macOS la bloque, car elle n’est pas encore validée par Apple.
+          Va dans <strong>Réglages Système → Confidentialité et sécurité</strong>, puis clique
+          sur <strong>Ouvrir quand même</strong>.</p>
+        <p>Si ton Mac demande l’accès au trousseau, choisis <strong>Toujours autoriser</strong>.</p>
+      </details>
+      <details id="installer-windows" data-platform="windows">
+        <summary>Windows</summary>
+        <p>Télécharge <a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-windows.exe">l’installeur</a> et lance-le.
+          Si Windows affiche «&nbsp;Windows a protégé votre ordinateur&nbsp;», clique sur
+          <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>&nbsp;:
+          Entre&nbsp;Nous n’est pas encore signé par un éditeur reconnu.</p>
+        <p>L’appli se loge dans la zone de notification, en bas à droite de l’écran.
+          Pour envoyer un fichier, glisse-le dans sa fenêtre.</p>
+      </details>
+      <details id="installer-linux" data-platform="linux">
+        <summary>Linux</summary>
+        <p>Sur Debian, Ubuntu et leurs dérivées, installe <a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb">le paquet .deb</a>.
+          Ailleurs, télécharge <a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.AppImage">l’AppImage</a>,
+          rends-la exécutable et lance-la.</p>
+        <p>L’appli se loge dans la zone de notification. Sous GNOME, il faut l’extension
+          AppIndicator pour voir son icône. Pour envoyer un fichier, glisse-le dans sa fenêtre.</p>
+      </details>
+      <details id="installer-autres" data-platform="other">
+        <summary>Autres appareils</summary>
+        <p>Rien à installer&nbsp;: <a href="/app/">l’appli web</a> fonctionne dans tout navigateur
+          récent. Pour envoyer un fichier, colle-le (Ctrl+V) ou glisse-le dans la page.</p>
+      </details>
+      <p><a class="more" href="/docs/utilisation/">Le guide complet&nbsp;: installer, associer, envoyer, réglages</a></p>
+    </section>
+
+    <section>
+      <h2>Dans un terminal, un script ou avec un agent d’IA</h2>
+      <p>La commande <strong>entrenous</strong> envoie et reçoit des fichiers depuis un terminal,
+        chiffrés de bout en bout comme dans l’appli. Depuis un serveur ou un script, tu envoies un fichier
+        sur ton téléphone, ou tu récupères la photo que tu viens de prendre. Un agent d’IA peut t’envoyer le fichier qu’il vient de créer.</p>
+      <pre tabindex="0"><code>brew install dorianbayart/tap/entrenous
 entrenous join '<span class="ph">lien d’invitation</span>'
 entrenous send rapport.pdf
 entrenous wait</code></pre>
-      <p>Le lien d’invitation est sous le QR code, dans <strong>Réglages → Inviter un appareil</strong>.
-        <a href="https://github.com/dorianbayart/entre-nous/blob/master/docs/cli.md">Toutes les commandes</a></p>
-    </details>
-  </section>
+      <p><a class="more" href="/cli/">Envoyer un fichier du terminal vers ton téléphone</a></p>
+    </section>
 
-  <section>
-    <h2>Questions fréquentes</h2>
-    <details>
-      <summary>Qui peut lire ce que je partage&nbsp;?</summary>
-      <p>Tes appareils, et personne d’autre, pas même le serveur&nbsp;: tout est chiffré de bout en bout.
-        Si tu crées un lien de partage, la personne à qui tu l’envoies peut ouvrir cet élément-là, rien d’autre.
-        Le code est <a href="https://github.com/dorianbayart/entre-nous">open source</a>, tout le monde peut le vérifier.</p>
-    </details>
-    <details>
-      <summary>Mes mots de passe copiés sont-ils partagés aussi&nbsp;?</summary>
-      <p>Non. Sur ordinateur, un mot de passe copié depuis ton gestionnaire de mots de passe
-        n’est jamais partagé automatiquement.</p>
-      <p>Et ce que tu copies depuis Entre&nbsp;Nous n’apparaît pas dans les historiques de presse-papier.</p>
-    </details>
-    <details>
-      <summary>Faut-il installer quelque chose&nbsp;?</summary>
-      <p>Non. <a href="/app/">L’appli web</a> fonctionne dans tout navigateur récent.
-        Les applis en font plus&nbsp;: partage depuis n’importe quelle appli sur Android,
-        partage automatique du presse-papier sur Mac, Windows et Linux.</p>
-    </details>
-    <details>
-      <summary>Comment ajouter un appareil&nbsp;?</summary>
-      <p>Sur un appareil déjà associé, ouvre <strong>Réglages → Inviter un appareil</strong>.
-        Scanne le QR&nbsp;code avec le nouvel appareil, ou colle le lien dans <strong>Rejoindre</strong>
-        (pratique sur un ordinateur sans caméra, ou à distance).
-        L’invitation est valable 3&nbsp;minutes, pour un seul appareil.</p>
-      <a class="figure" href="/images/association.webp"><img src="/images/association.webp" width="1200" height="1040" loading="lazy"
-         alt="Le Mac affiche le QR code d’invitation et son lien ; le téléphone le scanne, ou colle le lien"></a>
-    </details>
-    <details>
-      <summary>Puis-je voir un fichier avant de le télécharger&nbsp;?</summary>
-      <p>Oui. Tu peux prévisualiser une photo ou un PDF sans le télécharger, lire un document Markdown
-        mis en forme avant de le télécharger, et regarder une vidéo (même en Picture-in-Picture) ou écouter
-        un fichier audio pendant son téléchargement.</p>
-      <a class="figure" href="/images/apercus.webp"><img src="/images/apercus.webp" width="1200" height="1040" loading="lazy"
-         alt="Un document Markdown mis en forme sur le Mac ; une photo en aperçu sur le téléphone"></a>
-    </details>
-    <details>
-      <summary>Puis-je envoyer un dossier&nbsp;?</summary>
-      <p>Oui. Glisse-le dans la fenêtre, ou choisis-le avec le bouton <strong>Dossier</strong>.
-        Sur tes autres appareils, tu le parcours et tu ouvres chaque fichier sans le télécharger.
-        Ensuite, tu télécharges un fichier, un sous-dossier ou le dossier entier.</p>
-    </details>
-    <details>
-      <summary>Comment puis-je retrouver un fichier&nbsp;?</summary>
-      <p>Entre Nous inclut une recherche et des filtres par type. Touche la loupe, tape quelques lettres,
-        les fichiers de ton historique qui correspondent s’affichent. La recherche se fait en local&nbsp;:
-        le serveur ne voit ni ce que tu cherches, ni ce qu’il y a dans ton historique.</p>
-    </details>
-    <details>
-      <summary>Faut-il attendre la fin d’un gros envoi&nbsp;?</summary>
-      <p>Non. Tu peux télécharger un fichier pendant qu’il est encore en cours d’envoi.
-        Pour le copier, il faut attendre la fin de l’envoi.</p>
-      <a class="figure" href="/images/envoi-en-cours.webp"><img src="/images/envoi-en-cours.webp" width="1200" height="800" loading="lazy"
-         alt="Pendant que le téléphone envoie une vidéo, le Mac et le PC la téléchargent déjà"></a>
-    </details>
-    <details>
-      <summary>Chez moi, est-ce que ça passe par internet&nbsp;?</summary>
-      <p>Non. Sur le même Wi-Fi, ce que tu partages va directement d’un appareil à l’autre,
-        à la vitesse de ton Wi-Fi. Seule une annonce chiffrée passe par le serveur.</p>
-      <p>Ailleurs (4G, autre réseau), ça passe par le serveur relais, toujours chiffré.
-        Avec <strong>Réseau local uniquement</strong>, ce que tu partages ne passe jamais par le serveur.</p>
-      <a class="figure" href="/images/reseau.svg"><img src="/images/reseau.svg" width="960" height="400" loading="lazy"
-         alt="Sur le même Wi-Fi, le contenu passe en direct ; ailleurs, par le relais, toujours chiffré"></a>
-    </details>
-    <details>
-      <summary>Combien de temps mes données sont-elles gardées&nbsp;?</summary>
-      <p>24&nbsp;heures par défaut. Tu peux choisir 10&nbsp;minutes, 1&nbsp;heure, 24&nbsp;heures ou 7&nbsp;jours.
-        Ensuite, tout s’efface.</p>
-      <p>Dans les réglages du groupe, tu choisis aussi la taille de l’historique (1&nbsp;élément, 10 ou
-        sans limite) et la taille maximale du partage automatique.</p>
-      <a class="figure" href="/images/reglages.webp"><img src="/images/reglages.webp" width="1200" height="1040" loading="lazy"
-         alt="Les réglages de l’appareil et du groupe, et la liste des appareils du groupe"></a>
-    </details>
-    <details>
-      <summary>Mon téléphone était éteint&nbsp;: est-ce que je reçois quand même&nbsp;?</summary>
-      <p>Oui. Ce que tu partages attend sur le serveur jusqu’à son expiration, et ton téléphone
-        le reçoit dès qu’il se reconnecte. Le serveur ne garde rien sur disque&nbsp;: s’il redémarre,
-        tout est effacé.</p>
-    </details>
-    <details>
-      <summary>Y a-t-il une limite de taille&nbsp;?</summary>
-      <p>Non, pas par fichier. Seule compte la place libre sur le serveur, indiquée dans les Réglages.
-        Sur ordinateur, le partage automatique s’arrête à 1&nbsp;Mo par défaut&nbsp;; au-delà, envoie le
-        fichier avec le bouton <strong>Fichier</strong>.</p>
-    </details>
-    <details>
-      <summary>Puis-je partager avec ma famille ou des collègues&nbsp;?</summary>
-      <p>Oui. Crée un groupe pour chacun (famille, travail…) et invites-y leurs appareils.
-        Ce que tu partages dans un groupe n’apparaît pas dans les autres.</p>
-    </details>
-    <details>
-      <summary>Et si je perds un appareil&nbsp;?</summary>
-      <p>Retire-le depuis un autre de tes appareils&nbsp;: il perd aussitôt l’accès à tout ce que tu partages.</p>
-    </details>
-    <details>
-      <summary>Puis-je l’utiliser dans un terminal, un script ou avec un agent d’IA&nbsp;?</summary>
-      <p>Oui. La commande <strong>entrenous</strong> envoie et reçoit des fichiers depuis un terminal,
-        chiffrés de bout en bout comme dans l’appli. Par exemple&nbsp;:</p>
-      <ul>
-        <li>un serveur t’envoie un fichier sur ton téléphone&nbsp;;</li>
-        <li>un script récupère la photo que tu viens de prendre&nbsp;;</li>
-        <li>un agent d’IA t’envoie ce qu’il a produit.</li>
-      </ul>
-      <p><a href="https://github.com/dorianbayart/entre-nous/blob/master/docs/cli.md">Le guide de la ligne de commande</a></p>
-    </details>
-    <details>
-      <summary>Puis-je utiliser mon propre serveur&nbsp;?</summary>
-      <p>Oui. Le serveur relais s’installe en deux commandes avec Docker. Choisis-le ensuite dans
-        les applis (<strong>Réglages → Serveur</strong>), ou ouvre l’appli web depuis ton serveur.
-        <a href="https://github.com/dorianbayart/entre-nous/blob/master/docs/deploiement.md">Le guide d’hébergement</a></p>
-    </details>
-  </section>
+    <section>
+      <h2>Sur ton propre serveur</h2>
+      <p>Le serveur d’Entre&nbsp;Nous s’installe en deux commandes avec Docker. Choisis-le ensuite dans
+        les applis (<strong>Réglages → Serveur</strong>), ou ouvre l’appli web depuis ton serveur.</p>
+      <pre tabindex="0"><code>git clone https://github.com/dorianbayart/entre-nous.git &amp;&amp; cd entre-nous
+docker compose up -d --build</code></pre>
+      <p><a class="more" href="/auto-hebergement/">Héberger ton serveur Entre&nbsp;Nous</a></p>
+    </section>
 
-  <section id="soutenir">
-    <h2>Soutenir Entre&nbsp;Nous</h2>
-    <p>Entre&nbsp;Nous est gratuit, sans publicité ni traceur. Les dons paient le serveur du relais
-      public et financent la maintenance et les nouveautés.</p>
-    <div class="funding" id="funding" hidden>
-      <div class="meter"><span></span></div>
-      <p class="note"></p>
-    </div>
-    <div class="cta donate">
-      <a class="button primary" href="https://liberapay.com/0xdba/donate">Faire un don sur Liberapay</a>
-      <a class="button secondary" href="https://ko-fi.com/0xdba">Ko-fi</a>
-      <a class="button secondary" href="https://github.com/sponsors/dorianbayart">GitHub Sponsors</a>
-    </div>
-  </section>
+    <section>
+      <h2>Questions fréquentes</h2>
+      <h3>Confidentialité</h3>
+      <details>
+        <summary>Qui peut lire ce que je partage&nbsp;?</summary>
+        <p>Tes appareils, et personne d’autre, pas même le serveur&nbsp;: tout est chiffré de bout en bout.
+          Si tu crées un lien de partage, la personne à qui tu l’envoies peut ouvrir cet élément-là, rien d’autre.
+          Le code est <a href="https://github.com/dorianbayart/entre-nous">open source</a>, tout le monde peut le vérifier.</p>
+      </details>
+      <details>
+        <summary>Mes mots de passe copiés sont-ils partagés aussi&nbsp;?</summary>
+        <p>Non. Sur ordinateur, un mot de passe copié depuis ton gestionnaire de mots de passe
+          n’est jamais partagé automatiquement.</p>
+        <p>Et ce que tu copies depuis Entre&nbsp;Nous n’apparaît pas dans les historiques de presse-papier.</p>
+      </details>
+      <details>
+        <summary>Combien de temps mes données sont-elles gardées&nbsp;?</summary>
+        <p>24&nbsp;heures par défaut. Tu peux choisir 10&nbsp;minutes, 1&nbsp;heure, 24&nbsp;heures ou 7&nbsp;jours.
+          Ensuite, tout s’efface.</p>
+        <p>Dans les réglages du groupe, tu choisis aussi la taille de l’historique (1&nbsp;élément, 10 ou
+          sans limite) et la taille maximale du partage automatique.</p>
+        <a class="figure" href="/images/reglages.webp"><picture><source srcset="/images/reglages-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/images/reglages.webp" width="1200" height="1040" loading="lazy"
+           alt="Les réglages de l’appareil et du groupe, et la liste des appareils du groupe"></picture></a>
+      </details>
+      <details>
+        <summary>Et si je perds un appareil&nbsp;?</summary>
+        <p>Retire-le depuis un autre de tes appareils&nbsp;: il perd aussitôt l’accès à tout ce que tu partages.</p>
+      </details>
 
-  <footer>Entre&nbsp;Nous · <a href="/app/">Ouvrir l’appli web</a> · <a href="/nouveautes/">Nouveautés</a> ·
-    <a href="https://github.com/dorianbayart/entre-nous">Code source</a> · <a href="#soutenir">Faire un don</a> · Licence AGPL ·
-    <a href="/en/" hreflang="en" lang="en">English</a></footer>
-</main>
+      <h3>Envoyer et recevoir</h3>
+      <details>
+        <summary>Faut-il installer quelque chose&nbsp;?</summary>
+        <p>Non. <a href="/app/">L’appli web</a> fonctionne dans tout navigateur récent.
+          Les applis en font plus&nbsp;: partage depuis n’importe quelle appli sur Android,
+          partage automatique du presse-papier sur Mac, Windows et Linux.</p>
+      </details>
+      <details>
+        <summary>Comment ajouter un appareil&nbsp;?</summary>
+        <p>Sur un appareil déjà associé, ouvre <strong>Réglages → Inviter un appareil</strong>.
+          Scanne le QR&nbsp;code avec le nouvel appareil, ou colle le lien dans <strong>Rejoindre</strong>
+          (pratique sur un ordinateur sans caméra, ou à distance).
+          L’invitation est valable 3&nbsp;minutes, pour un seul appareil.</p>
+        <a class="figure" href="/images/association.webp"><picture><source srcset="/images/association-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/images/association.webp" width="1200" height="1040" loading="lazy"
+           alt="Le Mac affiche le QR code d’invitation et son lien ; le téléphone le scanne, ou colle le lien"></picture></a>
+      </details>
+      <details>
+        <summary>Puis-je voir un fichier avant de le télécharger&nbsp;?</summary>
+        <p>Oui. Tu peux prévisualiser une photo ou un PDF sans le télécharger, lire un document Markdown
+          mis en forme avant de le télécharger, et regarder une vidéo (même en Picture-in-Picture) ou écouter
+          un fichier audio pendant son téléchargement.</p>
+        <a class="figure" href="/images/apercus.webp"><picture><source srcset="/images/apercus-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/images/apercus.webp" width="1200" height="1040" loading="lazy"
+           alt="Un document Markdown mis en forme sur le Mac ; une photo en aperçu sur le téléphone"></picture></a>
+      </details>
+      <details>
+        <summary>Puis-je envoyer un dossier&nbsp;?</summary>
+        <p>Oui. Glisse-le dans la fenêtre, ou choisis-le avec le bouton <strong>Dossier</strong>.
+          Sur tes autres appareils, tu le parcours et tu ouvres chaque fichier sans le télécharger.
+          Ensuite, tu télécharges un fichier, un sous-dossier ou le dossier entier.</p>
+      </details>
+      <details>
+        <summary>Comment retrouver un fichier&nbsp;?</summary>
+        <p>Touche la loupe et tape quelques lettres&nbsp;: les textes et les fichiers de ton historique qui
+          correspondent s’affichent. Tu peux aussi filtrer par type. La recherche se fait sur ton appareil&nbsp;:
+          le serveur ne voit ni ce que tu cherches, ni ce qu’il y a dans ton historique.</p>
+      </details>
+      <details>
+        <summary>Faut-il attendre la fin d’un gros envoi&nbsp;?</summary>
+        <p>Non. Tu peux télécharger un fichier pendant qu’il est encore en cours d’envoi.
+          Pour le copier, il faut attendre la fin de l’envoi.</p>
+        <a class="figure" href="/images/envoi-en-cours.webp"><picture><source srcset="/images/envoi-en-cours-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/images/envoi-en-cours.webp" width="1200" height="800" loading="lazy"
+           alt="Pendant que le téléphone envoie une vidéo, le Mac et le PC la téléchargent déjà"></picture></a>
+      </details>
+      <h3>Réseau, limites et partage</h3>
+      <details>
+        <summary>Chez moi, est-ce que ça passe par internet&nbsp;?</summary>
+        <p>Non. Sur le même Wi-Fi, ce que tu partages va directement d’un appareil à l’autre,
+          à la vitesse de ton Wi-Fi. Seul un court message chiffré passe par le serveur, pour que tes appareils se trouvent.</p>
+        <p>Ailleurs (4G, autre réseau), ça passe par le serveur, toujours chiffré.
+          Avec <strong>Réseau local uniquement</strong>, ce que tu partages ne passe jamais par le serveur.</p>
+        <a class="figure" href="/images/reseau.svg"><img src="/images/reseau.svg" width="960" height="400" loading="lazy"
+           alt="Sur le même Wi-Fi, le contenu passe en direct ; ailleurs, par le serveur, toujours chiffré"></a>
+      </details>
+      <details>
+        <summary>Mon téléphone était éteint&nbsp;: est-ce que je reçois quand même&nbsp;?</summary>
+        <p>Oui. Ce que tu partages attend sur le serveur jusqu’à son expiration, et ton téléphone
+          le reçoit dès qu’il se reconnecte. Le serveur ne garde rien sur disque&nbsp;: s’il redémarre,
+          tout est effacé.</p>
+      </details>
+      <details>
+        <summary>Y a-t-il une limite de taille&nbsp;?</summary>
+        <p>Non, pas par fichier. Seule compte la place libre sur le serveur, indiquée dans les Réglages.
+          Sur ordinateur, le partage automatique s’arrête à 1&nbsp;Mo par défaut&nbsp;; au-delà, envoie le
+          fichier avec le bouton <strong>Fichier</strong>.</p>
+      </details>
+      <details>
+        <summary>Puis-je partager avec ma famille ou des collègues&nbsp;?</summary>
+        <p>Oui. Crée un groupe pour chacun (famille, travail…) et invites-y leurs appareils.
+          Ce que tu partages dans un groupe n’apparaît pas dans les autres.</p>
+      </details>
+    </section>
+
+    <aside class="box try">
+      <h2>Essayer Entre&nbsp;Nous</h2>
+      <p>Gratuit, sans compte, sur Android, iPhone, Mac, Windows, Linux et dans le navigateur.</p>
+      <div class="cta">
+        <a class="button primary" href="/app/">Ouvrir l’appli web</a>
+        <a class="button secondary" href="#installer">Installer sur tes appareils</a>
+      </div>
+    </aside>
+
+    <section id="soutenir">
+      <h2>Soutenir Entre&nbsp;Nous</h2>
+      <p>Entre&nbsp;Nous est gratuit, sans publicité ni traceur. Les dons paient le serveur public
+        et financent la maintenance et les nouveautés.</p>
+      <div class="funding" id="funding" hidden>
+        <div class="meter" hidden><span></span></div>
+        <p class="note"></p>
+      </div>
+      <div class="cta donate">
+        <a class="button primary" href="https://liberapay.com/0xdba/donate">Faire un don sur Liberapay</a>
+        <a class="button secondary" href="https://ko-fi.com/0xdba">Ko-fi</a>
+        <a class="button secondary" href="https://github.com/sponsors/dorianbayart">GitHub Sponsors</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <nav aria-label="Plan du site">
+      <a href="/app/">Ouvrir l’appli web</a>
+      <a href="/comparatif/">Comparatif</a>
+      <a href="/cli/">Ligne de commande</a>
+      <a href="/auto-hebergement/">Auto-hébergement</a>
+      <a href="/docs/">Documentation</a>
+      <a href="/nouveautes/">Nouveautés</a>
+      <a href="https://github.com/dorianbayart/entre-nous">Code source</a>
+      <a href="#soutenir">Faire un don</a>
+      <a href="/en/" hreflang="en" lang="en">English</a>
+    </nav>
+    Entre&nbsp;Nous · Licence AGPL
+  </footer>
+</div>
 </body>
 </html>

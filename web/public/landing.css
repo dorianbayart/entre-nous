@@ -1,8 +1,10 @@
+/* The site: landing page, "What's new", comparisons, documentation (web/build.mjs). Sizes in rem:
+   they follow the text size chosen in the browser (1rem = 16 px by default). */
 :root {
   --bg: #f6f5f2;
   --surface: #ffffff;
   --text: #1b1b1a;
-  --muted: #74726c;
+  --muted: #6b6963; /* 5:1 on --bg, 5.5:1 on --surface */
   --line: #e4e2dc;
   --accent: #2f5d50;
   --accent-text: #ffffff;
@@ -30,140 +32,258 @@ html, body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  font: 1rem/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-a { color: var(--accent); }
+a { color: var(--accent); text-underline-offset: 0.15em; }
+::selection { background: var(--accent-soft); color: var(--text); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+summary:focus-visible { outline-offset: -2px; border-radius: 10px; }
 
 .page {
-  max-width: 640px;
+  max-width: 40rem;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 48px) 20px calc(env(safe-area-inset-bottom) + 40px);
+  padding: calc(env(safe-area-inset-top) + 3rem) 1.25rem calc(env(safe-area-inset-bottom) + 2.5rem);
 }
 
 .hero { text-align: center; }
-.logo { width: 64px; height: 64px; border-radius: 18px; }
-h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; margin: 14px 0 6px; }
-.lead { font-size: 21px; font-weight: 600; line-height: 1.35; margin: 0 0 12px; }
-.lead, .sub { text-wrap: balance; }
-.sub { color: var(--muted); max-width: 470px; margin: 0 auto; }
+.logo { width: 4rem; height: 4rem; border-radius: 18px; }
+h1 { overflow-wrap: break-word; hyphens: auto; font-size: 2.125rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin: 0.875rem 0 0.375rem; }
+.lead { font-size: 1.3125rem; font-weight: 600; line-height: 1.35; margin: 0 0 0.75rem; }
+.lead, .sub, .scene, h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+.sub { color: var(--muted); max-width: 30rem; margin: 0 auto; }
+.scene { max-width: 30rem; margin: 1rem auto 0; }
+.scene span { display: block; }
 
-.cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 28px 0 8px; }
+.cta { display: flex; gap: 0.625rem; justify-content: center; flex-wrap: wrap; margin: 1.75rem 0 0.5rem; }
 .button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 13px 20px; border-radius: 12px; font-weight: 600; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.8125rem 1.25rem; border-radius: 12px; font-weight: 600; text-decoration: none;
 }
 .button:active { opacity: .7; }
-.button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.button svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .primary { background: var(--accent); color: var(--accent-text); }
 .secondary { background: var(--accent-soft); color: var(--text); }
 .button.disabled { opacity: .45; pointer-events: none; }
-.note { color: var(--muted); font-size: 13px; margin: 0; }
+.note { color: var(--muted); font-size: 0.8125rem; margin: 0; }
 
-/* the visitor's own device first, the others hidden when useless there (landing.js marks
-   the visitor's download "mine"; an unknown device sees them all) */
-.cta #web { order: 1; }
-.cta #android { order: 2; }
-.cta #mac { order: 3; }
-.cta #windows { order: 4; }
-.cta #linux { order: 5; }
+/* the visitor's own download comes first, the others are hidden when useless there: platform.js
+   names the device on <html> before the page shows, so nothing moves (an unknown device sees them
+   all); landing.js then puts it first in the page too, for the keyboard */
 #ios-note { display: none; }
-.platforms { color: var(--muted); font-size: 13px; letter-spacing: 0.04em; margin: 14px 0 0; }
+.platforms { color: var(--muted); font-size: 0.8125rem; letter-spacing: 0.04em; margin: 0.375rem 0 0; }
+.platforms a { color: inherit; display: inline-block; padding: 0.5rem 0.25rem; }
+.version { min-height: 1.3rem; }
+.version a { display: inline-block; padding: 0.625rem 0.25rem; margin: -0.625rem 0; }
 .note a { color: inherit; }
 
-.download.mine { order: 0; background: var(--accent); color: var(--accent-text); }
+html[data-platform="android"] #android, html[data-platform="mac"] #mac,
+html[data-platform="windows"] #windows, html[data-platform="linux"] #linux { order: -1; background: var(--accent); color: var(--accent-text); }
 html.has-app #web { background: var(--accent-soft); color: var(--text); }
 html[data-platform="ios"] #ios-note { display: block; }
-html:not([data-platform="other"]) .download:not(.mine),
-html:not([data-platform="other"]) .download-note:not(.mine) { display: none; }
+html[data-platform="ios"] :is(.download, .download-note),
+html[data-platform="android"] :is(.download:not(#android), .download-note:not(#android-note)),
+html[data-platform="mac"] :is(.download:not(#mac), .download-note:not(#mac-note)),
+html[data-platform="windows"] :is(.download:not(#windows), .download-note:not(#windows-note)),
+html[data-platform="linux"] :is(.download:not(#linux), .download-note:not(#linux-note)) { display: none; }
 
-.qr-card {
-  display: flex; align-items: center; gap: 20px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 16px 20px; margin: 40px 0 0;
-}
-.qr-card img { flex: none; border-radius: 10px; background: #fff; image-rendering: pixelated; }
-.qr-card h2 { margin-top: 0; }
-.qr-card p { margin: 0; color: var(--muted); font-size: 15px; }
+/* on a computer, a small QR code under the downloads: this page on the visitor's phone */
+.qr { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin: 1rem 0 0; color: var(--muted); font-size: 0.875rem; }
+.qr img { flex: none; border-radius: 8px; background: #fff; image-rendering: pixelated; border: 1px solid var(--line); }
 html[data-platform="ios"] .desktop-only, html[data-platform="android"] .desktop-only { display: none; }
 
-h2 {
-  font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--muted); margin: 44px 0 12px;
-}
+h2 { font-size: 1.375rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; margin: 3.5rem 0 0.875rem; }
+h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.35; margin: 1.75rem 0 0.625rem; }
+section > p { margin: 0 0 0.875rem; }
 
-.steps { padding-left: 22px; margin: 0; }
+.steps { padding-left: 1.375rem; margin: 0; }
+.steps li { margin: 0.625rem 0; padding-left: 0.25rem; }
+.everyday { padding-left: 1.25rem; margin: 0; color: var(--muted); }
+.everyday li { margin: 0.5rem 0; }
+.everyday strong { color: var(--text); }
 
-/* Donations: how far they are from their monthly goal (/funding.json) */
-.funding { margin: 16px 0 0; }
-.meter { height: 8px; border-radius: 4px; background: var(--accent-soft); overflow: hidden; margin-bottom: 8px; }
+/* Donations: the monthly goal, and how far they are from it once it is worth showing (/funding.json) */
+.funding { margin: 1rem 0 0; }
+.meter { height: 8px; border-radius: 4px; background: var(--accent-soft); overflow: hidden; margin-bottom: 0.5rem; }
 .meter span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; }
-.cta.donate { justify-content: flex-start; margin: 20px 0 0; }
-.steps li { margin: 10px 0; padding-left: 4px; }
+.cta.donate { justify-content: flex-start; margin: 1.25rem 0 0; }
 
 details {
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-  padding: 0 16px; margin: 8px 0;
+  padding: 0 1rem; margin: 0.5rem 0;
 }
-summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
-details p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+summary { cursor: pointer; padding: 0.75rem 0; font-weight: 600; }
+details p { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.9375rem; }
 details p strong { color: var(--text); }
-details ul { margin: -6px 0 12px; padding-left: 20px; color: var(--muted); font-size: 15px; }
-details pre {
-  margin: 0 0 12px; padding: 12px 14px; overflow-x: auto;
-  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
-  font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text);
+details ul { margin: -0.375rem 0 0.75rem; padding-left: 1.25rem; color: var(--muted); font-size: 0.9375rem; }
+pre {
+  margin: 0 0 0.75rem; padding: 0.75rem 0.875rem; overflow-x: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  font: 0.8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text);
 }
-details pre .ph { color: var(--muted); font-style: italic; }
+details pre { background: var(--bg); }
+pre .ph { color: var(--muted); font-style: italic; }
+code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+:not(pre) > code { overflow-wrap: anywhere; }
+pre code { font: inherit; }
+.nobr { white-space: nowrap; }
+/* a command and its Copy button */
+.code { position: relative; }
+.code pre { padding-right: 4.75rem; }
+.copy {
+  position: absolute; top: 0.375rem; right: 0.375rem; min-height: 2rem; padding: 0.25rem 0.625rem;
+  font: inherit; font-size: 0.75rem; color: var(--muted); cursor: pointer;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 0 0 calc(0.375rem - 2px) var(--surface);
+}
+.copy:hover { color: var(--text); border-color: var(--muted); }
+details .copy { background: var(--surface); box-shadow: 0 0 0 calc(0.375rem - 2px) var(--bg); }
 
-.facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-.facts li { color: var(--muted); font-size: 15px; }
+/* for the keyboard: straight to the content, shown when focused */
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 10; padding: 0.5rem 0.875rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--text); }
+.skip:focus { top: 1rem; }
+
+/* the 404: the other language below */
+.other-lang { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.other-lang h2 { margin-top: 0; }
+.note.links a { display: inline-block; padding: 0.625rem 0.25rem; }
+
+.facts { list-style: none; padding: 0; margin: 0 0 1.25rem; display: grid; gap: 0.75rem; }
+.facts li { color: var(--muted); font-size: 0.9375rem; }
 .facts strong { color: var(--text); }
+.more { font-weight: 600; }
 
-footer { margin-top: 56px; text-align: center; color: var(--muted); font-size: 13px; }
+footer { margin-top: 3.5rem; text-align: center; color: var(--muted); font-size: 0.8125rem; }
+footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.25rem; margin-bottom: 0.5rem; }
+footer a { display: inline-block; padding: 0.625rem 0.375rem; color: var(--muted); }
+footer a:hover { color: var(--text); }
 
 /* pictures wider than the text, centred on it (up to 1000 px, 16 px from the edges) */
-body { overflow-x: hidden; }
+body { overflow-x: clip; }
 .wide { display: block; width: min(1000px, 100vw - 32px); margin-left: calc(50% - min(500px, 50vw - 16px)); }
-.wide img { display: block; width: 100%; height: auto; }
+.wide img, .wide video { display: block; width: 100%; height: auto; }
+/* the film's still, until it plays (or instead, for less motion): light or dark, French or English */
+.demo video { background: center / cover no-repeat url(/images/demo-fixe.webp); }
+html[lang="en"] .demo video { background-image: url(/images/demo-fixe-en.webp); }
+@media (prefers-color-scheme: dark) {
+  .demo video { background-image: url(/images/demo-fixe-sombre.webp); }
+  html[lang="en"] .demo video { background-image: url(/images/demo-fixe-sombre-en.webp); }
+}
 img.wide { height: auto; }
-.shot { margin-top: 36px; }
-.demo { margin-top: 28px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 12px 40px rgb(0 0 0 / .08); }
-.schema { margin-bottom: 24px; }
+.schema { margin-bottom: 1.5rem; }
+
+/* the documentation's diagrams (scripts/diagrams.mjs): light and dark in the picture itself; a tap
+   opens it full size */
+.diagram { margin-top: 1rem; margin-bottom: 1.5rem; }
+.diagram figcaption { text-align: center; font-size: 0.8125rem; margin-top: 0.25rem; }
+.diagram figcaption a { color: var(--muted); display: inline-block; padding: 0.5rem; }
+.diagram img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 0; }
+
+/* the demo film, right under the downloads: plays while on screen, can be paused */
+.demo {
+  position: relative; margin-top: 2.25rem; border-radius: 20px; overflow: hidden;
+  border: 1px solid var(--line); background: var(--bg); aspect-ratio: 1000 / 668;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 12px 40px rgb(0 0 0 / .08);
+}
+.demo-toggle {
+  position: absolute; right: 0.625rem; bottom: 0.625rem; width: 2.75rem; height: 2.75rem;
+  display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgb(27 27 26 / .72); color: #fff;
+}
+.demo-toggle svg { width: 1rem; height: 1rem; fill: currentColor; }
+.demo-toggle .play, .demo.paused .demo-toggle .pause { display: none; }
+.demo.paused .demo-toggle .play { display: block; }
+
 /* a picture in an answer: the column's width, opens in full size */
-.figure { display: block; margin: 0 0 14px; }
+.figure { display: block; margin: 0 0 0.875rem; }
 .figure img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
 
 /* the schema's small print is not readable on a phone: the text below says the same */
-@media (max-width: 560px) { .schema { display: none; } }
+@media (max-width: 560px) {
+  .schema, .article img[src^="/images/chiffrement"], .article img[src^="/images/reseau"] { display: none; }
+}
 
 @media (max-width: 480px) {
-  .page { padding-top: calc(env(safe-area-inset-top) + 32px); }
-  h1 { font-size: 30px; }
-  .lead { font-size: 19px; }
+  .page { padding-top: calc(env(safe-area-inset-top) + 2rem); }
+  h1 { font-size: 1.875rem; }
+  .lead { font-size: 1.1875rem; }
+  h2 { font-size: 1.25rem; }
   .cta .button { flex: 1 1 100%; }
 }
 
-/* the other language of the page, top right */
+/* the other language of the page, top right, in the flow: a larger text never covers anything */
 .lang-switch {
-  position: absolute;
-  top: calc(env(safe-area-inset-top) + 14px);
-  right: 16px;
-  font-size: 14px;
+  display: block;
+  width: max-content;
+  font-size: 0.875rem;
   color: var(--muted);
   text-decoration: none;
-  padding: 4px 10px;
+  padding: 0.25rem 0.625rem;
   border: 1px solid var(--line);
   border-radius: 999px;
 }
 .lang-switch:hover { color: var(--text); border-color: var(--muted); }
+.hero .lang-switch { margin: -2.25rem -0.25rem 0.25rem auto; }
+.topbar .lang-switch { margin-left: auto; }
+@media (max-width: 480px) {
+  .hero .lang-switch { margin-top: -1.25rem; }
+}
+
+/* the other pages: a small header that leads home */
+/* a larger text: the name and the language go on two lines rather than overlap */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; margin-bottom: 2rem; }
+.topbar a.home { min-width: 0; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: 0.625rem; color: var(--text); text-decoration: none; font-weight: 700; }
+.topbar img { width: 2rem; height: 2rem; border-radius: 9px; }
+.crumbs { color: var(--muted); font-size: 0.875rem; margin: -0.5rem 0 0.25rem; }
+.crumbs a { color: inherit; }
+
+/* articles: comparisons, command line, self-hosting, documentation */
+.article h1 { font-size: 2rem; text-align: left; margin-top: 0; }
+.article .intro { font-size: 1.125rem; color: var(--muted); margin: 0 0 1.5rem; }
+.article h2 { margin-top: 2.75rem; }
+.article li { margin: 0.375rem 0; }
+.article img { max-width: 100%; height: auto; border-radius: 12px; }
+.article img[src$=".webp"] { border: 1px solid var(--line); }
+.article blockquote { margin: 1rem 0; padding: 0.25rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); }
+.table { overflow-x: auto; margin: 1rem 0 1.5rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.table table { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
+.table th, .table td { padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.table tr:last-child td { border-bottom: 0; }
+.table thead th, .table thead td { font-weight: 600; background: var(--bg); }
+.table.compare table { min-width: 46rem; }
+.table.compare.wide { width: min(1000px, 100vw - 32px); margin-left: calc(50% - min(500px, 50vw - 16px)); }
+.table tbody th { font-weight: 600; }
+.table .us { background: var(--accent-soft); }
+/* the comparison on a phone: the tool's name stays in view while the table scrolls */
+.table.compare tbody th, .table.compare thead td { position: sticky; left: 0; z-index: 1; min-width: 8.5rem; background: var(--surface); box-shadow: 1px 0 0 var(--line); }
+.table.compare thead td { background: var(--bg); }
+.table.compare .us th { background: var(--accent-soft); }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; margin: 1.5rem 0; }
+.box h2 { margin-top: 0; font-size: 1.125rem; }
+.box .cta { justify-content: flex-start; margin: 0.75rem 0 0; }
+.box p { margin: 0; color: var(--muted); }
+.box.try { margin-top: 3.5rem; }
+.doc-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.doc-list a { font-weight: 600; }
+.doc-list span { color: var(--muted); }
 
 /* "What's new" pages (built from CHANGELOG.md) */
-.changelog .hero { margin-bottom: 8px; }
-.changelog .version h2 { font-size: 18px; text-align: left; margin: 32px 0 8px; }
-.changelog .version h2 span { color: var(--muted); font-weight: 400; font-size: 14px; margin-left: 8px; }
-.changelog .version ul { margin: 0; padding-left: 20px; }
-.changelog .version li { margin: 6px 0; }
-.changelog code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; }
+.changelog .version h2 { font-size: 1.125rem; margin: 2rem 0 0.5rem; }
+.changelog .version h2 span { color: var(--muted); font-weight: 400; font-size: 0.875rem; margin-left: 0.5rem; }
+.changelog .version ul { margin: 0; padding-left: 1.25rem; }
+.changelog .version li { margin: 0.375rem 0; }
+
+/* a comparison on a phone: one card per tool, each value with its column's name */
+@media (max-width: 560px) {
+  .table.compare { overflow: visible; border: 0; background: none; border-radius: 0; }
+  .table.compare table { display: block; min-width: 0; }
+  .table.compare thead { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table.compare tbody, .table.compare tr, .table.compare tbody th, .table.compare td { display: block; }
+  .table.compare tr { margin-bottom: 0.75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+  .table.compare tbody th { position: static; min-width: 0; box-shadow: none; font-size: 1rem; background: transparent; }
+  .table.compare .us th { background: transparent; }
+  .table.compare td { display: grid; grid-template-columns: 7rem 1fr; gap: 0.75rem; }
+  .table.compare td::before { content: attr(data-label); color: var(--muted); }
+}

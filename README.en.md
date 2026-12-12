@@ -6,6 +6,15 @@
 A smart clipboard: shared, cross-platform, end-to-end encrypted, ephemeral, no account,
 no trace.
 
+Copy some text on your computer, and it's already on your phone. Take a photo, and it's waiting for
+you on your Mac or PC, in full quality.
+
+**Download:** [Android](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-android.apk) ·
+[Mac](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-mac.zip) ·
+[Windows](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-windows.exe) ·
+[Linux](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb) ([AppImage](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.AppImage)) ·
+iPhone and browser: [web app](https://entrenous.0xdba.dev/app/) · [CLI](https://entrenous.0xdba.dev/en/cli/)
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/apercu-sombre-en.png">
@@ -48,9 +57,21 @@ Try it: <https://entrenous.0xdba.dev>
 | Linux | system tray, automatic sharing (Tauri): `.deb`, `.AppImage` | **new, not tested yet** |
 | Windows | system tray, automatic sharing (Tauri): `.exe` installer | **new, not tested yet** |
 | Browser | web app, nothing to install | works |
-| Terminal | `entrenous` command, for servers, scripts and AI agents (Node.js) | **new** |
+| CLI | `entrenous` command, for servers, scripts and AI agents (Node.js) | **new** |
+
+## What about AirDrop, KDE Connect, LocalSend?
+
+AirDrop and Universal Clipboard are made for Apple devices, nearby. KDE Connect and LocalSend stay on
+your local network. Entre Nous connects all your devices, whatever their brand, at home or remotely,
+with one shared history, end-to-end encrypted.
+
+[The comparison](https://entrenous.0xdba.dev/en/compare/) (AirDrop, Quick Share, Phone Link, KDE Connect, LocalSend, PairDrop,
+Pushbullet) · [AirDrop alternative](https://entrenous.0xdba.dev/en/airdrop-alternative/) ·
+[Pushbullet alternative](https://entrenous.0xdba.dev/en/pushbullet-alternative/)
 
 ## Documentation
+
+Also on the website: <https://entrenous.0xdba.dev/en/docs/>.
 
 | | |
 |---|---|
@@ -93,7 +114,7 @@ Details, proxy and settings: [docs/en/deployment.md](docs/en/deployment.md).
 ## How it works, in short
 
 <p align="center">
-  <img src="docs/images/chiffrement-en.svg" width="840" alt="Content is encrypted on the Mac; the relay only carries unreadable data; the phone decrypts it">
+  <img src="docs/images/chiffrement-en.svg" width="840" alt="Content is encrypted on the Mac; the server only carries unreadable data; the phone decrypts it">
 </p>
 <p align="center">
   <img src="docs/images/reseau-en.svg" width="840" alt="On the same Wi-Fi, content goes direct (WebRTC); elsewhere, through the relay, always encrypted">

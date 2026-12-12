@@ -6,7 +6,7 @@ l'autre. Tout est chiffré sur l'appareil qui envoie et déchiffré sur celui qu
 entre les deux, un **serveur relais** transmet des données qu'il ne peut pas lire, ou bien les
 appareils s'échangent le contenu **en direct** quand ils sont sur le même réseau.
 
-- [Les pièces](#les-pièces)
+- [Ce qui compose Entre Nous](#ce-qui-compose-entre-nous)
 - [Envoi par le serveur relais](#envoi-par-le-serveur-relais)
 - [Mode local : en direct sur le même réseau](#mode-local--en-direct-sur-le-même-réseau)
 - [Associer un appareil](#associer-un-appareil)
@@ -14,9 +14,9 @@ appareils s'échangent le contenu **en direct** quand ils sont sur le même rés
 - [Historique, expiration, note](#historique-expiration-note)
 - [Protocole du relais](#protocole-du-relais)
 
-La sécurité (algorithmes, clés, ce que voit le serveur) est détaillée dans [securite.md](securite.md).
+La sécurité (algorithmes, clés, ce que voit le serveur) est détaillée dans [la page Sécurité](securite.md).
 
-## Les pièces
+## Ce qui compose Entre Nous
 
 ```mermaid
 flowchart LR
@@ -103,7 +103,7 @@ sequenceDiagram
 ## Mode local : en direct sur le même réseau
 
 Quand deux appareils du groupe sont sur le même réseau, le contenu passe **directement de l'un à
-l'autre**, en WebRTC, sans passer par internet. C'est transparent : rien à régler.
+l'autre**, en WebRTC, sans passer par internet. Il n'y a rien à régler.
 
 ![Sur le même Wi-Fi, le contenu passe en direct ; ailleurs, par le relais, toujours chiffré](images/reseau.svg)
 
@@ -129,7 +129,7 @@ sequenceDiagram
 
 - **Aucun serveur STUN ni TURN** : seules les adresses du réseau local sont échangées, la liaison
   ne peut donc se faire qu'en local, jamais par un tiers ni à travers internet.
-- **Le relais sert de standard téléphonique** : il transmet les messages de mise en relation
+- **Le relais met les appareils en relation** : il transmet les messages qui leur permettent de se trouver
   (chiffrés, sans les stocker) et garde l'historique et l'état du groupe. Il reste nécessaire
   même en mode local, au moins pour les annonces.
 - **Ce qui passe sur la liaison** : exactement les mêmes blocs chiffrés que sur le relais, servis
@@ -167,7 +167,7 @@ sequenceDiagram
   participant A as Appareil du groupe
   participant R as Serveur relais
   participant B as Nouvel appareil
-  Note over A: « Ajouter un appareil » :<br/>secret d'invitation aléatoire (256 bits)
+  Note over A: « Inviter un appareil » :<br/>secret d'invitation aléatoire (256 bits)
   A->>A: QR code https://relais/app/#p=secret
   Note over B: scanne le QR code<br/>(le fragment #p=… n'est jamais envoyé au serveur)
   A->>R: pair.join (canal dérivé du secret)
@@ -226,7 +226,7 @@ sequenceDiagram
   personne l'ouvre, le copie ou l'enregistre, cet appareil envoie un accusé au relais
   (`item.ack`). Il est chiffré avec la clé de l'élément : seuls les appareils qui peuvent lire
   l'élément peuvent le lire. Le relais le garde avec l'élément (il expire et change de salle avec
-  lui) et le transmet au groupe (évènement `ack`). Un accusé envoyé hors ligne part à la
+  lui) et le transmet au groupe (évènement `ack`). Un accusé émis hors ligne est envoyé à la
   connexion suivante. « Tous » désigne les appareils pour lesquels l'élément a été chiffré, sauf
   l'expéditeur, s'ils sont encore dans le groupe : tous les appareils affichent les mêmes coches.
 - **Épingles** : épingler ou désépingler un élément envoie au relais son état (`item.pin`),

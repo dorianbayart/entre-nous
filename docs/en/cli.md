@@ -125,7 +125,7 @@ Nothing is ever overwritten: a file that already exists gives `name (2).pdf`, an
 `-o` that already exists is an error, unless `--force`. The path of the saved file is printed on
 standard output.
 
-**A folder** goes as one item, with its subfolders (`entrenous send ~/Photos/Holidays/`), without
+**A folder** is sent as one item, with its subfolders (`entrenous send ~/Photos/Holidays/`), without
 its system files (.DS_Store, Thumbs.db). `get` recreates it the same way: `Holidays`, or
 `Holidays (2)` if it exists; `-o -` writes it as a ZIP on standard output
 (`entrenous get -o - > holidays.zip`).
