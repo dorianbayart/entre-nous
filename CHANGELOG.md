@@ -1,6 +1,9 @@
 # Nouveautés
 [English](CHANGELOG.en.md)
 
+## 0.1.66 — 2026-12-12
+- L'appli Mac s'installe avec Homebrew.
+
 ## 0.1.65 — 2026-12-12
 - Nouveau site, plus clair, et une page de questions fréquentes.
 

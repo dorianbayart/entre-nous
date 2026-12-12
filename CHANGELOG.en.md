@@ -1,6 +1,9 @@
 # What's new
 [Français](CHANGELOG.md)
 
+## 0.1.66 — 2026-12-12
+- The Mac app installs with Homebrew.
+
 ## 0.1.65 — 2026-12-12
 - A new, clearer website, and a FAQ page.
 

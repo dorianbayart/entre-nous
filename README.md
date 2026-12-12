@@ -15,6 +15,8 @@ t'attend sur ton Mac ou ton PC, en pleine qualité.
 [Linux](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb) ([AppImage](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.AppImage)) ·
 iPhone et navigateur : [appli web](https://entrenous.0xdba.dev/app/) · [CLI](https://entrenous.0xdba.dev/fr/cli/)
 
+Sur Mac, aussi avec Homebrew : `brew install dorianbayart/tap/entre-nous`
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/apercu-sombre.png">

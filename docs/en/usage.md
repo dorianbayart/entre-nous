@@ -24,7 +24,7 @@ flowchart LR
 
 | Device | How |
 |---|---|
-| Mac | download the zip from the home page and drag **Entre Nous** into Applications; the app lives in the menu bar |
+| Mac | download the zip from the home page and drag **Entre Nous** into Applications; the app lives in the menu bar. Or with [Homebrew](https://brew.sh), with no confirmation on first launch and updates through `brew upgrade`: `brew install dorianbayart/tap/entre-nous` |
 | Android | download the APK and open it (Android asks you to allow the install) |
 | Linux | `.deb` package (Debian, Ubuntu…) or `.AppImage` (any distribution); icon in the system tray |
 | Windows | `.exe` installer; icon in the system tray |

@@ -15,6 +15,8 @@ you on your Mac or PC, in full quality.
 [Linux](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb) ([AppImage](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.AppImage)) ·
 iPhone and browser: [web app](https://entrenous.0xdba.dev/app/) · [CLI](https://entrenous.0xdba.dev/cli/)
 
+On a Mac, also with Homebrew: `brew install dorianbayart/tap/entre-nous`
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/apercu-sombre-en.png">
