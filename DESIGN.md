@@ -24,15 +24,15 @@ colors:
 typography:
   display:
     fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, sans-serif"
-    fontSize: "34px"
+    fontSize: "72px"
     fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-0.02em"
+    lineHeight: 1.05
+    letterSpacing: "-0.04em"
   lead:
     fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, sans-serif"
-    fontSize: "21px"
-    fontWeight: 600
-    lineHeight: 1.35
+    fontSize: "20px"
+    fontWeight: 400
+    lineHeight: 1.5
   body:
     fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, sans-serif"
     fontSize: "16px"
@@ -157,8 +157,11 @@ seulement pour les commandes et le code. Tailles en rem : elles suivent la taill
 dans le navigateur.
 
 ### Hierarchy
-- **Display** (700, 34px, interligne 1.2, -0.02em ; 30px sous 480 px) : le nom « Entre Nous ».
-- **Lead** (600, 21px, 1.35 ; 19px sous 480 px) : l'accroche, équilibrée (`text-wrap: balance`).
+- **Display** (700, 72px au plus, interligne 1.05, -0.04em) : l'accroche de la page d'accueil, toujours
+  sur une seule ligne (taille qui suit la largeur de l'écran : 7,6vw sur téléphone).
+- **Lead** (400, 20px, crayon ; 16px sur téléphone) : la phrase sous l'accroche, une ligne sur
+  ordinateur, deux sur téléphone (retour après la virgule).
+- **Brand** (700, 16px) : le nom « Entre Nous » à côté de l'icône, dans la barre du haut.
 - **Body** (400, 16px, 1.55) : texte courant, colonne de 640 px au plus.
 - **Body small** (400, 15px) : réponses de la FAQ, listes de faits.
 - **Headline** (700, 22px, 1.3, -0.01em, encre ; 20px sous 480 px) : titres de section (h2), une phrase
@@ -169,7 +172,10 @@ dans le navigateur.
 
 ## Layout
 
-- Colonne centrée de 640 px (page) avec 20 px de marge latérale ; l'appli, 560 px.
+- Page d'accueil : 1120 px au plus. Sous la vidéo, des bandes séparées par un trait fin : le titre à
+  gauche (256 px), le contenu à droite en colonnes (étapes, fonctions, faits, plateformes, questions) ;
+  tout s'empile sous 900 px. Jamais de longue colonne de texte.
+- Autres pages : colonne centrée de 640 px avec 20 px de marge latérale ; l'appli, 560 px.
 - Images « larges » : `min(1000px, 100vw - 32px)`, centrées sur la colonne.
 - Rythme vertical : 56 px au-dessus d'un titre de section, 14 px en dessous ; 28 px avant les
   boutons d'action.
@@ -205,9 +211,17 @@ Le bouton de téléchargement de l'appareil du visiteur passe en premier et en p
 Feuille blanche, trait 1 px, coins 12 px ; la question en gras, la réponse en crayon 15 px, les mots
 importants remontés en encre. Une capture peut suivre la réponse, cliquable en grand.
 
+### Haut de la page d'accueil
+Une barre : icône et nom à gauche ; « Comment ça marche », « Confidentialité », « Installer », FAQ,
+GitHub et le sélecteur de langue à droite (sur téléphone, seulement le nom et la langue). Puis
+l'accroche en grand sur une ligne, une phrase, les deux boutons (le téléchargement de l'appareil du
+visiteur, l'appli web), une seule note sous les boutons, et la vidéo, visible dès le premier écran.
+Pas de QR code ni de liste de plateformes en haut.
+
 ### QR code
-Sur ordinateur seulement, juste sous les boutons de téléchargement : petit QR code (environ 85 px, pixels
-nets, sur fond blanc même en sombre) et une phrase en crayon, « Sur ton téléphone ? Scanne ce code. »
+Sur ordinateur seulement, dans la bande « Installer » : QR code d'environ 104 px (pixels nets, sur
+fond blanc même en sombre) et une phrase en crayon, « Sur ton téléphone ? Scanne ce code pour y
+ouvrir cette page. »
 
 ### Vidéo de démonstration
 Juste sous les boutons de téléchargement, plus large que le texte (1000 px au plus), coins 20 px.
@@ -235,8 +249,8 @@ Contour de 2 px en vert sapin, décalé de 3 px, sur tout élément atteint au c
 « Aller au contenu » apparaît au premier appui sur Tab.
 
 ### Sélecteur de langue
-Pilule discrète en haut à droite, en crayon, qui passe à l'encre au survol. Dans l'en-tête de la
-page (repère pour les lecteurs d'écran), dans le flux : un texte agrandi la fait passer sous le nom, sans rien recouvrir.
+Pilule discrète au bout de la barre du haut, en crayon, qui passe à l'encre au survol. Le choix est
+retenu (cookie) : un navigateur en français qui choisit l'anglais n'est plus renvoyé sur `/fr/`.
 
 ### Jauge des dons
 Barre de 8 px en lavis, remplie de vert sapin, avec une note en dessous. Sous 10 % de l'objectif,

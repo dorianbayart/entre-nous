@@ -72,14 +72,16 @@ pour toute autre langue), ou celle choisie dans Réglages → Langue. Les textes
 affiche par `x-text="t('clé')"`, et `x-rich` pour un peu de mise en forme (`**gras**`, saut de ligne).
 Les applis de bureau reçoivent la langue de l'interface (`setLang`) pour le menu de leur icône.
 
-La page d'accueil existe en deux fichiers, `web/public/index.html` (français) et
-`web/public/en/index.html` : `/` sert l'une ou l'autre selon `Accept-Language`, `/fr/` et `/en/`
-les servent directement. La documentation anglaise est dans `docs/en/` et `README.en.md`.
+Le site est en anglais à la racine, en français sous `/fr/`. La page d'accueil existe en deux
+fichiers, `web/public/index.html` (anglais) et `web/public/fr/index.html` : un navigateur en français
+qui arrive sur `/` est envoyé sur `/fr/`, sauf si le visiteur a choisi l'anglais avec le lien de la
+page (cookie `lang`). Les anciennes adresses (`/en/…`, et les pages françaises sans `/fr/`) redirigent
+vers les nouvelles. La documentation anglaise est dans `docs/en/` et `README.en.md`.
 
 Les autres pages du site sont générées par `web/site.mjs` à la construction, dans les deux langues :
 Nouveautés (depuis le changelog), la documentation (`docs/*.md` et `docs/en/*.md`, liens et ancres
 réécrits pour le site), les articles de `web/site/` (comparatif, alternatives à AirDrop et à
-Pushbullet, ligne de commande, auto-hébergement), la page 404, `robots.txt` et `sitemap.xml`.
+Pushbullet, ligne de commande, auto-hébergement), les questions fréquentes (`web/site/faq.mjs`), la page 404, `robots.txt` et `sitemap.xml`.
 Chaque page a son adresse canonique et celle de sa traduction ; `SITE_URL` change l'adresse publique
 (par défaut celle du relais public). Le comparatif est daté : à revérifier quand un outil change.
 
@@ -196,7 +198,7 @@ android/build.sh          # APK signé → downloads/Entre-Nous-android.apk (Doc
   - **avant une mise à jour** : la CI joint `changelog.json` à la release ; le relais le récupère avec
     la release (sinon il garde sa propre copie, `app/changelog.json`) et répond à l'opération
     `changelog { since }` ; le bandeau « Nouvelle version » propose « Nouveautés » ;
-  - **sur le site** : `/nouveautes/` et `/en/changelog/`, générées au build ;
+  - **sur le site** : `/fr/nouveautes/` et `/changelog/`, générées au build ;
   - **sur GitHub** : les fichiers, et les notes de chaque release (les versions depuis la précédente).
 
 ## Règles du code

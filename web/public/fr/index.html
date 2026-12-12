@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)">
+  <title>Presse-papier partagé Android, iPhone, Mac, PC · Entre Nous</title>
+  <meta name="description" content="Copie sur ton PC, colle sur ton téléphone. Photos, vidéos et fichiers entre Android, iPhone, Mac, Windows et Linux. Chiffré de bout en bout, sans compte, gratuit.">
+  <link rel="canonical" href="https://entrenous.0xdba.dev/fr/">
+  <link rel="alternate" hreflang="fr" href="https://entrenous.0xdba.dev/fr/">
+  <link rel="alternate" hreflang="en" href="https://entrenous.0xdba.dev/">
+  <link rel="alternate" hreflang="x-default" href="https://entrenous.0xdba.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Entre Nous">
+  <meta property="og:title" content="Entre Nous · Le copier-coller, en mieux">
+  <meta property="og:description" content="Un presse-papier malin, partagé, multiplateforme, chiffré de bout en bout, éphémère, sans compte, sans trace.">
+  <meta property="og:url" content="https://entrenous.0xdba.dev/fr/">
+  <meta property="og:image" content="https://entrenous.0xdba.dev/images/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Entre Nous sur un Mac, un téléphone Android et un PC : le même historique partout">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/app/icon-192.png">
+  <link rel="stylesheet" href="/landing.css">
+  <link rel="preload" as="image" href="/images/demo-fixe.webp" media="(prefers-color-scheme: light)">
+  <link rel="preload" as="image" href="/images/demo-fixe-sombre.webp" media="(prefers-color-scheme: dark)">
+  <script src="/platform.js"></script>
+  <script type="module" src="/landing.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Entre Nous",
+    "url": "https://entrenous.0xdba.dev/fr/",
+    "description": "Presse-papier partagé entre tes appareils, chiffré de bout en bout, éphémère et sans compte : textes, photos, vidéos, fichiers et dossiers.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Android, iOS, iPadOS, macOS, Windows, Linux",
+    "inLanguage": ["fr", "en"],
+    "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    "image": "https://entrenous.0xdba.dev/images/partage.jpg",
+    "sameAs": ["https://github.com/dorianbayart/entre-nous"]
+  }
+  </script>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="page home">
+
+  <header class="hero hx">
+    <nav class="topnav" aria-label="Menu principal">
+      <a class="brand" href="/fr/"><img src="/app/icon.svg" alt="" width="28" height="28">Entre&nbsp;Nous</a>
+      <div class="topnav-links">
+        <a href="#fonctionnement">Comment ça marche</a>
+        <a href="#confidentialite">Confidentialité</a>
+        <a href="#installer">Installer</a>
+        <a href="/fr/faq/">FAQ</a>
+        <a href="https://github.com/dorianbayart/entre-nous">GitHub</a>
+      </div>
+      <a class="lang-switch" href="/?lang=en" hreflang="en" lang="en">English</a>
+    </nav>
+    <h1>Le copier-coller, en mieux.</h1>
+    <p class="sub">Le même presse-papier sur tous tes appareils, <span class="sub-end">chiffré de bout en bout.</span></p>
+    <div class="cta">
+      <a class="button primary" id="web" href="/app/">Ouvrir l’appli web</a>
+      <a class="button secondary download" id="android" href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-android.apk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        Télécharger pour Android
+      </a>
+      <a class="button secondary download" id="mac" href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-mac.zip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        Télécharger pour Mac
+      </a>
+      <a class="button secondary download" id="windows" href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-windows.exe">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        Télécharger pour Windows
+      </a>
+      <a class="button secondary download" id="linux" href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        Télécharger pour Linux
+      </a>
+    </div>
+    <p class="note download-note" id="android-note">Android 7 ou plus récent<span class="size"></span> · <a href="#installer-android">Android te demandera d’autoriser l’installation</a></p>
+    <p class="note download-note" id="mac-note">macOS 14 ou plus récent<span class="size"></span> · <a href="#installer-mac">macOS demande une confirmation au premier lancement</a></p>
+    <p class="note download-note" id="windows-note">Windows 10 ou 11<span class="size"></span> · version bêta · <a href="#installer-windows">Windows affiche un avertissement au premier lancement</a></p>
+    <p class="note download-note" id="linux-note">Debian, Ubuntu et dérivées<span class="size"></span> · <a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.AppImage">AppImage</a> pour les autres distributions · version bêta</p>
+    <p class="note" id="ios-note">Sur iPhone, ajoute l’appli web à ton écran d’accueil.</p>
+    <p class="note also">Gratuit sur <a href="#installer-mac">Mac</a>, <a href="#installer-windows">Windows</a>, <a href="#installer-linux">Linux</a>, <a href="#installer-android">Android</a> et <a href="#installer-iphone">iPhone</a>. Sans compte.</p>
+  </header>
+
+  <main id="contenu">
+    <div class="demo wide">
+      <video id="demo" width="1000" height="668" muted loop playsinline preload="none"
+             aria-label="Une copie sur le Mac arrive, chiffrée, sur le téléphone ; une photo partagée depuis Android arrive en même temps sur le Mac et sur un PC ; le Mac en affiche l’aperçu ; le téléphone affiche un document Markdown mis en forme ; une note partagée s’écrit en direct sur les trois appareils">
+        <source src="/images/demo-sombre.mp4" type="video/mp4" media="(prefers-color-scheme: dark)">
+        <source src="/images/demo.mp4" type="video/mp4">
+      </video>
+      <button class="demo-toggle" type="button" aria-label="Mettre la vidéo en pause" data-pause="Mettre la vidéo en pause" data-play="Lire la vidéo" hidden>
+        <svg class="pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>
+        <svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>
+      </button>
+    </div>
+
+    <section class="band" id="fonctionnement">
+      <h2 class="band-head">Trois étapes, sans compte</h2>
+      <ol class="steps-row">
+        <li><strong>Installe Entre&nbsp;Nous</strong> sur un premier appareil, ou ouvre l’appli web.</li>
+        <li><strong>Ajoute tes autres appareils</strong> en scannant un QR&nbsp;code.</li>
+        <li><strong>Copie, colle.</strong> C’est déjà sur tes autres appareils.</li>
+      </ol>
+    </section>
+
+    <section class="band">
+      <h2 class="band-head">Plus qu’un presse-papier</h2>
+      <dl class="pairs">
+        <div><dt>Partager depuis n’importe quelle appli</dt><dd>Sur Android, <strong>Partager → Entre&nbsp;Nous</strong>, et c’est sur ton ordinateur.</dd></div>
+        <div><dt>Des dossiers entiers</dt><dd>Parcours-les depuis tes autres appareils et ne télécharge que ce qu’il te faut.</dd></div>
+        <div><dt>Voir avant de télécharger</dt><dd>Photos, PDF, Markdown, et vidéos qui se lisent pendant qu’elles arrivent.</dd></div>
+        <div><dt>Un lien pour les autres</dt><dd>Envoie un fichier à quelqu’un, ou demande-lui de t’en envoyer un. Il n’a rien à installer.</dd></div>
+      </dl>
+    </section>
+
+    <section class="band" id="confidentialite">
+      <div class="band-head">
+        <h2>Entre nous, et personne d’autre</h2>
+        <p>Le serveur transporte ce que tu partages sans pouvoir le lire.</p>
+      </div>
+      <div>
+        <img class="schema" src="/images/chiffrement.svg" width="960" height="380" loading="lazy"
+             alt="Le contenu est chiffré sur le Mac ; le serveur ne transporte que des données illisibles ; le téléphone le déchiffre">
+        <ul class="facts-row">
+          <li><strong>Chiffré de bout en bout.</strong> Seuls tes appareils peuvent le lire.</li>
+          <li><strong>Éphémère.</strong> Effacé au bout de 10&nbsp;minutes à 7&nbsp;jours, au choix.</li>
+          <li><strong>Sans compte.</strong> Ni e-mail, ni mot de passe, ni pistage.</li>
+          <li><strong>Open source.</strong> <a href="https://github.com/dorianbayart/entre-nous">Tout le monde peut vérifier le code.</a></li>
+        </ul>
+        <p><a class="more" href="/fr/docs/securite/">Ce que le serveur voit, et ce qu’il ne voit pas</a></p>
+      </div>
+    </section>
+
+    <section class="band" id="installer">
+      <div class="band-head">
+        <h2>Installer</h2>
+        <p>Gratuit sur tous tes appareils. Les applis ne sont pas encore dans les stores&nbsp;: ton système te demande de confirmer, une seule fois.</p>
+        <p class="qr desktop-only"><img id="qr" alt="QR&nbsp;code vers cette page" width="88" height="88"><span>Sur ton téléphone&nbsp;? Scanne ce code pour y ouvrir cette page.</span></p>
+      </div>
+      <div>
+        <ul class="platform-list">
+          <li id="installer-android"><strong>Android</strong><span>Android 7 ou plus récent. Ouvre le fichier téléchargé et autorise l’installation.</span><a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-android.apk">Télécharger</a></li>
+          <li id="installer-iphone"><strong>iPhone, iPad</strong><span>Ouvre l’appli web dans Safari, puis <b>Partager → Sur l’écran d’accueil</b>.</span><a href="/app/">Appli web</a></li>
+          <li id="installer-mac"><strong>Mac</strong><span>macOS 14 ou plus récent. Au premier lancement&nbsp;: <b>Réglages Système → Confidentialité et sécurité → Ouvrir quand même</b>.</span><a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-mac.zip">Télécharger</a></li>
+          <li id="installer-windows"><strong>Windows</strong><span>Windows 10 ou 11, version bêta. Si Windows t’avertit&nbsp;: <b>Informations complémentaires → Exécuter quand même</b>.</span><a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-windows.exe">Télécharger</a></li>
+          <li id="installer-linux"><strong>Linux</strong><span>Un .deb pour Debian et Ubuntu, une AppImage ailleurs. Version bêta.</span><a href="https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb">.deb</a></li>
+          <li id="installer-terminal"><strong>Terminal</strong><span>La commande <b>entrenous</b>, avec Homebrew ou npm.</span><a href="/fr/cli/">Installer</a></li>
+        </ul>
+        <p><a class="more" href="/fr/docs/utilisation/">Le guide complet</a></p>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2 class="band-head">Questions</h2>
+      <div>
+        <div class="faq-short">
+          <details>
+            <summary>Qui peut lire ce que je partage&nbsp;?</summary>
+            <p>Tes appareils, et personne d’autre, pas même le serveur. Un lien de partage n’ouvre qu’un élément, pour la personne à qui tu l’envoies.</p>
+          </details>
+          <details>
+            <summary>Faut-il installer quelque chose&nbsp;?</summary>
+            <p>Non. <a href="/app/">L’appli web</a> fonctionne dans tout navigateur récent. Les applis ajoutent le partage depuis n’importe quelle appli sur Android et le partage automatique du presse-papier sur ordinateur.</p>
+          </details>
+          <details>
+            <summary>Combien de temps mes données sont-elles gardées&nbsp;?</summary>
+            <p>24&nbsp;heures par défaut, de 10&nbsp;minutes à 7&nbsp;jours au choix. Ensuite, tout s’efface.</p>
+          </details>
+          <details>
+            <summary>Chez moi, est-ce que ça passe par internet&nbsp;?</summary>
+            <p>Non. Sur le même Wi-Fi, les fichiers vont directement d’un appareil à l’autre. Ailleurs, ils passent par le serveur, toujours chiffrés.</p>
+          </details>
+          <details>
+            <summary>Y a-t-il une limite de taille&nbsp;?</summary>
+            <p>Pas par fichier. Seule compte la place libre sur le serveur.</p>
+          </details>
+          <details>
+            <summary>Et si je perds un appareil&nbsp;?</summary>
+            <p>Retire-le depuis un autre de tes appareils&nbsp;: il perd aussitôt l’accès à tout.</p>
+          </details>
+        </div>
+        <p><a class="more" href="/fr/faq/">Toutes les questions</a></p>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2 class="band-head">Pour aller plus loin</h2>
+      <div class="further">
+        <div>
+          <h3>Face à AirDrop</h3>
+          <p>AirDrop reste entre appareils Apple proches. Entre&nbsp;Nous marche sur toutes les marques, chez toi ou ailleurs.</p>
+          <p><a href="/fr/comparatif/">Le comparatif</a></p>
+        </div>
+        <div>
+          <h3>Dans un terminal</h3>
+          <p>Envoie un fichier sur ton téléphone depuis un script, un serveur ou un agent d’IA.</p>
+          <p><a href="/fr/cli/">La commande entrenous</a></p>
+        </div>
+        <div>
+          <h3>Sur ton propre serveur</h3>
+          <p>Deux commandes Docker, puis tu le choisis dans les réglages des applis.</p>
+          <p><a href="/fr/auto-hebergement/">Auto-hébergement</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="soutenir">
+      <h2 class="band-head">Soutenir Entre&nbsp;Nous</h2>
+      <div>
+        <p>Gratuit, sans publicité ni traceur. Les dons paient le serveur public et financent les nouveautés.</p>
+        <div class="funding" id="funding" hidden>
+          <div class="meter" hidden><span></span></div>
+          <p class="note"></p>
+        </div>
+        <div class="cta donate">
+          <a class="button primary" href="https://liberapay.com/0xdba/donate">Faire un don sur Liberapay</a>
+          <a class="button secondary" href="https://ko-fi.com/0xdba">Ko-fi</a>
+          <a class="button secondary" href="https://github.com/sponsors/dorianbayart">GitHub Sponsors</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <nav aria-label="Plan du site">
+      <a href="/app/">Ouvrir l’appli web</a>
+      <a href="/fr/comparatif/">Comparatif</a>
+      <a href="/fr/cli/">Ligne de commande</a>
+      <a href="/fr/auto-hebergement/">Auto-hébergement</a>
+      <a href="/fr/docs/">Documentation</a>
+      <a href="/fr/faq/">Questions fréquentes</a>
+      <a href="/fr/nouveautes/">Nouveautés</a>
+      <a href="https://github.com/dorianbayart/entre-nous">Code source</a>
+      <a href="#soutenir">Faire un don</a>
+      <a href="/?lang=en" hreflang="en" lang="en">English</a>
+    </nav>
+    Entre&nbsp;Nous · Licence AGPL<span class="version"> · <a id="version" href="/fr/nouveautes/" hidden></a></span>
+  </footer>
+</div>
+</body>
+</html>

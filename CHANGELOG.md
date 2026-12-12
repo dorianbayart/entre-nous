@@ -1,6 +1,9 @@
 # Nouveautés
 [English](CHANGELOG.en.md)
 
+## 0.1.65 — 2026-12-12
+- Nouveau site, plus clair, et une page de questions fréquentes.
+
 ## 0.1.64 — 2026-12-12
 - Comparatif et documentation sur le site.
 

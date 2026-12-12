@@ -1,6 +1,9 @@
 # What's new
 [Français](CHANGELOG.md)
 
+## 0.1.65 — 2026-12-12
+- A new, clearer website, and a FAQ page.
+
 ## 0.1.64 — 2026-12-12
 - Comparison and documentation on the website.
 

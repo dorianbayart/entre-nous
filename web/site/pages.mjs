@@ -6,7 +6,7 @@ const code = (s) => `<pre tabindex="0"><code>${s}</code></pre>`;
 
 const cli = {
   fr: {
-    path: '/cli/',
+    path: '/fr/cli/',
     title: 'Envoyer un fichier du terminal vers ton téléphone · Entre Nous',
     description:
       'La commande entrenous envoie fichiers et textes d’un terminal, d’un script ou d’un agent d’IA vers ton téléphone, chiffrés de bout en bout. Sans compte.',
@@ -64,10 +64,10 @@ entrenous wait                         # attend le prochain envoi d’un autre a
       Rien n’est interactif hors d’un terminal.</p>
     ${code('pg_dump app | gzip | entrenous send --name app.sql.gz')}
 
-    <p><a class="more" href="/docs/cli/">Toutes les commandes, les options et les codes de sortie</a></p>`,
+    <p><a class="more" href="/fr/docs/cli/">Toutes les commandes, les options et les codes de sortie</a></p>`,
   },
   en: {
-    path: '/en/cli/',
+    path: '/cli/',
     title: 'Send a file from the terminal to your phone · Entre Nous',
     description:
       'The entrenous command sends files and text from a terminal, a script or an AI agent to your phone, end-to-end encrypted. Homebrew or npm, no account.',
@@ -125,13 +125,13 @@ entrenous wait                         # waits for the next item from another de
       Nothing is interactive outside a terminal.</p>
     ${code('pg_dump app | gzip | entrenous send --name app.sql.gz')}
 
-    <p><a class="more" href="/en/docs/cli/">Every command, option and exit code</a></p>`,
+    <p><a class="more" href="/docs/cli/">Every command, option and exit code</a></p>`,
   },
 };
 
 const selfHosting = {
   fr: {
-    path: '/auto-hebergement/',
+    path: '/fr/auto-hebergement/',
     title: 'Presse-papier partagé auto-hébergé avec Docker · Entre Nous',
     description:
       'Héberge ton serveur Entre Nous en deux commandes avec Docker : un seul conteneur, tout en mémoire, rien sur disque. Chiffré de bout en bout.',
@@ -172,10 +172,10 @@ docker compose up -d --build`)}
     <p>Rien sur disque par défaut&nbsp;: ce qui est partagé attend en mémoire jusqu’à son expiration (10&nbsp;minutes
       à 7&nbsp;jours, au choix de chaque groupe), puis s’efface. Si le conteneur s’arrête, tout disparaît.</p>
 
-    <p><a class="more" href="/docs/deploiement/">Le guide d’hébergement complet&nbsp;: Traefik, nginx, réglages, mise à jour</a></p>`,
+    <p><a class="more" href="/fr/docs/deploiement/">Le guide d’hébergement complet&nbsp;: Traefik, nginx, réglages, mise à jour</a></p>`,
   },
   en: {
-    path: '/en/self-hosting/',
+    path: '/self-hosting/',
     title: 'Self-hosted shared clipboard with Docker · Entre Nous',
     description:
       'Host your own Entre Nous server in two commands with Docker: a single container, everything in memory, nothing on disk. Your devices stay end-to-end encrypted.',
@@ -216,7 +216,7 @@ docker compose up -d --build`)}
     <p>Nothing on disk by default: what is shared waits in memory until it expires (10&nbsp;minutes to
       7&nbsp;days, as each group chooses), then it’s gone. If the container stops, everything disappears.</p>
 
-    <p><a class="more" href="/en/docs/deployment/">The full hosting guide: Traefik, nginx, settings, updates</a></p>`,
+    <p><a class="more" href="/docs/deployment/">The full hosting guide: Traefik, nginx, settings, updates</a></p>`,
   },
 };
 

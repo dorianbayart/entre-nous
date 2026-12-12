@@ -505,7 +505,7 @@ test('donations: a link in the settings and on the landing page', { timeout: 60_
 
   // the landing page: Liberapay, Ko-fi and GitHub Sponsors (its gauge needs a goal set on Liberapay)
   const root = APP.replace(/app\/$/, '');
-  for (const [path, name] of [['fr/', 'Faire un don sur Liberapay'], ['en/', 'Donate on Liberapay']]) {
+  for (const [path, name] of [['fr/', 'Faire un don sur Liberapay'], ['', 'Donate on Liberapay']]) {
     const html = await (await fetch(root + path)).text();
     assert.ok(html.includes(name) && html.includes('https://ko-fi.com/0xdba')
       && html.includes('https://github.com/sponsors/dorianbayart'), path);
@@ -536,7 +536,7 @@ test('languages: English by the browser, French by the settings, the landing pag
   await d.page.getByLabel('Langue').selectOption('');
   await d.page.getByText('This device', { exact: true }).waitFor();
 
-  // landing page: / by Accept-Language (English for any language but French), /fr/ and /en/
+  // landing page: English at /, French at /fr/ (a French browser arriving at / is sent there)
   const root = APP.replace(/app\/$/, '');
   const page = async (path, lang) => {
     const res = await fetch(root + path, { headers: lang ? { 'Accept-Language': lang } : {} });
@@ -548,7 +548,13 @@ test('languages: English by the browser, French by the settings, the landing pag
   assert.equal(await page('', 'de-DE'), 'en');
   assert.equal(await page('', 'en-US,fr;q=0.5'), 'en');
   assert.equal(await page('fr/', 'en-US'), 'fr');
-  assert.equal(await page('en/', 'fr-FR'), 'en');
+  // a language chosen with the link at the top is kept
+  const chosen = await fetch(root + '?lang=en', { redirect: 'manual' });
+  assert.equal(chosen.status, 302);
+  assert.equal(chosen.headers.get('location'), '/');
+  const cookie = chosen.headers.get('set-cookie').split(';')[0];
+  const res = await fetch(root, { headers: { 'Accept-Language': 'fr-FR', Cookie: cookie } });
+  assert.match(await res.text(), /<html lang="en">/);
   await d.context.close();
   assert.deepEqual(problems, []);
 });
@@ -557,8 +563,8 @@ test('site: one address per page, canonical links, sitemap, 404, compression, vi
   const root = APP.replace(/app\/$/, '');
   const get = (path, headers = {}) => fetch(root + path, { headers, redirect: 'manual' });
   // pages in both languages, each pointing to itself and to the other one
-  for (const [fr, en] of [['fr/', 'en/'], ['comparatif/', 'en/compare/'], ['cli/', 'en/cli/'], ['auto-hebergement/', 'en/self-hosting/'],
-    ['docs/securite/', 'en/docs/security/'], ['nouveautes/', 'en/changelog/']]) {
+  for (const [fr, en] of [['fr/', ''], ['fr/comparatif/', 'compare/'], ['fr/cli/', 'cli/'], ['fr/auto-hebergement/', 'self-hosting/'],
+    ['fr/docs/securite/', 'docs/security/'], ['fr/nouveautes/', 'changelog/']]) {
     for (const [path, other] of [[fr, en], [en, fr]]) {
       const res = await get(path);
       assert.equal(res.status, 200, path);
@@ -568,22 +574,26 @@ test('site: one address per page, canonical links, sitemap, 404, compression, vi
     }
   }
   // the same page has one address
-  for (const [path, to] of [['fr', '/fr/'], ['index.html', '/fr/'], ['en/index.html', '/en/'], ['comparatif', '/comparatif/'], ['docs?x=1', '/docs/?x=1']]) {
+  for (const [path, to] of [['fr', '/fr/'], ['index.html', '/'], ['fr/index.html', '/fr/'], ['compare', '/compare/'], ['docs?x=1', '/docs/?x=1'],
+    // the former addresses: English under /en/, French at the root
+    ['en/', '/'], ['en/compare/', '/compare/'], ['en/docs/usage/?x=1', '/docs/usage/?x=1'], ['comparatif/', '/fr/comparatif/'],
+    ['docs/securite/', '/fr/docs/securite/'], ['nouveautes', '/fr/nouveautes/']]) {
     const res = await get(path);
     assert.equal(res.status, 301, path);
     assert.equal(res.headers.get('location'), to, path);
   }
   // the documentation's diagrams are pictures, not code
-  const security = await (await get('docs/securite/')).text();
+  const security = await (await get('fr/docs/securite/')).text();
   assert.match(security, /<img src="\/images\/schemas\/\w+\.svg"/);
   assert.doesNotMatch(security, /language-mermaid/);
   const sitemap = await (await get('sitemap.xml')).text();
-  assert.ok(sitemap.includes('/alternative-airdrop/') && sitemap.includes('/en/docs/usage/'));
+  assert.ok(sitemap.includes('/fr/alternative-airdrop/') && sitemap.includes('/docs/usage/'));
   assert.match(await (await get('robots.txt')).text(), /Sitemap: https:\/\/.+\/sitemap\.xml/);
   // an unknown page: a page that leads home, not indexed
   const missing = await get('nowhere/');
   assert.equal(missing.status, 404);
-  assert.match(await missing.text(), /noindex[\s\S]*href="\/fr\/"/);
+  assert.match(await missing.text(), /<html lang="en">[\s\S]*noindex[\s\S]*href="\/"/);
+  assert.match(await (await get('fr/nulle-part/')).text(), /<html lang="fr">/);
   // the app and the pages of a share link are not for search engines
   assert.equal((await get('app/')).headers.get('x-robots-tag'), 'noindex');
   assert.equal((await get('s/')).headers.get('x-robots-tag'), 'noindex');

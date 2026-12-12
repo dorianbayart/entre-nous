@@ -54,7 +54,7 @@ const checked = {
 
 const comparison = {
   fr: {
-    path: '/comparatif/',
+    path: '/fr/comparatif/',
     title: 'Entre Nous face à AirDrop, KDE Connect, LocalSend, Pushbullet',
     description:
       'Entre Nous comparé à AirDrop, Quick Share, Lien avec Windows, KDE Connect, LocalSend, PairDrop et Pushbullet pour partager entre téléphone et ordinateur.',
@@ -69,7 +69,7 @@ const comparison = {
     <p>AirDrop et le Presse-papiers universel sont déjà là, sans rien installer. Ils marchent à proximité,
       et le Presse-papiers universel ne garde que le dernier élément copié. Entre&nbsp;Nous devient utile dès
       qu’un PC, un téléphone Android ou un serveur s’en mêle, ou quand tes appareils sont loin l’un de l’autre.
-      <a href="/alternative-airdrop/">Entre&nbsp;Nous comme alternative à AirDrop</a></p>
+      <a href="/fr/alternative-airdrop/">Entre&nbsp;Nous comme alternative à AirDrop</a></p>
 
     <h2>Un PC Windows et un téléphone Android&nbsp;?</h2>
     <p>Quick Share envoie des fichiers à proximité&nbsp;; Lien avec Windows demande un compte Microsoft et ne partage
@@ -91,15 +91,15 @@ const comparison = {
     <h2>Pushbullet&nbsp;?</h2>
     <p>Pushbullet demande un compte Google, limite les fichiers à 25&nbsp;Mo en gratuit et réserve le copier-coller
       universel à sa version Pro. Son chiffrement de bout en bout est optionnel et ne couvre pas les fichiers.
-      <a href="/alternative-pushbullet/">Entre&nbsp;Nous comme alternative à Pushbullet</a></p>
+      <a href="/fr/alternative-pushbullet/">Entre&nbsp;Nous comme alternative à Pushbullet</a></p>
 
     <h2>Depuis un terminal&nbsp;?</h2>
     <p>croc et magic-wormhole envoient un fichier d’un terminal à un autre, chiffré de bout en bout, avec un code à
       recopier. La commande <strong>entrenous</strong> envoie vers ton téléphone et tes autres appareils, sans code
-      à recopier à chaque envoi. <a href="/cli/">Envoyer un fichier du terminal vers ton téléphone</a></p>`,
+      à recopier à chaque envoi. <a href="/fr/cli/">Envoyer un fichier du terminal vers ton téléphone</a></p>`,
   },
   en: {
-    path: '/en/compare/',
+    path: '/compare/',
     title: 'Entre Nous vs AirDrop, KDE Connect, LocalSend, Pushbullet',
     description:
       'Entre Nous compared with AirDrop, Quick Share, Phone Link, KDE Connect, LocalSend, PairDrop and Pushbullet for sharing between phone and computer.',
@@ -113,7 +113,7 @@ const comparison = {
     <p>AirDrop and Universal Clipboard are already there, with nothing to install. They work nearby, and
       Universal Clipboard only keeps the last item you copied. Entre&nbsp;Nous becomes useful as soon as a PC, an
       Android phone or a server joins in, or when your devices are far apart.
-      <a href="/en/airdrop-alternative/">Entre&nbsp;Nous as an AirDrop alternative</a></p>
+      <a href="/airdrop-alternative/">Entre&nbsp;Nous as an AirDrop alternative</a></p>
 
     <h2>A Windows PC and an Android phone?</h2>
     <p>Quick Share sends files nearby; Phone Link needs a Microsoft account and only shares the clipboard with
@@ -134,18 +134,18 @@ const comparison = {
     <h2>Pushbullet?</h2>
     <p>Pushbullet needs a Google account, limits files to 25&nbsp;MB for free and keeps universal copy-paste for
       its Pro version. Its end-to-end encryption is optional and doesn’t cover files.
-      <a href="/en/pushbullet-alternative/">Entre&nbsp;Nous as a Pushbullet alternative</a></p>
+      <a href="/pushbullet-alternative/">Entre&nbsp;Nous as a Pushbullet alternative</a></p>
 
     <h2>From a terminal?</h2>
     <p>croc and magic-wormhole send a file from one terminal to another, end-to-end encrypted, with a code to
       type on the other side. The <strong>entrenous</strong> command sends to your phone and your other devices,
-      with no code to type for each transfer. <a href="/en/cli/">Send a file from the terminal to your phone</a></p>`,
+      with no code to type for each transfer. <a href="/cli/">Send a file from the terminal to your phone</a></p>`,
   },
 };
 
 const airdrop = {
   fr: {
-    path: '/alternative-airdrop/',
+    path: '/fr/alternative-airdrop/',
     title: 'Alternative à AirDrop pour Android, Windows et Linux · Entre Nous',
     description:
       'Envoie photos, textes et fichiers entre iPhone et PC, Android et Mac, ou tous tes appareils, même à distance. Chiffré de bout en bout, sans compte, gratuit.',
@@ -176,10 +176,10 @@ ${table('fr', ['Entre Nous', 'AirDrop', 'Presse-papiers universel', 'Quick Share
       appli web à ajouter à l’écran d’accueil&nbsp;: elle n’apparaît pas dans le menu <strong>Partager</strong>, et il
       faut toucher <strong>Copier</strong> pour mettre un élément reçu dans le presse-papier.</p>
 
-    <p><a class="more" href="/comparatif/">Le comparatif complet&nbsp;: KDE Connect, LocalSend, Lien avec Windows, Pushbullet…</a></p>`,
+    <p><a class="more" href="/fr/comparatif/">Le comparatif complet&nbsp;: KDE Connect, LocalSend, Lien avec Windows, Pushbullet…</a></p>`,
   },
   en: {
-    path: '/en/airdrop-alternative/',
+    path: '/airdrop-alternative/',
     title: 'AirDrop alternative for Android, Windows and Linux · Entre Nous',
     description:
       'Send photos, text and files between iPhone and Windows PC, Android and Mac, or any devices, even remotely. End-to-end encrypted, no account, free.',
@@ -210,13 +210,13 @@ ${table('en', ['Entre Nous', 'AirDrop', 'Universal Clipboard', 'Quick Share'])}
       you add to your Home Screen: it doesn’t show up in the <strong>Share</strong> menu, and you have to tap
       <strong>Copy</strong> to put a received item on the clipboard.</p>
 
-    <p><a class="more" href="/en/compare/">The full comparison: KDE Connect, LocalSend, Phone Link, Pushbullet…</a></p>`,
+    <p><a class="more" href="/compare/">The full comparison: KDE Connect, LocalSend, Phone Link, Pushbullet…</a></p>`,
   },
 };
 
 const pushbullet = {
   fr: {
-    path: '/alternative-pushbullet/',
+    path: '/fr/alternative-pushbullet/',
     title: 'Alternative à Pushbullet, chiffrée et sans compte · Entre Nous',
     description:
       'Partage le presse-papier, les liens et les fichiers entre téléphone et ordinateur, sans compte Google ni limite par fichier. Chiffré de bout en bout, gratuit.',
@@ -249,10 +249,10 @@ ${table('fr', ['Entre Nous', 'Pushbullet', 'KDE Connect', 'Lien avec Windows'])}
       <li>Sur Android, <strong>Partager → Entre&nbsp;Nous</strong> remplace <strong>Partager → Pushbullet</strong>.</li>
     </ol>
 
-    <p><a class="more" href="/comparatif/">Le comparatif complet&nbsp;: AirDrop, KDE Connect, LocalSend, PairDrop…</a></p>`,
+    <p><a class="more" href="/fr/comparatif/">Le comparatif complet&nbsp;: AirDrop, KDE Connect, LocalSend, PairDrop…</a></p>`,
   },
   en: {
-    path: '/en/pushbullet-alternative/',
+    path: '/pushbullet-alternative/',
     title: 'Pushbullet alternative, encrypted, no account · Entre Nous',
     description:
       'Share the clipboard, links and files between phone and computer, with no Google account and no per-file limit. End-to-end encrypted, free and open source.',
@@ -285,7 +285,7 @@ ${table('en', ['Entre Nous', 'Pushbullet', 'KDE Connect', 'Phone Link'])}
       <li>On Android, <strong>Share → Entre&nbsp;Nous</strong> replaces <strong>Share → Pushbullet</strong>.</li>
     </ol>
 
-    <p><a class="more" href="/en/compare/">The full comparison: AirDrop, KDE Connect, LocalSend, PairDrop…</a></p>`,
+    <p><a class="more" href="/compare/">The full comparison: AirDrop, KDE Connect, LocalSend, PairDrop…</a></p>`,
   },
 };
 

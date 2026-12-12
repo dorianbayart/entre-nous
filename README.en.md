@@ -13,7 +13,7 @@ you on your Mac or PC, in full quality.
 [Mac](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-mac.zip) ·
 [Windows](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-windows.exe) ·
 [Linux](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb) ([AppImage](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.AppImage)) ·
-iPhone and browser: [web app](https://entrenous.0xdba.dev/app/) · [CLI](https://entrenous.0xdba.dev/en/cli/)
+iPhone and browser: [web app](https://entrenous.0xdba.dev/app/) · [CLI](https://entrenous.0xdba.dev/cli/)
 
 <p align="center">
   <picture>
@@ -65,13 +65,13 @@ AirDrop and Universal Clipboard are made for Apple devices, nearby. KDE Connect 
 your local network. Entre Nous connects all your devices, whatever their brand, at home or remotely,
 with one shared history, end-to-end encrypted.
 
-[The comparison](https://entrenous.0xdba.dev/en/compare/) (AirDrop, Quick Share, Phone Link, KDE Connect, LocalSend, PairDrop,
-Pushbullet) · [AirDrop alternative](https://entrenous.0xdba.dev/en/airdrop-alternative/) ·
-[Pushbullet alternative](https://entrenous.0xdba.dev/en/pushbullet-alternative/)
+[The comparison](https://entrenous.0xdba.dev/compare/) (AirDrop, Quick Share, Phone Link, KDE Connect, LocalSend, PairDrop,
+Pushbullet) · [AirDrop alternative](https://entrenous.0xdba.dev/airdrop-alternative/) ·
+[Pushbullet alternative](https://entrenous.0xdba.dev/pushbullet-alternative/)
 
 ## Documentation
 
-Also on the website: <https://entrenous.0xdba.dev/en/docs/>.
+Also on the website: <https://entrenous.0xdba.dev/docs/>.
 
 | | |
 |---|---|

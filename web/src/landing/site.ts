@@ -31,3 +31,11 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('a.figure')) {
     if (img?.currentSrc) link.href = img.currentSrc;
   });
 }
+
+// a link to a question or an install section (#install-mac…) opens it
+const openTarget = () => {
+  const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (target instanceof HTMLDetailsElement) target.open = true;
+};
+openTarget();
+addEventListener('hashchange', openTarget);

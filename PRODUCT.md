@@ -50,10 +50,11 @@ télécharge l'appli de son appareil (ou ouvre l'appli web) et associe un deuxi�
 
 ## Operating Context
 
-- Le site public est servi par le relais lui-même (`relay/src/server.js`) : page d'accueil FR (`/`,
-  `/fr/`) et EN (`/en/`), langue négociée sur `/` par `Accept-Language` ; Nouveautés (`/nouveautes/`,
-  `/en/changelog/`) générées depuis `CHANGELOG.md` ; comparatif, alternatives à AirDrop et à
-  Pushbullet, ligne de commande, auto-hébergement et documentation (`docs/`) générés par `web/site.mjs` ;
+- Le site public est servi par le relais lui-même (`relay/src/server.js`) : site en anglais à la racine
+  (`/`) et en français sous `/fr/` ; un navigateur en français arrivant sur `/` va sur `/fr/`, sauf choix
+  contraire mémorisé (cookie) ; Nouveautés (`/changelog/`, `/fr/nouveautes/`) générées depuis
+  `CHANGELOG.md` ; comparatif, alternatives à AirDrop et à Pushbullet, ligne de commande,
+  auto-hébergement, questions fréquentes et documentation (`docs/`) générés par `web/site.mjs` ;
   appli web sous `/app/`.
 - Les téléchargements pointent vers la dernière release GitHub ; le relais fournit `/release.json`
   (version, tailles) et `/funding.json` (jauge des dons Liberapay).

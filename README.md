@@ -13,7 +13,7 @@ t'attend sur ton Mac ou ton PC, en pleine qualité.
 [Mac](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-mac.zip) ·
 [Windows](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-windows.exe) ·
 [Linux](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb) ([AppImage](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.AppImage)) ·
-iPhone et navigateur : [appli web](https://entrenous.0xdba.dev/app/) · [CLI](https://entrenous.0xdba.dev/cli/)
+iPhone et navigateur : [appli web](https://entrenous.0xdba.dev/app/) · [CLI](https://entrenous.0xdba.dev/fr/cli/)
 
 <p align="center">
   <picture>
@@ -40,7 +40,7 @@ iPhone et navigateur : [appli web](https://entrenous.0xdba.dev/app/) · [CLI](ht
 - **Aperçus** : prévisualise une photo, un PDF ou un document Markdown sans le télécharger, et regarde une
   vidéo (même en Picture-in-Picture) ou écoute un fichier audio pendant son téléchargement.
 
-Essayer : <https://entrenous.0xdba.dev>
+Essayer : <https://entrenous.0xdba.dev/fr/>
 
 ## En action
 
@@ -66,13 +66,13 @@ AirDrop et le presse-papiers universel sont faits pour les appareils Apple, à p
 et LocalSend restent sur ton réseau local. Entre Nous relie tous tes appareils, quelle que soit leur
 marque, chez toi comme à distance, avec un historique commun chiffré de bout en bout.
 
-[Le comparatif](https://entrenous.0xdba.dev/comparatif/) (AirDrop, Quick Share, Lien avec Windows, KDE Connect, LocalSend,
-PairDrop, Pushbullet) · [Alternative à AirDrop](https://entrenous.0xdba.dev/alternative-airdrop/) ·
-[Alternative à Pushbullet](https://entrenous.0xdba.dev/alternative-pushbullet/)
+[Le comparatif](https://entrenous.0xdba.dev/fr/comparatif/) (AirDrop, Quick Share, Lien avec Windows, KDE Connect, LocalSend,
+PairDrop, Pushbullet) · [Alternative à AirDrop](https://entrenous.0xdba.dev/fr/alternative-airdrop/) ·
+[Alternative à Pushbullet](https://entrenous.0xdba.dev/fr/alternative-pushbullet/)
 
 ## Documentation
 
-Aussi sur le site : <https://entrenous.0xdba.dev/docs/>.
+Aussi sur le site : <https://entrenous.0xdba.dev/fr/docs/>.
 
 | | |
 |---|---|

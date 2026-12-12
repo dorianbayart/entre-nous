@@ -50,12 +50,9 @@ summary:focus-visible { outline-offset: -2px; border-radius: 10px; }
 .hero { text-align: center; }
 .logo { width: 4rem; height: 4rem; border-radius: 18px; }
 h1 { overflow-wrap: break-word; hyphens: auto; font-size: 2.125rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin: 0.875rem 0 0.375rem; }
-.lead { font-size: 1.3125rem; font-weight: 600; line-height: 1.35; margin: 0 0 0.75rem; }
-.lead, .sub, .scene, h1, h2, h3 { text-wrap: balance; }
-p, li { text-wrap: pretty; }
+.sub, h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
 .sub { color: var(--muted); max-width: 30rem; margin: 0 auto; }
-.scene { max-width: 30rem; margin: 1rem auto 0; }
-.scene span { display: block; }
 
 .cta { display: flex; gap: 0.625rem; justify-content: center; flex-wrap: wrap; margin: 1.75rem 0 0.5rem; }
 .button {
@@ -73,8 +70,6 @@ p, li { text-wrap: pretty; }
    names the device on <html> before the page shows, so nothing moves (an unknown device sees them
    all); landing.js then puts it first in the page too, for the keyboard */
 #ios-note { display: none; }
-.platforms { color: var(--muted); font-size: 0.8125rem; letter-spacing: 0.04em; margin: 0.375rem 0 0; }
-.platforms a { color: inherit; display: inline-block; padding: 0.5rem 0.25rem; }
 .version { min-height: 1.3rem; }
 .version a { display: inline-block; padding: 0.625rem 0.25rem; margin: -0.625rem 0; }
 .note a { color: inherit; }
@@ -208,7 +203,6 @@ img.wide { height: auto; }
 @media (max-width: 480px) {
   .page { padding-top: calc(env(safe-area-inset-top) + 2rem); }
   h1 { font-size: 1.875rem; }
-  .lead { font-size: 1.1875rem; }
   h2 { font-size: 1.25rem; }
   .cta .button { flex: 1 1 100%; }
 }
@@ -287,3 +281,103 @@ img.wide { height: auto; }
   .table.compare td { display: grid; grid-template-columns: 7rem 1fr; gap: 0.75rem; }
   .table.compare td::before { content: attr(data-label); color: var(--muted); }
 }
+
+/* ---------------------------------------------------------------- the home page
+   Wide, in bands: each one has its heading on the left and its content on the right (a single column
+   on a phone). Short texts, the details on the other pages (FAQ, documentation). */
+.page.home { max-width: 70rem; }
+.home .hero { max-width: 40rem; margin: 0 auto; }
+.home .demo.wide { margin-bottom: 1.5rem; }
+.band { display: grid; gap: 0.75rem 3rem; padding: 3rem 0; border-top: 1px solid var(--line); }
+.band:first-of-type { border-top: 0; }
+.band-head, .band-head h2 { margin: 0; }
+.band-head p { color: var(--muted); margin: 0.5rem 0 0; max-width: 22rem; }
+.band > div > :last-child, .band > ol, .band > dl { margin-bottom: 0; }
+@media (min-width: 900px) {
+  .band { grid-template-columns: 16rem minmax(0, 1fr); }
+}
+
+/* the three steps, side by side, their number large */
+.steps-row { list-style: none; counter-reset: step; display: grid; gap: 1.25rem 2rem; margin: 0; padding: 0; }
+.steps-row li { counter-increment: step; color: var(--muted); }
+.steps-row li::before { content: counter(step); display: block; font-size: 2rem; font-weight: 700; line-height: 1; color: var(--accent); margin-bottom: 0.5rem; }
+.steps-row strong { color: var(--text); }
+
+/* what it does: a name, a line */
+.pairs { display: grid; gap: 1.5rem 2.5rem; margin: 0; }
+.pairs dt { font-weight: 600; margin-bottom: 0.25rem; }
+.pairs dd { margin: 0; color: var(--muted); }
+.pairs dd strong { color: var(--text); font-weight: 600; }
+
+.home .schema { display: block; width: 100%; height: auto; margin: 0 0 1.5rem; }
+@media (max-width: 560px) { .home .schema { display: none; } }
+.facts-row { list-style: none; display: grid; gap: 1rem 2.5rem; margin: 0 0 1.25rem; padding: 0; color: var(--muted); }
+.facts-row strong { color: var(--text); display: block; }
+
+/* one row per device: its name, what to know, its link */
+.platform-list { list-style: none; margin: 0 0 1.25rem; padding: 0; }
+.platform-list li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; gap: 0.25rem 1.25rem; align-items: baseline; padding: 0.875rem 0; border-bottom: 1px solid var(--line); }
+.platform-list li:first-child { border-top: 1px solid var(--line); }
+.platform-list span { color: var(--muted); font-size: 0.9375rem; }
+.platform-list b { color: var(--text); font-weight: 600; }
+.platform-list a { font-weight: 600; white-space: nowrap; padding: 0.375rem 0; }
+.platform-list li:target { background: var(--accent-soft); }
+
+.faq-short { display: grid; gap: 0 1rem; align-items: start; margin-bottom: 1rem; }
+.faq-short details { margin: 0 0 0.5rem; }
+
+.further { display: grid; gap: 1.5rem 2.5rem; }
+.further h3 { margin: 0 0 0.375rem; }
+.further p { margin: 0 0 0.375rem; color: var(--muted); }
+.further p:last-child { margin: 0; }
+.further a { font-weight: 600; }
+
+@media (min-width: 640px) {
+  .steps-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pairs, .facts-row, .faq-short { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .further { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .band { padding: 2.25rem 0; }
+  /* the steps: the number beside its text */
+  .steps-row li { position: relative; padding-left: 2rem; }
+  .steps-row li::before { position: absolute; left: 0; top: 0; margin: 0; font-size: 1.375rem; line-height: 1.15; }
+  .platform-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .platform-list span { grid-column: 1 / -1; grid-row: 2; }
+}
+
+
+
+/* ---------------------------------------------------------------- top of the home page
+   A navigation bar, the tagline on one line, one line under it, the action; the film right after. */
+.home .hero.hx { max-width: none; }
+.topnav { display: flex; align-items: center; gap: 1.5rem; margin: -1.25rem 0 0; padding: 0.25rem 0; text-align: left; }
+.brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1rem; color: var(--text); text-decoration: none; }
+.brand img { width: 1.75rem; height: 1.75rem; border-radius: 8px; }
+.topnav-links { display: flex; gap: 0.25rem; margin-left: auto; }
+.topnav-links a { color: var(--muted); text-decoration: none; font-size: 0.9375rem; padding: 0.5rem 0.625rem; border-radius: 8px; }
+.topnav-links a:hover { color: var(--text); background: var(--accent-soft); }
+.hero .topnav .lang-switch { margin: 0; }
+@media (max-width: 760px) { .topnav-links { display: none; } .topnav .lang-switch { margin-left: auto; } }
+
+.hx h1 { font-size: clamp(2.125rem, 6.2vw, 4.5rem); line-height: 1.05; letter-spacing: -0.04em; margin: 5.5rem auto 1.25rem; }
+.hx .sub { font-size: clamp(1.0625rem, 1.6vw, 1.25rem); max-width: none; color: var(--muted); }
+.hx .cta { margin-top: 2.25rem; }
+.hx .also { margin-top: 0.375rem; }
+.hx .also a { color: inherit; }
+@media (max-width: 560px) {
+  .hx h1 { margin-top: 3rem; font-size: 7.6vw; }
+  .hx .sub { font-size: 1rem; }
+  .sub-end { display: block; }
+  .hx .also { display: none; }
+}
+@media (max-width: 379px) { .sub-end { display: inline; } .hx .sub { text-wrap: balance; } }
+
+/* the version, in the footer once known */
+footer .version:has(a[hidden]) { display: none; }
+footer .version a { padding: 0.625rem 0.125rem; }
+
+/* the QR code, in the install section: the page on the visitor's phone */
+.band-head .qr { justify-content: flex-start; margin-top: 1.5rem; max-width: 18rem; text-align: left; }
+.band-head .qr img { width: 6.5rem; height: auto; }
+

@@ -1,9 +1,9 @@
-// Landing page: QR code to open this page on a phone, install help for the visitor's
-// device, and the downloads (size, or unavailable).
+// Landing page: QR code to open this page on a phone, the visitor's download first, and the
+// downloads (size, or unavailable).
 import qrcode from 'qrcode-generator';
 import './site';
 
-// the page is French (/, /fr/) or English (/en/): its few texts written from here follow it
+// the page is English (/) or French (/fr/): its few texts written from here follow it
 const en = document.documentElement.lang === 'en';
 
 // the visitor's device, named by platform.js before the page showed (landing.css put its download
@@ -11,7 +11,6 @@ const en = document.documentElement.lang === 'en';
 const platform = document.documentElement.dataset.platform ?? 'other';
 const mine = document.getElementById(platform);
 if (mine?.classList.contains('download')) mine.parentElement!.prepend(mine);
-document.querySelector<HTMLDetailsElement>(`details[data-platform="${platform}"]`)?.setAttribute('open', '');
 
 // the QR code, on a computer only (a phone hides it)
 const img = document.getElementById('qr') as HTMLImageElement | null;
@@ -23,14 +22,6 @@ if (img && (platform === 'mac' || platform === 'windows' || platform === 'linux'
   img.width = img.height = (qr.getModuleCount() + 4) * 3;
   img.src = qr.createDataURL(6, 12);
 }
-
-// a link to an install section (#installer-mac, #install-mac…) opens it
-const openTarget = () => {
-  const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if (target instanceof HTMLDetailsElement) target.open = true;
-};
-openTarget();
-addEventListener('hashchange', openTarget);
 
 // The demo film: plays while on screen, never for those who ask for less motion (they get the
 // still), and can be paused.

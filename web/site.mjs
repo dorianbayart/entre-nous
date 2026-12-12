@@ -1,11 +1,12 @@
 // The site's generated pages (web/build.mjs): "What's new", the documentation (docs/*.md), the
 // articles of site/pages.mjs (comparisons, command line, self-hosting), the 404 page, robots.txt
-// and sitemap.xml. The landing pages (/, /fr/, /en/) are written by hand in public/.
+// and sitemap.xml. The landing pages (/ in English, /fr/) are written by hand in public/.
 import MarkdownIt from 'markdown-it';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { faq } from './site/faq.mjs';
 import { pages } from './site/pages.mjs';
 
 /** The public address of the site: canonical links, sitemap, previews of shared links. */
@@ -20,11 +21,12 @@ const T = {
     switchLabel: 'English',
     footer: [
       ['/app/', 'Ouvrir l’appli web'],
-      ['/comparatif/', 'Comparatif'],
-      ['/cli/', 'Ligne de commande'],
-      ['/auto-hebergement/', 'Auto-hébergement'],
-      ['/docs/', 'Documentation'],
-      ['/nouveautes/', 'Nouveautés'],
+      ['/fr/comparatif/', 'Comparatif'],
+      ['/fr/cli/', 'Ligne de commande'],
+      ['/fr/auto-hebergement/', 'Auto-hébergement'],
+      ['/fr/docs/', 'Documentation'],
+      ['/fr/faq/', 'Questions fréquentes'],
+      ['/fr/nouveautes/', 'Nouveautés'],
       [REPO, 'Code source'],
       ['/fr/#soutenir', 'Faire un don'],
     ],
@@ -43,17 +45,18 @@ const T = {
     onGithub: 'Voir cette page sur GitHub',
   },
   en: {
-    home: '/en/',
+    home: '/',
     switchLabel: 'Français',
     footer: [
       ['/app/', 'Open the web app'],
-      ['/en/compare/', 'Comparison'],
-      ['/en/cli/', 'Command line'],
-      ['/en/self-hosting/', 'Self-hosting'],
-      ['/en/docs/', 'Documentation'],
-      ['/en/changelog/', 'What’s new'],
+      ['/compare/', 'Comparison'],
+      ['/cli/', 'Command line'],
+      ['/self-hosting/', 'Self-hosting'],
+      ['/docs/', 'Documentation'],
+      ['/faq/', 'FAQ'],
+      ['/changelog/', 'What’s new'],
       [REPO, 'Source code'],
-      ['/en/#donate', 'Donate'],
+      ['/#donate', 'Donate'],
     ],
     siteMap: 'Site map',
     crumbs: 'Breadcrumb',
@@ -188,8 +191,8 @@ ${e[lang].map((c) => `        <li>${changeHtml(c, lang)}</li>`).join('\n')}
     .join('\n');
   return layout({
     lang,
-    path: fr ? '/nouveautes/' : '/en/changelog/',
-    alt: fr ? '/en/changelog/' : '/nouveautes/',
+    path: fr ? '/fr/nouveautes/' : '/changelog/',
+    alt: fr ? '/changelog/' : '/fr/nouveautes/',
     className: 'article changelog',
     title: fr ? 'Nouveautés d’Entre Nous, version par version' : 'What’s new in Entre Nous, version by version',
     description: fr
@@ -223,7 +226,7 @@ const DOCS = [
     frDescription: 'Comment le code d’Entre Nous est organisé, compiler chaque appli (web, Mac, Android, Linux, Windows, CLI), lancer les tests, publier une version.',
     enDescription: 'How the Entre Nous code is organised, building each app (web, Mac, Android, Linux, Windows, CLI), running the tests, publishing a release.' },
 ];
-const docPath = (lang, name) => (lang === 'fr' ? `/docs/${name}/` : `/en/docs/${name}/`);
+const docPath = (lang, name) => (lang === 'fr' ? `/fr/docs/${name}/` : `/docs/${name}/`);
 
 /** GitHub's heading anchors, so that links between the documents keep working. */
 const slug = (text) => text.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
@@ -381,13 +384,13 @@ const NOT_FOUND = {
     title: 'Page introuvable',
     sub: 'Cette page n’existe pas, ou plus.',
     home: ['/fr/', 'Aller à l’accueil'],
-    links: [['/docs/', 'Documentation'], ['/comparatif/', 'Comparatif'], ['/cli/', 'Ligne de commande'], ['/nouveautes/', 'Nouveautés']],
+    links: [['/fr/docs/', 'Documentation'], ['/fr/comparatif/', 'Comparatif'], ['/fr/cli/', 'Ligne de commande'], ['/fr/nouveautes/', 'Nouveautés']],
   },
   en: {
     title: 'Page not found',
     sub: 'This page doesn’t exist, or no longer does.',
-    home: ['/en/', 'Go to the home page'],
-    links: [['/en/docs/', 'Documentation'], ['/en/compare/', 'Comparison'], ['/en/cli/', 'Command line'], ['/en/changelog/', 'What’s new']],
+    home: ['/', 'Go to the home page'],
+    links: [['/docs/', 'Documentation'], ['/compare/', 'Comparison'], ['/cli/', 'Command line'], ['/changelog/', 'What’s new']],
   },
 };
 
@@ -436,11 +439,11 @@ export async function buildSite(outdir, changelog) {
     await mkdir(dir, { recursive: true });
     await writeFile(dir + 'index.html', html);
   };
-  const sitemap = [['/fr/', '/en/']];
+  const sitemap = [['/fr/', '/']];
 
-  await write('/nouveautes/', changelogPage(changelog, 'fr'));
-  await write('/en/changelog/', changelogPage(changelog, 'en'));
-  sitemap.push(['/nouveautes/', '/en/changelog/']);
+  await write('/fr/nouveautes/', changelogPage(changelog, 'fr'));
+  await write('/changelog/', changelogPage(changelog, 'en'));
+  sitemap.push(['/fr/nouveautes/', '/changelog/']);
 
   // the articles
   for (const page of pages) {
@@ -468,13 +471,40 @@ ${p.body}
     sitemap.push([page.fr.path, page.en.path]);
   }
 
+  // the frequently asked questions, with their structured data (rich results)
+  for (const lang of ['fr', 'en']) {
+    const p = faq[lang];
+    const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    const questions = [...p.body.matchAll(/<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(([, q, a]) => ({
+      '@type': 'Question',
+      name: text(q),
+      acceptedAnswer: { '@type': 'Answer', text: text([...a.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1]).join(' ')) },
+    }));
+    await write(
+      p.path,
+      layout({
+        lang,
+        path: p.path,
+        alt: faq[lang === 'fr' ? 'en' : 'fr'].path,
+        title: p.title,
+        description: p.description,
+        jsonLd: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: questions },
+        body: `    <h1>${p.h1}</h1>
+    <p class="intro">${p.intro}</p>
+${p.body}
+    ${tryBox(lang)}`,
+      }),
+    );
+  }
+  sitemap.push([faq.fr.path, faq.en.path]);
+
   // the documentation
   const docsDir = fileURLToPath(new URL('../docs/', import.meta.url));
   if (existsSync(docsDir)) {
     for (const lang of ['fr', 'en']) {
       const other = lang === 'fr' ? 'en' : 'fr';
       const home = T[lang].home;
-      const index = lang === 'fr' ? '/docs/' : '/en/docs/';
+      const index = lang === 'fr' ? '/fr/docs/' : '/docs/';
       const items = [];
       for (const doc of DOCS) {
         const file = docsDir + (lang === 'en' ? 'en/' : '') + doc[lang] + '.md';
@@ -505,7 +535,7 @@ ${p.body}
         layout({
           lang,
           path: index,
-          alt: lang === 'fr' ? '/en/docs/' : '/docs/',
+          alt: lang === 'fr' ? '/docs/' : '/fr/docs/',
           title: lang === 'fr' ? 'Documentation d’Entre Nous' : 'Entre Nous documentation',
           description:
             lang === 'fr'
@@ -523,12 +553,12 @@ ${items.join('\n')}
         }),
       );
     }
-    sitemap.push(['/docs/', '/en/docs/']);
+    sitemap.push(['/fr/docs/', '/docs/']);
   }
 
-  await writeFile(outdir + '404.html', notFound('fr'));
-  await mkdir(outdir + 'en', { recursive: true });
-  await writeFile(outdir + 'en/404.html', notFound('en'));
+  await writeFile(outdir + '404.html', notFound('en'));
+  await mkdir(outdir + 'fr', { recursive: true });
+  await writeFile(outdir + 'fr/404.html', notFound('fr'));
   await writeFile(outdir + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   const urls = sitemap.flatMap(([fr, en]) =>
     [fr, en].map(

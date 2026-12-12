@@ -198,7 +198,7 @@ function securityHeaders(req) {
   };
 }
 
-/** Language of the landing page at /: French or English by Accept-Language, English otherwise. */
+/** The visitor's language by Accept-Language: French or English, English otherwise. */
 function landingLang(header = '') {
   let best = 'en';
   let weight = -1;
@@ -262,18 +262,44 @@ async function serveStatic(req, res) {
     return;
   }
   let path = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
+  // the site is in English, in French under /fr/. A language chosen with the link at the top of the
+  // home page is kept (cookie); otherwise a French browser arriving at / goes to /fr/.
+  const chosen = url.searchParams.get('lang');
+  if ((path === '/' || path === '/fr/') && (chosen === 'en' || chosen === 'fr')) {
+    const https = req.socket.encrypted || req.headers['x-forwarded-proto'] === 'https';
+    res.writeHead(302, {
+      Location: chosen === 'fr' ? '/fr/' : '/',
+      // Secure only over HTTPS: a browser drops a Secure cookie sent over plain http (a local server)
+      'Set-Cookie': `lang=${chosen}; Path=/; Max-Age=31536000; SameSite=Lax${https ? '; Secure' : ''}`,
+      'Cache-Control': 'no-store',
+    }).end();
+    return;
+  }
+  const negotiated = path === '/';
+  if (negotiated) {
+    const cookie = /(?:^|;\s*)lang=(en|fr)/.exec(req.headers.cookie ?? '')?.[1];
+    if ((cookie ?? landingLang(req.headers['accept-language'])) === 'fr') {
+      res.writeHead(302, { Location: '/fr/' + url.search, Vary: 'Accept-Language, Cookie', 'Cache-Control': 'no-cache' }).end();
+      return;
+    }
+  }
+  // the former addresses: the English pages were under /en/, the French ones at the root
+  if (path === '/en' || path.startsWith('/en/')) {
+    res.writeHead(301, { Location: (path.slice(3) || '/') + url.search }).end();
+    return;
+  }
+  const asDir = path.replace(/\/?$/, '/');
+  if (!path.startsWith('/fr/') && !extname(path) && !(await isFile(join(PUBLIC_DIR, asDir, 'index.html'))) &&
+      (await isFile(join(PUBLIC_DIR, 'fr', asDir, 'index.html')))) {
+    res.writeHead(301, { Location: '/fr' + asDir + url.search }).end();
+    return;
+  }
   // one address per page: /x/index.html and /x go to /x/ (search engines see no duplicates)
-  // (the French landing page is index.html, at /fr/)
-  let dir = path.endsWith('/index.html') ? path.slice(0, -'index.html'.length) : !extname(path) && !path.endsWith('/') ? path + '/' : null;
-  if (dir === '/') dir = '/fr/';
-  if (dir && (await isFile(join(PUBLIC_DIR, dir === '/fr/' ? '/' : dir, 'index.html')))) {
+  const dir = path.endsWith('/index.html') ? path.slice(0, -'index.html'.length) : !extname(path) && !path.endsWith('/') ? path + '/' : null;
+  if (dir && (await isFile(join(PUBLIC_DIR, dir, 'index.html')))) {
     res.writeHead(301, { Location: dir + url.search }).end();
     return;
   }
-  // landing page: / in the visitor's language, /fr/ and /en/ in theirs (index.html is French)
-  const negotiated = path === '/';
-  if (negotiated) path = landingLang(req.headers['accept-language']) === 'fr' ? '/' : '/en/';
-  else if (path === '/fr/') path = '/';
   if (path.endsWith('/')) path += 'index.html';
   let file = join(PUBLIC_DIR, path);
   if (!file.startsWith(PUBLIC_DIR)) {
@@ -286,8 +312,8 @@ async function serveStatic(req, res) {
     if (path.startsWith('/app/')) file = join(PUBLIC_DIR, 'app', 'index.html');
     else {
       status = 404;
-      // under /en/, the page in English
-      file = join(PUBLIC_DIR, path.startsWith('/en/') && (await isFile(join(PUBLIC_DIR, 'en', '404.html'))) ? 'en' : '', '404.html');
+      // under /fr/, the page in French
+      file = join(PUBLIC_DIR, path.startsWith('/fr/') && (await isFile(join(PUBLIC_DIR, 'fr', '404.html'))) ? 'fr' : '', '404.html');
       if (!(await isFile(file))) {
         res.writeHead(404, { ...securityHeaders(req), 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');
         return;
@@ -300,7 +326,7 @@ async function serveStatic(req, res) {
     const encoding = COMPRESSIBLE.test(type) ? acceptedEncoding(req.headers['accept-encoding']) : null;
     // each encoding is its own representation: its own tag
     const tag = encoding ? etag.slice(0, -1) + '-' + encoding + '"' : etag;
-    const vary = [negotiated && 'Accept-Language', COMPRESSIBLE.test(type) && 'Accept-Encoding'].filter(Boolean).join(', ');
+    const vary = [negotiated && 'Accept-Language, Cookie', COMPRESSIBLE.test(type) && 'Accept-Encoding'].filter(Boolean).join(', ');
     const headers = {
       ...securityHeaders(req),
       'Content-Type': type,
