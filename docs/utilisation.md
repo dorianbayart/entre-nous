@@ -24,7 +24,7 @@ flowchart LR
 
 | Appareil | Comment |
 |---|---|
-| Mac | télécharge le zip depuis la page d'accueil, glisse **Entre Nous** dans Applications ; l'appli se loge dans la barre des menus. Ou avec [Homebrew](https://brew.sh), sans confirmation au premier lancement et avec les mises à jour par `brew upgrade` : `brew install dorianbayart/tap/entre-nous` |
+| Mac | avec [Homebrew](https://brew.sh) : `brew install dorianbayart/tap/entre-nous`, sans confirmation au premier lancement et avec les mises à jour par `brew upgrade`. Ou télécharge le zip depuis la page d'accueil et glisse **Entre Nous** dans Applications. L'appli se loge dans la barre des menus. |
 | Android | télécharge l'APK et ouvre-le (Android demande d'autoriser l'installation) |
 | Linux | paquet `.deb` (Debian, Ubuntu…) ou `.AppImage` (toute distribution) ; icône dans la zone de notification |
 | Windows | installeur `.exe` ; icône dans la zone de notification |

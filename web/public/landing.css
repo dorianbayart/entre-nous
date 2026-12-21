@@ -78,6 +78,13 @@ html[data-platform="android"] #android, html[data-platform="mac"] #mac,
 html[data-platform="windows"] #windows, html[data-platform="linux"] #linux { order: -1; background: var(--accent); color: var(--accent-text); }
 html.has-app #web { background: var(--accent-soft); color: var(--text); }
 html[data-platform="ios"] #ios-note { display: block; }
+/* on a Mac, the Homebrew command comes first, above the buttons (site.ts wraps it in .code, with
+   its Copy button: same place before and after, nothing moves) */
+.hero :is(.code, .brew) { display: none; max-width: 29rem; margin: 1.75rem auto 0; text-align: left; }
+.hero .brew { padding-right: 4.75rem; font-size: 0.875rem; }
+.hero .code > .brew { margin: 0; }
+html[data-platform="mac"] .hero :is(.code, .brew) { display: block; }
+html[data-platform="mac"] .hx .cta { margin-top: 1rem; }
 html[data-platform="ios"] :is(.download, .download-note),
 html[data-platform="android"] :is(.download:not(#android), .download-note:not(#android-note)),
 html[data-platform="mac"] :is(.download:not(#mac), .download-note:not(#mac-note)),

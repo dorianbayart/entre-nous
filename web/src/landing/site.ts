@@ -3,7 +3,7 @@
 
 const en = document.documentElement.lang === 'en';
 
-for (const pre of document.querySelectorAll<HTMLPreElement>('main pre')) {
+for (const pre of document.querySelectorAll<HTMLPreElement>('main pre, .hero pre')) {
   const box = document.createElement('div');
   box.className = 'code';
   pre.replaceWith(box);

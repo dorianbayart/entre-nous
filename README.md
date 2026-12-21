@@ -9,13 +9,13 @@ sans trace.
 Tu copies un texte sur ton ordinateur : il est déjà sur ton téléphone. Tu prends une photo : elle
 t'attend sur ton Mac ou ton PC, en pleine qualité.
 
+**Sur Mac, avec Homebrew :** `brew install dorianbayart/tap/entre-nous`
+
 **Télécharger :** [Android](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-android.apk) ·
 [Mac](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-mac.zip) ·
 [Windows](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-windows.exe) ·
 [Linux](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb) ([AppImage](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.AppImage)) ·
 iPhone et navigateur : [appli web](https://entrenous.0xdba.dev/app/) · [CLI](https://entrenous.0xdba.dev/fr/cli/)
-
-Sur Mac, aussi avec Homebrew : `brew install dorianbayart/tap/entre-nous`
 
 <p align="center">
   <picture>
