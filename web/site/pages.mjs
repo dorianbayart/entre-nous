@@ -7,9 +7,9 @@ const code = (s) => `<pre tabindex="0"><code>${s}</code></pre>`;
 const cli = {
   fr: {
     path: '/fr/cli/',
-    title: 'Envoyer un fichier du terminal vers ton téléphone · Entre Nous',
+    title: 'Envoyer un fichier du terminal vers ton téléphone · CLI et MCP · Entre Nous',
     description:
-      'La commande entrenous envoie fichiers et textes d’un terminal, d’un script ou d’un agent d’IA vers ton téléphone, chiffrés de bout en bout. Sans compte.',
+      'La commande entrenous et son serveur MCP envoient fichiers et textes d’un terminal, d’un script ou d’un assistant d’IA (Claude, Codex…) vers ton téléphone, chiffrés de bout en bout. Sans compte.',
     crumb: 'Ligne de commande',
     h1: 'Envoyer un fichier du terminal vers ton téléphone',
     intro:
@@ -72,9 +72,9 @@ entrenous wait                         # attend le prochain envoi d’un autre a
   },
   en: {
     path: '/cli/',
-    title: 'Send a file from the terminal to your phone · Entre Nous',
+    title: 'Send a file from the terminal to your phone · CLI and MCP · Entre Nous',
     description:
-      'The entrenous command sends files and text from a terminal, a script or an AI agent to your phone, end-to-end encrypted. Homebrew or npm, no account.',
+      'The entrenous command and its MCP server send files and text from a terminal, a script or an AI assistant (Claude, Codex…) to your phone, end-to-end encrypted. Homebrew or npm, no account.',
     crumb: 'Command line',
     h1: 'Send a file from the terminal to your phone',
     intro:
