@@ -17,7 +17,8 @@ const PERSIST = env.PERSIST === 'true';
 // release this relay was built from (scripts/auto-update.sh), shown in the apps' settings
 const VERSION = /^\d+\.\d+\.\d+$/.test(env.APP_VERSION ?? '') ? env.APP_VERSION : null;
 const MAX_STORAGE = parseSize(env.MAX_STORAGE || '0'); // 0 = unlimited (bounded by memory)
-const MAX_TTL = parseDuration(env.MAX_TTL || '7d');
+const MAX_TTL = parseDuration(env.MAX_TTL || '1d'); // the free offer: 1 day, 10 items
+const MAX_ITEMS = Math.max(0, Math.floor(Number(env.MAX_ITEMS ?? '10')) || 0); // history size a group can ask for; 0 = unlimited
 const PUBLIC_DIR = env.PUBLIC_DIR || fileURLToPath(new URL('../public', import.meta.url));
 // GitHub repository whose latest release holds the apps ("off": none)
 const RELEASES = env.RELEASES ?? 'dorianbayart/entre-nous';
@@ -166,6 +167,7 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.jpg': 'image/jpeg',
   '.mp4': 'video/mp4',
   '.xml': 'application/xml; charset=utf-8',
@@ -575,6 +577,7 @@ const handlers = {
       online: online(room),
       now: Date.now(),
       maxTtl: MAX_TTL,
+      maxItems: MAX_ITEMS,
       persist: PERSIST,
       version: VERSION,
       latest: release?.version ?? null,
@@ -1036,6 +1039,7 @@ server.listen(PORT, () => {
     `redis maxmemory=${(maxmemory / 2 ** 20).toFixed(0)}MiB`,
     `max_storage=${MAX_STORAGE ? (MAX_STORAGE / 2 ** 20).toFixed(0) + 'MiB' : 'unlimited'}`,
     `max_ttl=${MAX_TTL}s`,
+    `max_items=${MAX_ITEMS || 'unlimited'}`,
   );
 });
 

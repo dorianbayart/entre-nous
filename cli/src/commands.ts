@@ -1034,7 +1034,7 @@ const groups: Command = {
 
 /** The settings of a group, as `group` shows them. */
 function groupJSON(g: GroupView) {
-  return { id: g.id, name: g.name, relay: g.relay, ttl: g.ttl, maxTtl: g.maxTtl, maxItems: g.maxItems, localOnly: g.localOnly, devices: g.members.length };
+  return { id: g.id, name: g.name, relay: g.relay, ttl: g.ttl, maxTtl: g.maxTtl, maxItems: g.maxItems, maxItemsLimit: g.maxItemsLimit, localOnly: g.localOnly, devices: g.members.length };
 }
 
 const groupCmd: Command = {
@@ -1049,7 +1049,7 @@ const groupCmd: Command = {
     ttl: ttlOpt('opt.group.ttl'),
     'max-items': { type: 'string', arg: 'N', desc: 'opt.group.maxItems' },
   },
-  examples: ['entrenous group', 'entrenous group --name Work', 'entrenous group --ttl 1h --max-items 0', 'entrenous -g Work group --json'],
+  examples: ['entrenous group', 'entrenous group --name Work', 'entrenous group --ttl 1h --max-items 5', 'entrenous -g Work group --json'],
   async run(ctx, args, o) {
     needArgs(args, 0, 0, 'entrenous group');
     let max: number | undefined;
@@ -1062,7 +1062,11 @@ const groupCmd: Command = {
     const group = await ctx.group();
     const engine = await ctx.engine();
     await ctx.connect(group.id);
-    const ttl = o.ttl !== undefined ? ttlOf(o, await ctx.view(group.id), 0) : undefined; // checked before changing anything
+    const before = await ctx.view(group.id);
+    const ttl = o.ttl !== undefined ? ttlOf(o, before, 0) : undefined; // checked before changing anything
+    if (max !== undefined && before.maxItemsLimit && (!max || max > before.maxItemsLimit)) {
+      throw usageError(tr('err.badMaxItems', { value: o['max-items'], max: String(before.maxItemsLimit) }));
+    }
     const changes: string[] = [];
     if (name !== undefined && name !== group.name) {
       await engine.renameGroup(group.id, name);

@@ -211,9 +211,9 @@ partage. Un lien et son QR code s'affichent tout de suite, valables 1 heure. La 
 son navigateur, sans compte ni installation : elle peut lire le texte, voir la photo, regarder la
 vidéo, écouter la musique ou télécharger le fichier.
 
-- **Durée** : 10 min, 1 h (par défaut), 24 h ou 7 jours, à changer sur la page du lien ; l'adresse
-  du lien ne change pas. Le lien reste valable même si l'élément expire ou est supprimé du groupe
-  avant lui.
+- **Durée** : 10 min, 1 h (par défaut) ou 24 h, à changer sur la page du lien (7 jours : avec
+  Entre Nous +, bientôt disponible) ; l'adresse du lien ne change pas. Le lien reste valable même si
+  l'élément expire ou est supprimé du groupe avant lui.
 - **Dans l'historique** : le lien apparaît, encadré de pointillés, sur l'appareil qui l'a créé
   seulement : **Copier le lien**, **QR code**, **Supprimer**. Un lien supprimé ne marche plus, tout
   de suite.
@@ -232,7 +232,8 @@ et choisit ses fichiers : chacun est envoyé dès qu'il est choisi, et arrive da
 appareils.
 
 - **Message** : facultatif, il s'affiche sur la page (« Les photos de samedi »).
-- **Durée** : 1 h, 24 h (par défaut) ou 7 jours, à changer sur la page du lien ; l'adresse ne change pas.
+- **Durée** : 1 h ou 24 h (par défaut), à changer sur la page du lien (7 jours : avec Entre Nous +,
+  bientôt disponible) ; l'adresse ne change pas.
 - **Dans l'historique** : plusieurs fichiers envoyés d'un coup forment un dossier (« Envoi de Marie »),
   un seul fichier reste un élément simple. Ils durent comme le reste de l'historique.
 - **Sur tous tes appareils** : la demande apparaît en haut de l'historique, encadrée de pointillés :
@@ -250,8 +251,8 @@ Modifiables par n'importe quel appareil du groupe :
 
 | Réglage | Choix |
 |---|---|
-| Durée de conservation sur le serveur | 10 min, 1 h, 24 h (défaut), 7 jours ; passé ce délai, tout s'efface |
-| Taille de l'historique | 1, 10 (défaut) ou illimitée |
+| Durée de conservation sur le serveur | 10 min, 1 h, 24 h (défaut) ; passé ce délai, tout s'efface. 7 et 30 jours : avec Entre Nous +, bientôt disponible |
+| Taille de l'historique | 1 ou 10 (défaut) ; illimitée : avec Entre Nous +, bientôt disponible |
 | Partage automatique jusqu'à | 1 Mo (défaut), 10 Mo, 100 Mo |
 | Réseau local uniquement | le contenu passe directement d'un appareil à l'autre, jamais par le serveur |
 

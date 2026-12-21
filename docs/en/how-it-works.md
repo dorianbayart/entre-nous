@@ -214,7 +214,7 @@ sequenceDiagram
 - **Shared history**: each item stays available on every device until it expires; any device
   can copy it, save it, or delete it for everyone.
 - **Group settings** (any member can change them): retention time (10 min, 1 h, 24 h by
-  default, 7 days, capped by the server), history size (1, 10 or unlimited), maximum size for
+  default, capped by the server), history size (1 or 10, capped by the server), maximum size for
   automatic sharing, local network only.
 - **Expiry**: the relay deletes an item at the set time, and it disappears from the local
   history at that very second. Files received by the desktop apps are deleted at the same moment.

@@ -35,7 +35,7 @@ const QR_MAX = 1000;
 
 const platform: PlatformApi = isDesktopApp() ? desktopPlatform() : isAndroidApp() ? androidPlatform() : webPlatform();
 
-const TTL_CHOICES = [600, 3600, 86400, 7 * 86400]; // labels: ttl.<seconds>
+const TTL_CHOICES = [600, 3600, 86400, 7 * 86400, 30 * 86400]; // labels: ttl.<seconds>
 const MAX_ITEMS_CHOICES = [1, 10, 0]; // labels: maxItems.<n>
 const MB = 1024 * 1024;
 const AUTO_MAX_CHOICES = [MB, 10 * MB, 100 * MB];
@@ -934,13 +934,27 @@ Alpine.data('app', () => ({
     return online.length ? this.t('status.online', { names: online.join(', ') }) : this.t('status.nobodyOnline');
   },
 
+  /** Beyond what the relay allows: shown, but greyed (Entre Nous +, coming soon). */
+  plusChoice(label: string, disabled: boolean) {
+    return disabled ? this.t('plus.choice', { label }) : label;
+  },
+
   get ttlOptions() {
     const max = this.group?.maxTtl ?? 7 * 86400;
-    return TTL_CHOICES.filter((v) => v <= max).map((value) => ({ value, label: this.t(('ttl.' + value) as Key) }));
+    return TTL_CHOICES.map((value) => ({ value, disabled: value > max, label: this.plusChoice(this.t(('ttl.' + value) as Key), value > max) }));
   },
 
   get maxItemsChoices() {
-    return MAX_ITEMS_CHOICES.map((value) => ({ value, label: this.t(('maxItems.' + value) as Key) }));
+    const limit = this.group?.maxItemsLimit ?? 0;
+    return MAX_ITEMS_CHOICES.map((value) => {
+      const disabled = !!limit && (!value || value > limit);
+      return { value, disabled, label: this.plusChoice(this.t(('maxItems.' + value) as Key), disabled) };
+    });
+  },
+
+  /** Under the group settings, when the relay holds some choices back. */
+  get plusHint() {
+    return !!this.group && (this.group.maxTtl < 30 * 86400 || !!this.group.maxItemsLimit);
   },
 
   get autoMaxChoices() {
@@ -2634,8 +2648,9 @@ Alpine.data('app', () => ({
   get shareTtls() {
     const max = this.group?.maxTtl ?? 7 * 86400;
     const current = this.share?.ttl;
-    return SHARE_TTLS.filter((v) => v <= max).map((value) => ({
+    return SHARE_TTLS.map((value) => ({
       value,
+      disabled: value > max,
       label: this.t(('share.ttl.' + value) as Key),
       pressed: value === current ? 'true' : 'false',
     }));
@@ -2843,8 +2858,9 @@ Alpine.data('app', () => ({
   get dropTtls() {
     const max = this.group?.maxTtl ?? 7 * 86400;
     const current = this.drop?.ttl;
-    return DROP_TTLS.filter((v) => v <= max).map((value) => ({
+    return DROP_TTLS.map((value) => ({
       value,
+      disabled: value > max,
       label: this.t(('share.ttl.' + value) as Key),
       pressed: value === current ? 'true' : 'false',
     }));

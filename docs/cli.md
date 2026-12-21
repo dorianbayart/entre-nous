@@ -153,7 +153,7 @@ sans ses fichiers système (.DS_Store, Thumbs.db). `get` le recrée de la même 
 Un lien marche pour toute personne qui l'a, même si l'élément quitte l'historique ; seul l'appareil
 qui l'a créé le connaît. Ce qui arrive par une demande de fichiers va dans l'historique comme tout
 élément, avec le nom que la personne a donné. `--ttl` prend une durée d'une minute à ce que garde le
-relais (7 jours par défaut).
+relais (1 jour sur le relais public).
 
 ### Appareils et groupes
 
@@ -163,7 +163,7 @@ relais (7 jours par défaut).
 | `invite` | affiche un lien d'invitation et son QR code, puis attend que quelqu'un l'utilise (15 minutes) |
 | `create [NOM]` | crée un groupe (`--relay URL` pour un autre serveur que celui par défaut) |
 | `groups` | les groupes de cet appareil ; `●` marque celui par défaut |
-| `group` | les réglages du groupe ; `--name NOM`, `--ttl DURÉE` (combien de temps les éléments sont gardés) et `--max-items N` (combien, `0` = sans limite) les modifient sur tous les appareils |
+| `group` | les réglages du groupe ; `--name NOM`, `--ttl DURÉE` (combien de temps les éléments sont gardés) et `--max-items N` (combien, 10 au plus sur le relais public) les modifient sur tous les appareils |
 | `use GROUPE` | choisit le groupe par défaut |
 | `devices` | les appareils du groupe, en ligne ou non |
 | `remove APPAREIL` | retire un autre appareil du groupe, par son nom ou le début de son identifiant (les clés du groupe sont renouvelées) |

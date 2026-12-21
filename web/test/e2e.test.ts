@@ -184,6 +184,13 @@ test('pairing, sync, mailbox, files, retention, removal', { timeout: 90_000 }, a
   await mac.e.sendText(gid, 'pour les trois');
   await until('tablet reads new item', () => group(tablet.e, gid)?.items.find((i) => i.text === 'pour les trois'));
 
+  // --- the limits of the relay (the free offer): what goes beyond is refused
+  const limits = group(mac.e, gid)!;
+  assert.deepEqual([limits.maxTtl, limits.maxItemsLimit, limits.maxItems], [86400, 10, 10]);
+  await assert.rejects(mac.e.setTtl(gid, 7 * 86400), /limit/);
+  await assert.rejects(mac.e.setMaxItems(gid, 0), /limit/);
+  await assert.rejects(mac.e.setMaxItems(gid, 11), /limit/);
+
   // --- retention set by any device; shortening applies to existing items
   await tablet.e.setTtl(gid, 600);
   await until('ttl synced to mac', () => group(mac.e, gid)?.ttl === 600);

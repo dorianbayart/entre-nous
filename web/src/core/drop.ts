@@ -8,7 +8,7 @@
 // Each link has its own key pair (hybrid KEM, like the members' prekeys): the page encrypts the
 // key of each item for the public key; the private one is in the group's encrypted state. The
 // link lets one send, never read what was sent, not even by someone else with the same link.
-import { b64, fromUtf8, unb64, utf8 } from './bytes.ts';
+import { b64, fromUtf8, hex, unb64, utf8 } from './bytes.ts';
 import { CHUNK_SIZE, hash, kdf, kemFromSeed, kemKeygen, open, pad, randomBytes, randomId, seal, unpad, unwrapKey, wrapKey } from './crypto.ts';
 import type { DropRecord } from './group.ts';
 import { type Header, type Meta, type Opened, type RelayItem, type Sealed, envAad, openHeader, sealContentChunk, sealedSize } from './items.ts';
@@ -22,7 +22,7 @@ export const DROP_DEFAULT_TTL = 86400;
 export const DROP_MESSAGE_MAX = 200;
 export const DROP_NAME_MAX = 60;
 
-export const dropIdOf = (secret: Uint8Array) => b64(hash(kdf(secret, 'drop/id')));
+export const dropIdOf = (secret: Uint8Array) => hex(hash(kdf(secret, 'drop/id')));
 const infoKey = (secret: Uint8Array) => kdf(secret, 'drop/info');
 
 export const dropUrl = (relay: string, secret: Uint8Array) => `${relay.replace(/\/$/, '')}/r/#${b64(secret)}`;

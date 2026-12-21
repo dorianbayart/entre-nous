@@ -7,7 +7,8 @@ services:
     restart: unless-stopped
     environment:
       MAX_STORAGE: "0"     # total size of the contents; 0 = unlimited (bounded by mem_limit)
-      MAX_TTL: "7d"        # longest retention a group can ask for
+      MAX_TTL: "1d"        # longest retention a group can ask for (the free offer: 1 day)
+      MAX_ITEMS: "10"      # largest history a group can ask for; 0 = unlimited (the free offer: 10)
       PERSIST: "false"     # "true" + the volume below: history survives restarts (RDB snapshots)
     mem_limit: 4g          # Redis takes 80 % of it and refuses new uploads beyond
     read_only: true

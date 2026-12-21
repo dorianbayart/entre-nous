@@ -1,156 +1,161 @@
 # Entre Nous
-[English](README.en.md)
-
-**Le copier-coller, en mieux.**
-
-Un presse-papier malin, partagé, multiplateforme, chiffré de bout en bout, éphémère, sans compte,
-sans trace.
-
-Tu copies un texte sur ton ordinateur : il est déjà sur ton téléphone. Tu prends une photo : elle
-t'attend sur ton Mac ou ton PC, en pleine qualité.
-
-**Sur Mac, avec Homebrew :** `brew install dorianbayart/tap/entre-nous`
-
-**Télécharger :** [Android](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-android.apk) ·
-[Mac](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-mac.zip) ·
-[Windows](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-windows.exe) ·
-[Linux](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb) ([AppImage](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.AppImage)) ·
-iPhone et navigateur : [appli web](https://entrenous.0xdba.dev/app/) · [CLI](https://entrenous.0xdba.dev/fr/cli/)
+[Français](README.fr.md)
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/apercu-sombre.png">
-    <img src="docs/images/apercu.png" width="840" alt="Entre Nous sur un Mac (barre des menus) et sur un téléphone Android : le même historique, chiffré de bout en bout">
+    <source media="(prefers-color-scheme: dark)" srcset="web/public/images/hero-sombre-en.webp">
+    <img src="web/public/images/hero-en.webp" width="960" alt="Entre Nous, copy-paste only better: previews, ephemeral, end-to-end encrypted, no account; Mac, Android, iPhone, Windows, Linux and CLI">
   </picture>
 </p>
 
-- **Chiffré de bout en bout** : seuls tes appareils peuvent lire ce que tu partages.
-- **Éphémère** : tout s'efface automatiquement, après 10 minutes à 7 jours, selon ton choix.
-- **Sans compte** : tes appareils s'associent en scannant un QR code.
-- **En direct sur ton Wi-Fi** : sur le même réseau, ce que tu partages va directement d'un appareil
-  à l'autre, sans passer par internet.
-- **Textes, photos, vidéos, fichiers**, de n'importe quelle taille, et une note partagée en direct.
-- **Envoie un dossier aussi facilement qu'un fichier.** Tu vois ce qu'il y a dedans, tu ne télécharges
-  que ce que tu veux.
-- **Accusés de réception** : vois d'un coup d'œil si ce que tu as envoyé est arrivé sur tes autres appareils, et s'il a été lu.
-- **Partage et reçois des fichiers avec n'importe qui**, avec un simple lien (ou un QR code).
-- **Retrouve un texte ou un fichier en quelques lettres.**
-- **Épingle ce qui sert souvent** : il reste en haut de l'historique, sur tous tes appareils.
-- **Un lien reçu s'ouvre d'un geste**, et un texte s'affiche en QR code pour un téléphone hors du groupe :
-  le mot de passe du Wi-Fi pour un invité.
-- **Ouvre un fichier sans l'enregistrer** : Entre Nous le télécharge le temps que tu t'en serves, puis l'efface.
-- **Aperçus** : prévisualise une photo, un PDF ou un document Markdown sans le télécharger, et regarde une
-  vidéo (même en Picture-in-Picture) ou écoute un fichier audio pendant son téléchargement.
+**Copy-paste, only better.**
 
-Essayer : <https://entrenous.0xdba.dev/fr/>
+A smart clipboard: shared, cross-platform, end-to-end encrypted, ephemeral, no account,
+no trace.
 
-## En action
+Copy some text on your computer, and it's already on your phone. Take a photo, and it's waiting for
+you on your Mac or PC, in full quality.
+
+**On a Mac, with Homebrew:** `brew install dorianbayart/tap/entre-nous`
+
+**Download:** [Android](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-android.apk) ·
+[Mac](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-mac.zip) ·
+[Windows](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-windows.exe) ·
+[Linux](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.deb) ([AppImage](https://github.com/dorianbayart/entre-nous/releases/latest/download/Entre-Nous-linux.AppImage)) ·
+iPhone and browser: [web app](https://entrenous.0xdba.dev/app/) · [CLI](https://entrenous.0xdba.dev/cli/)
 
 <p align="center">
-  <img src="docs/images/demo.gif" width="840" alt="Une copie sur le Mac arrive, chiffrée, sur le téléphone ; une photo partagée depuis Android arrive en même temps sur le Mac et sur un PC ; le Mac en affiche l'aperçu ; le téléphone affiche un document Markdown mis en forme ; une note partagée s'écrit en direct sur les trois appareils">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/apercu-sombre-en.png">
+    <img src="docs/images/apercu-en.png" width="840" alt="Entre Nous on a Mac (menu bar) and on an Android phone: the same history, end-to-end encrypted">
+  </picture>
 </p>
 
-## Plateformes
+- **End-to-end encrypted**: only your devices can read what you share.
+- **Ephemeral**: everything is deleted automatically, after 10 minutes to 24 hours, as you choose.
+- **No account**: your devices pair by scanning a QR code.
+- **Direct on your Wi-Fi**: on the same network, what you share goes straight from one device to
+  the other, without going through the internet.
+- **Text, photos, videos, files** of any size, plus a live shared note.
+- **Send a folder as easily as a file.** See what's inside, download only what you want.
+- **Read receipts**: see at a glance whether what you sent has reached your other devices, and whether it has been read.
+- **Share and receive files with anyone**, with a simple link (or a QR code).
+- **Find any text or file in a few keystrokes.**
+- **Pin what you use often**: it stays at the top of the history, on all your devices.
+- **Open a received link in one tap**, and show a text as a QR code for a phone outside the group:
+  the Wi-Fi password for a guest.
+- **Open a file without saving it**: Entre Nous downloads it for as long as you need it, then erases it.
+- **Previews**: preview a photo, a PDF or a Markdown document without downloading it, and watch a video
+  (even in Picture-in-Picture) or listen to an audio file while it downloads.
 
-| | Appli | État |
+Try it: <https://entrenous.0xdba.dev>
+
+## See it in action
+
+<p align="center">
+  <img src="docs/images/demo-en.gif" width="840" alt="Something copied on the Mac arrives, encrypted, on the phone; a photo shared from Android lands on the Mac and a PC at the same time, and the Mac previews it; the phone shows a formatted Markdown document; a shared note is typed live on all three devices">
+</p>
+
+## Platforms
+
+| | App | Status |
 |---|---|---|
-| Mac | barre des menus, partage automatique du presse-papier (Swift) | utilisée au quotidien |
-| Android | appli native, « Partager → Entre Nous » (Capacitor) | utilisée au quotidien |
-| iPhone, iPad | appli web à ajouter à l'écran d'accueil | fonctionne |
-| Linux | zone de notification, partage automatique (Tauri) : `.deb`, `.AppImage` | **nouvelle, pas encore testée** |
-| Windows | zone de notification, partage automatique (Tauri) : installeur `.exe` | **nouvelle, pas encore testée** |
-| Navigateur | appli web, rien à installer | fonctionne |
-| CLI | commande `entrenous`, pour les serveurs, les scripts et les agents d'IA (Node.js) | **nouveau** |
+| Mac | menu bar, automatic clipboard sharing (Swift) | used daily |
+| Android | native app, "Share → Entre Nous" (Capacitor) | used daily |
+| iPhone, iPad | web app, added to the Home Screen | works |
+| Linux | system tray, automatic sharing (Tauri): `.deb`, `.AppImage` | **new, not tested yet** |
+| Windows | system tray, automatic sharing (Tauri): `.exe` installer | **new, not tested yet** |
+| Browser | web app, nothing to install | works |
+| CLI | `entrenous` command, for servers, scripts and AI agents (Node.js) | **new** |
 
-## Et AirDrop, KDE Connect, LocalSend ?
+## What about AirDrop, KDE Connect, LocalSend?
 
-AirDrop et le presse-papiers universel sont faits pour les appareils Apple, à proximité. KDE Connect
-et LocalSend restent sur ton réseau local. Entre Nous relie tous tes appareils, quelle que soit leur
-marque, chez toi comme à distance, avec un historique commun chiffré de bout en bout.
+AirDrop and Universal Clipboard are made for Apple devices, nearby. KDE Connect and LocalSend stay on
+your local network. Entre Nous connects all your devices, whatever their brand, at home or remotely,
+with one shared history, end-to-end encrypted.
 
-[Le comparatif](https://entrenous.0xdba.dev/fr/comparatif/) (AirDrop, Quick Share, Lien avec Windows, KDE Connect, LocalSend,
-PairDrop, Pushbullet) · [Alternative à AirDrop](https://entrenous.0xdba.dev/fr/alternative-airdrop/) ·
-[Alternative à Pushbullet](https://entrenous.0xdba.dev/fr/alternative-pushbullet/)
+[The comparison](https://entrenous.0xdba.dev/compare/) (AirDrop, Quick Share, Phone Link, KDE Connect, LocalSend, PairDrop,
+Pushbullet) · [AirDrop alternative](https://entrenous.0xdba.dev/airdrop-alternative/) ·
+[Pushbullet alternative](https://entrenous.0xdba.dev/pushbullet-alternative/)
 
 ## Documentation
 
-Aussi sur le site : <https://entrenous.0xdba.dev/fr/docs/>.
+Also on the website: <https://entrenous.0xdba.dev/docs/>.
 
 | | |
 |---|---|
-| [Utiliser Entre Nous](docs/utilisation.md) | installer, associer, envoyer, recevoir, réglages |
-| [Comment ça marche](docs/fonctionnement.md) | relais, mode local, association, retrait d'un appareil, protocole (schémas) |
-| [Sécurité](docs/securite.md) | ce que voit le serveur, algorithmes, clés, limites connues |
-| [Héberger son relais](docs/deploiement.md) | Docker, reverse proxy (Caddy, Traefik, nginx), relais à la maison |
-| [En ligne de commande](docs/cli.md) | `entrenous` : installer, commandes, scripts, agents d'IA |
-| [Développement](docs/developpement.md) | structure du code, compiler chaque appli, tests |
-| [Conception](BRAINSTORM.md) | décisions et leur raison d'être |
-| [Nouveautés](CHANGELOG.md) | ce que chaque version apporte |
+| [Using Entre Nous](docs/en/usage.md) | install, pair, send, receive, settings |
+| [How it works](docs/en/how-it-works.md) | relay, local mode, pairing, removing a device, protocol (diagrams) |
+| [Security](docs/en/security.md) | what the server sees, algorithms, keys, known limitations |
+| [Hosting your own relay](docs/en/deployment.md) | Docker, reverse proxy (Caddy, Traefik, nginx), relay at home |
+| [Command line](docs/en/cli.md) | `entrenous`: install, commands, scripts, AI agents |
+| [Development](docs/en/development.md) | code layout, building each app, tests |
+| [Design](BRAINSTORM.md) | decisions and the reasoning behind them (in French) |
+| [What's new](CHANGELOG.en.md) | what each version brings |
 
-## Dans un terminal
+## In a terminal
 
 ```sh
-brew install dorianbayart/tap/entrenous                 # ou : npm install -g https://github.com/dorianbayart/entre-nous/releases/latest/download/entrenous-cli.tgz
-entrenous join 'https://entrenous.0xdba.dev/app/#p=…'   # lien de Réglages → Inviter un appareil
-entrenous send build/app.apk                            # arrive sur le téléphone
-entrenous wait --timeout 10m                            # attend ce que le téléphone envoie
+brew install dorianbayart/tap/entrenous                 # or: npm install -g https://github.com/dorianbayart/entre-nous/releases/latest/download/entrenous-cli.tgz
+entrenous join 'https://entrenous.0xdba.dev/app/#p=…'   # link from Settings → Invite a device
+entrenous send build/app.apk                            # lands on the phone
+entrenous wait --timeout 10m                            # waits for what the phone sends
 ```
 
-La commande `entrenous` envoie et reçoit des fichiers depuis un terminal, chiffrés de bout en bout
-comme dans l'appli. Par exemple :
+The `entrenous` command sends and receives files from a terminal, end-to-end encrypted like in the
+app. For example:
 
-- un serveur t'envoie un fichier sur ton téléphone ;
-- un script récupère la photo que tu viens de prendre ;
-- un agent d'IA te transmet ce qu'il a produit.
+- a server sends a file to your phone;
+- a script gets the photo you just took;
+- an AI agent hands you what it made.
 
-Le guide complet : [docs/cli.md](docs/cli.md).
+The full guide: [docs/en/cli.md](docs/en/cli.md).
 
-## Héberger son relais en deux commandes
+## Host your own relay in two commands
 
 ```sh
 git clone https://github.com/dorianbayart/entre-nous.git && cd entre-nous
-docker compose up -d --build          # http://127.0.0.1:8080, à mettre derrière un proxy HTTPS
+docker compose up -d --build          # http://127.0.0.1:8080, put it behind an HTTPS proxy
 ```
 
-Détails, proxy et réglages : [docs/deploiement.md](docs/deploiement.md).
+Details, proxy and settings: [docs/en/deployment.md](docs/en/deployment.md).
 
-## Comment ça marche, en bref
+## How it works, in short
 
 <p align="center">
-  <img src="docs/images/chiffrement.svg" width="840" alt="Le contenu est chiffré sur le Mac ; le serveur ne transporte que des données illisibles ; le téléphone le déchiffre">
+  <img src="docs/images/chiffrement-en.svg" width="840" alt="Content is encrypted on the Mac; the server only carries unreadable data; the phone decrypts it">
 </p>
 <p align="center">
-  <img src="docs/images/reseau.svg" width="840" alt="Sur le même Wi-Fi, le contenu passe en direct (WebRTC) ; ailleurs, par le relais, toujours chiffré">
+  <img src="docs/images/reseau-en.svg" width="840" alt="On the same Wi-Fi, content goes direct (WebRTC); elsewhere, through the relay, always encrypted">
 </p>
 
-- Échange de clés hybride post-quantique (X25519 + ML-KEM-768), XChaCha20-Poly1305, Ed25519.
-- Une clé par élément, enveloppée pour chaque appareil ; pré-clés renouvelées chaque jour.
-- Le groupe n'est qu'un secret de 256 bits partagé par ses appareils, transmis par QR code.
+- Hybrid post-quantum key exchange (X25519 + ML-KEM-768), XChaCha20-Poly1305, Ed25519.
+- One key per item, wrapped for each device; prekeys rotated daily.
+- A group is nothing more than a 256-bit secret shared by its devices, passed along by QR code.
 
-## Limites connues
+## Known limitations
 
-- **Appli web** : son code est servi par le relais ; un relais compromis pourrait servir un code
-  malveillant à l'appli web. Les applis Mac, Android, Linux et Windows embarquent leur interface.
-- **iPhone** : il faut toucher « Copier » pour mettre un élément reçu dans le presse-papier, et une
-  appli web n'apparaît pas dans le menu « Partager ».
-- **Applis non signées** par un éditeur reconnu (Mac non notariée, APK hors Play Store, Windows
-  sans certificat) : le système demande une confirmation à l'installation.
-- Un envoi interrompu reprend tant que l'appli reste ouverte, pas après son redémarrage.
-- Un appareil éteint au moment où un autre est retiré du groupe doit être associé de nouveau.
+- **Web app**: its code is served by the relay, so a compromised relay could serve malicious code
+  to the web app. The Mac, Android, Linux and Windows apps ship their own interface.
+- **iPhone**: you have to tap "Copy" to put a received item on the clipboard, and a web app doesn't
+  show up in the share sheet.
+- **Apps not signed** by a recognized developer (Mac app not notarized, APK outside the Play Store,
+  Windows app without a certificate): the system asks you to confirm at install time.
+- An interrupted upload resumes as long as the app stays open, but not after a restart.
+- A device that was off when another one was removed from the group has to be paired again.
 
-## Soutenir le projet
+## Support the project
 
-Entre Nous est gratuit, sans publicité ni traceur. Les dons paient le serveur du relais public
-et financent la maintenance et les nouveautés : [Liberapay](https://liberapay.com/0xdba/donate),
-[Ko-fi](https://ko-fi.com/0xdba) ou [GitHub Sponsors](https://github.com/sponsors/dorianbayart).
+Entre Nous is free, with no ads and no trackers. Donations pay for the public relay's server and
+fund maintenance and new features: [Liberapay](https://liberapay.com/0xdba/donate),
+[Ko-fi](https://ko-fi.com/0xdba) or [GitHub Sponsors](https://github.com/sponsors/dorianbayart).
 
-## Licence
+## License
 
-[GNU AGPL v3](LICENSE) ou ultérieure. Tu peux utiliser, modifier et redistribuer Entre Nous ;
-si tu fais tourner une version modifiée (un relais, par exemple) pour d'autres personnes, tu dois
-leur en donner le code source.
+[GNU AGPL v3](LICENSE) or later. You can use, modify and redistribute Entre Nous; if you run a
+modified version (a relay, for example) for other people, you must give them its source code.
 
-## Contribuer
+## Contributing
 
-Les issues et les pull requests sont bienvenues. Pour une faille de sécurité, voir
+Issues and pull requests are welcome. To report a security vulnerability, see
 [SECURITY.md](SECURITY.md).

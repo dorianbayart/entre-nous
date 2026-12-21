@@ -11,11 +11,12 @@ import { xchacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { randomBytes as nobleRandom } from '@noble/hashes/utils.js';
-import { b64, concat, u32, utf8 } from './bytes.ts';
+import { b64, concat, hex, u32, utf8 } from './bytes.ts';
 
 export const randomBytes = (n: number): Uint8Array => nobleRandom(n);
 export const hash = (data: Uint8Array): Uint8Array => sha256(data);
-export const randomId = (): string => b64(randomBytes(16));
+/** An id: 32 hexadecimal characters, which a command line, a URL or a file name takes as they are. */
+export const randomId = (): string => hex(randomBytes(16));
 
 export function kdf(ikm: Uint8Array, purpose: string, length = 32): Uint8Array {
   return hkdf(sha256, ikm, undefined, utf8('entrenous/v1/' + purpose), length);
@@ -79,7 +80,7 @@ export function verify(pk: Uint8Array, context: string, msg: Uint8Array, sig: Ui
 }
 
 /** Device id: a short fingerprint of its signing key. */
-export const deviceIdOf = (signPk: Uint8Array): string => b64(hash(signPk).subarray(0, 16));
+export const deviceIdOf = (signPk: Uint8Array): string => hex(hash(signPk).subarray(0, 16));
 
 // ---------------------------------------------------------------- hybrid KEM (key wrapping)
 

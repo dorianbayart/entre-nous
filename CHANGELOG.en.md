@@ -1,6 +1,11 @@
 # What's new
 [Français](CHANGELOG.md)
 
+## 0.1.70 — 2026-12-21
+- Entre Nous +, coming soon: keep what you share for 7 or 30 days, with no limit on the history.
+- The free version keeps each item for 24 hours at most, and 10 items in the history.
+- The entrenous command never mistakes an id for an option any more.
+
 ## 0.1.67 — 2026-12-21
 - With the entrenous command, an AI agent can share a file by link, ask you for files or wait for your answer to a question.
 - An invitation now lasts 15 minutes: time enough to carry it to another computer.

@@ -61,8 +61,9 @@ copiés à la construction (`build.mjs`).
 Les schémas mermaid de la documentation, que GitHub dessine lui-même, sont dessinés pour le site
 par `node scripts/diagrams.mjs` (Chrome) : un SVG par schéma, clair et sombre dans le même fichier,
 dans `docs/images/schemas/`, nommé d'après son code. À relancer après avoir modifié un schéma
-(la construction signale un schéma manquant). Les images d'aperçu des liens partagés (`web/public/images/partage.jpg` et `partage-en.jpg`,
-1200 × 630) se refont ensuite avec `node scripts/og.mjs`.
+(la construction signale un schéma manquant). L'image hero (`web/public/images/hero*`, en AVIF, WebP et JPEG) et
+les images d'aperçu des liens partagés (`partage.jpg` et `partage-en.jpg`, 1200 × 630, découpées dans
+l'image hero) sont faites par `npm run screenshots`, avec le film.
 
 ### Langues
 
@@ -76,7 +77,7 @@ Le site est en anglais à la racine, en français sous `/fr/`. La page d'accueil
 fichiers, `web/public/index.html` (anglais) et `web/public/fr/index.html` : un navigateur en français
 qui arrive sur `/` est envoyé sur `/fr/`, sauf si le visiteur a choisi l'anglais avec le lien de la
 page (cookie `lang`). Les anciennes adresses (`/en/…`, et les pages françaises sans `/fr/`) redirigent
-vers les nouvelles. La documentation anglaise est dans `docs/en/` et `README.en.md`.
+vers les nouvelles. La documentation anglaise est dans `docs/en/` et `README.md` (le README français est `README.fr.md`).
 
 Les autres pages du site sont générées par `web/site.mjs` à la construction, dans les deux langues :
 Nouveautés (depuis le changelog), la documentation (`docs/*.md` et `docs/en/*.md`, liens et ancres

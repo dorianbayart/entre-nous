@@ -109,7 +109,8 @@ The container's environment variables (in `docker-compose.yml`):
 | Variable | Default | Purpose |
 |---|---|---|
 | `MAX_STORAGE` | `0` | total quota for content (`500m`, `2g`…), `0` = unlimited, bounded by memory |
-| `MAX_TTL` | `7d` | longest retention time a group can choose |
+| `MAX_TTL` | `1d` | longest retention time a group can choose (`7d`, `30d`…) |
+| `MAX_ITEMS` | `10` | largest history a group can choose, `0` = unlimited |
 | `PERSIST` | `false` | `true` + a volume on `/data`: the history survives restarts |
 | `PORT` | `8080` | listening port inside the container |
 | `IDLE_AFTER` | `10m` | idle time after which `scripts/auto-update.sh` may restart the relay |

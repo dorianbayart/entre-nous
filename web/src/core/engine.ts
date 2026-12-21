@@ -133,6 +133,16 @@ function mergeAck(acks: Map<string, Ack>, device: string, a: Ack) {
   acks.set(device, r ? { d: Math.min(cur.d, a.d), r } : { d: Math.min(cur.d, a.d) });
 }
 
+/**
+ * What the group gets: its settings, within what its relay allows (the free offer: 1 day,
+ * 10 items). The settings stay as chosen: a relay that allows more gives them back.
+ */
+const ttlOf = (rt: Runtime) => Math.min(rt.g.state.ttl, rt.maxTtl);
+const historyOf = (rt: Runtime) => {
+  const max = maxItemsOf(rt.g.state);
+  return rt.maxItems && (!max || max > rt.maxItems) ? rt.maxItems : max;
+};
+
 /** The item disappeared from the relay before its content was fully downloaded. */
 export class ItemGoneError extends Error {
   constructor() {
@@ -238,6 +248,8 @@ interface Runtime {
   bundles: Map<string, PrekeyBundle>;
   online: Set<string>;
   maxTtl: number;
+  /** Largest history the relay allows (the free offer: 10); 0 = unlimited. */
+  maxItems: number;
   persist: boolean;
   /** Version of the relay (0.1.42); null: it does not say (built by hand, or older). */
   relayVersion?: string | null;
@@ -492,12 +504,14 @@ export class Engine {
       name: s.name,
       relay: rt.g.relay,
       status: rt.conn.status,
-      ttl: s.ttl,
+      ttl: ttlOf(rt),
       maxTtl: rt.maxTtl,
+      /** Largest history the relay allows; 0 = unlimited. */
+      maxItemsLimit: rt.maxItems,
       persist: rt.persist,
       /** Undefined until connected; null when the relay does not say it. */
       relayVersion: rt.relayVersion,
-      maxItems: maxItemsOf(s),
+      maxItems: historyOf(rt),
       autoMax: autoMaxOf(s),
       localOnly: localOnlyOf(s),
       storage: rt.storage ?? null,
@@ -659,7 +673,7 @@ export class Engine {
    * are pinned (a device that reads fewer items never deletes one that another keeps).
    */
   private overflow(rt: Runtime, unpinned?: string): string[] {
-    const max = maxItemsOf(rt.g.state);
+    const max = historyOf(rt);
     if (!max) return [];
     return [...rt.items.values()]
       .filter((e) => this.pinnable(e) && !(e.pin?.p && e.view.id !== unpinned))
@@ -691,6 +705,7 @@ export class Engine {
       bundles: new Map(),
       online: new Set(),
       maxTtl: 7 * 86400,
+      maxItems: 0,
       persist: false,
       ready: false,
       noteSending: false,
@@ -865,7 +880,8 @@ export class Engine {
   /** Changes the relay retention. Shortening also applies to items already on the relay. */
   async setTtl(groupId: string, ttl: number) {
     const rt = this.rt(groupId);
-    const shorter = ttl < rt.g.state.ttl;
+    if (ttl > rt.maxTtl) throw new Error('beyond the relay limit');
+    const shorter = ttl < ttlOf(rt);
     rt.g.state = { ...rt.g.state, ttl, ttlAt: Date.now() };
     await this.pushState(rt);
     if (shorter) await rt.conn.request('items.shorten', { ttl });
@@ -875,6 +891,7 @@ export class Engine {
   /** History size of the group (0 = unlimited); lowering it applies at once. */
   async setMaxItems(groupId: string, max: number) {
     const rt = this.rt(groupId);
+    if (rt.maxItems && (!max || max > rt.maxItems)) throw new Error('beyond the relay limit');
     rt.g.state = { ...rt.g.state, maxItems: max, maxItemsAt: Date.now() };
     await this.pushState(rt);
     this.keepHistorySize(rt);
@@ -900,7 +917,7 @@ export class Engine {
       transfer.queued = false;
       this.changed();
       const expiresAt = () => rt.items.get(itemId)?.relay.expiresAt ?? 0;
-      const until = Math.max(expiresAt(), Date.now() + rt.g.state.ttl * 1000);
+      const until = Math.max(expiresAt(), Date.now() + ttlOf(rt) * 1000);
       let sent = false;
       const res = await this.retrying(rt, until, async () => {
         try {
@@ -1105,6 +1122,7 @@ export class Engine {
     const res = await c.raw('hello', { roomKey: roomKey(rt.g), device: this.device.id });
     opening.answered = true;
     rt.maxTtl = res.maxTtl;
+    rt.maxItems = Number.isInteger(res.maxItems) && res.maxItems > 0 ? res.maxItems : 0;
     rt.persist = res.persist;
     rt.relayVersion = typeof res.version === 'string' ? res.version : null;
     rt.storage = res.storage;
@@ -1456,7 +1474,7 @@ export class Engine {
     if (localOnlyOf(rt.g.state)) return this.sendBlob(groupId, new Blob([text], { type: 'text/plain' }), '', 'text', { text });
     // the connection may be lost (phone asleep, network change): waits for it, as long as
     // the item would have lived
-    const until = Date.now() + rt.g.state.ttl * 1000;
+    const until = Date.now() + ttlOf(rt) * 1000;
     await this.reconnected(rt, until);
     const header: Header = { kind: 'text', ts: Date.now(), text, size: text.length };
     const sealed = sealItem(this.device, this.recipients(rt), header, 0);
@@ -1467,7 +1485,7 @@ export class Engine {
       from: this.device.id,
       chunks: 0,
       size: 0,
-      ttl: rt.g.state.ttl,
+      ttl: ttlOf(rt),
     });
     return sealed.id;
   }
@@ -1510,7 +1528,7 @@ export class Engine {
       this.changed();
       // the connection may be lost (phone asleep, network change): waits for it, as long
       // as the item would have lived
-      let until = Date.now() + rt.g.state.ttl * 1000;
+      let until = Date.now() + ttlOf(rt) * 1000;
       await this.reconnected(rt, until);
       // local mode: only the announcement goes to the relay (no preview: it is content too)
       const local = localOnlyOf(rt.g.state);
@@ -1532,7 +1550,7 @@ export class Engine {
         from: this.device.id,
         chunks: sealed.chunks,
         size: local ? 0 : sealedSize(blob.size, sealed.chunks),
-        ttl: rt.g.state.ttl,
+        ttl: ttlOf(rt),
         ...(local ? { local: true } : {}),
       });
       if (local) {
@@ -1991,7 +2009,7 @@ export class Engine {
         from: this.device.id,
         chunks: 0,
         size: 0,
-        ttl: rt.g.state.ttl,
+        ttl: ttlOf(rt),
         note: true,
       });
       this.addItem(rt, {
@@ -2297,7 +2315,7 @@ export class Engine {
         drop: id,
         info: sealDropInfo(record),
         ttl,
-        itemTtl: rt.g.state.ttl,
+        itemTtl: ttlOf(rt),
       });
       await this.putDrop(rt, id, { ...rt.g.state.drops![id], expiresAt: res.expiresAt });
     } catch (err) {

@@ -203,9 +203,9 @@ and its QR code show up at once, valid for 1 hour. The person opens it in their 
 account and nothing to install: they can read the text, see the photo, watch the video, listen to
 the music or download the file.
 
-- **Lifetime**: 10 min, 1 h (default), 24 h or 7 days, to change on the link's page; the link's
-  address stays the same. The link keeps working even if the item expires or is deleted from the
-  group before it.
+- **Lifetime**: 10 min, 1 h (default) or 24 h, to change on the link's page (7 days: with
+  Entre Nous +, coming soon); the link's address stays the same. The link keeps working even if the
+  item expires or is deleted from the group before it.
 - **In the history**: the link shows up, with a dashed border, only on the device that created it:
   **Copy link**, **QR code**, **Delete**. A deleted link stops working at once.
 - **End-to-end encrypted**: the key is in the link, after the `#`, and never goes through the
@@ -223,7 +223,8 @@ picks their files: each one goes as soon as it's picked, and arrives in the hist
 devices.
 
 - **Message**: optional, shown on the page ("The photos from Saturday").
-- **Lifetime**: 1 h, 24 h (default) or 7 days, to change on the link's page; the address stays the same.
+- **Lifetime**: 1 h or 24 h (default), to change on the link's page (7 days: with Entre Nous +,
+  coming soon); the address stays the same.
 - **In the history**: several files sent at once make a folder ("Files from Marie"), a single file
   stays a plain item. They last like the rest of the history.
 - **On all your devices**: the request shows at the top of the history, with a dashed border:
@@ -241,8 +242,8 @@ Any device in the group can change them:
 
 | Setting | Options |
 |---|---|
-| Keep on the server for | 10 min, 1 h, 24 h (default), 7 days; after that, everything is deleted |
-| History size | 1, 10 (default) or unlimited |
+| Keep on the server for | 10 min, 1 h, 24 h (default); after that, everything is deleted. 7 and 30 days: with Entre Nous +, coming soon |
+| History size | 1 or 10 (default); unlimited: with Entre Nous +, coming soon |
 | Share automatically up to | 1 MB (default), 10 MB, 100 MB |
 | Local network only | content goes straight from one device to another, never through the server |
 

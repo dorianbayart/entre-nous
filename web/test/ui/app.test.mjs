@@ -1017,8 +1017,10 @@ test('share links: made from the history, opened outside the group, kept for the
   assert.equal(await button(page, '1 h').getAttribute('aria-pressed'), 'true');
   assert.match(await page.textContent(), /Expire dans 1 h/);
   // another lifetime: the same link
-  await button(page, '7 j').click();
-  await until('7 days', async () => /Expire dans 7 j/.test(await page.textContent()));
+  // 7 days: shown, but kept for Entre Nous + (the relay of the tests keeps 1 day)
+  assert.ok(await button(page, '7 j').isDisabled());
+  await button(page, '24 h').click();
+  await until('24 hours', async () => /Expire dans 2[34] h/.test(await page.textContent()));
   assert.equal(await page.locator('input.link').inputValue(), link, 'the address does not change');
   assert.ok((await page.locator('.segmented button').allTextContents()).join() === '10 min,1 h,24 h,7 j');
   await button(page, 'Retour').click();
@@ -1027,7 +1029,7 @@ test('share links: made from the history, opened outside the group, kept for the
   // ---- in Alice's history, and only there
   const entry = a.page.locator('.history .item.shared-link', { hasText: 'Rendez-vous à 18 h' });
   await entry.waitFor();
-  assert.match(await entry.locator('.meta').textContent(), /Lien de partage · expire dans 7 j/);
+  assert.match(await entry.locator('.meta').textContent(), /Lien de partage · expire dans 2[34] h/);
   assert.ok(await button(entry, 'Copier le lien').isVisible());
   await sleep(500);
   assert.equal(await b.page.locator('.history .item.shared-link').count(), 0, 'not on the other devices');
@@ -1037,7 +1039,7 @@ test('share links: made from the history, opened outside the group, kept for the
   await visitor.page.locator('.visit-lead', { hasText: 'Quelqu’un partage un texte avec toi.' }).waitFor();
   assert.equal(await visitor.page.locator('pre.visit-text').textContent(), 'Rendez-vous à 18 h');
   assert.ok(await button(visitor.page, 'Copier').isVisible());
-  assert.match(await visitor.page.locator('#meta').textContent(), /expire dans 7 j/);
+  assert.match(await visitor.page.locator('#meta').textContent(), /expire dans 2[34] h/);
 
   // ---- a file: its start shown, downloaded whole
   await button(fileA, 'Partager').click();
@@ -1188,6 +1190,7 @@ test('file requests: made from the top bar, files sent from a browser, on every 
   await page.locator('img.qr').waitFor();
   assert.equal(await button(page, '24 h').getAttribute('aria-pressed'), 'true');
   assert.equal((await page.locator('.segmented button').allTextContents()).join(), '1 h,24 h,7 j');
+  assert.ok(await button(page, '7 j').isDisabled(), 'kept for Entre Nous +');
   assert.match(await page.textContent(), /Expire dans 2[34] h/);
   assert.doesNotMatch(await page.textContent(), /\d+ (Go|Mo)/, 'no size limit shown');
   const message = page.getByLabel('Message affiché sur la page (facultatif)');

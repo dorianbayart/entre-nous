@@ -740,7 +740,6 @@ for (let i = 1; i <= chunks; i++) {
 const pasted = `<kbd>⌘V</kbd>${S.paste}`;
 tween(9, (k) => ({ ...tu, ...caption(T.paste, T.trio, k), bubbles: [bubble('mac3', pasted, k)] }));
 hold({ ...tu, ...caption(T.paste), bubbles: [bubble('mac3', pasted, 1)] }, 2.2);
-const poster = timeline.at(-1).state;
 
 // 3. previews: the photo full size on the Mac, the Markdown file formatted on the phone
 await openPreview(mac, 'IMG_4127');
@@ -773,6 +772,7 @@ last = await trioShots();
 hold({ ...last, ...caption(T.note) }, 2.2);
 tween(12, (k) => ({ ...last, ...caption(T.note), end: k }));
 hold({ ...last, end: 1 }, 3.5);
+const heroState = timeline.at(-1).state; // the hero picture: the end of the film, every platform alike
 
 // ------------------------------------------------------------------ stills
 
@@ -849,10 +849,26 @@ for (const name of ['association', 'apercus', 'envoi-en-cours', 'reglages']) {
 
 // ------------------------------------------------------------------ the film
 
+/**
+ * The hero picture in three formats, with no bands in its gradient (the lossy formats flatten the
+ * dither Chrome draws it with): AVIF in 10 bits, WebP lossless, JPEG with a grain finer than a band.
+ */
+const JPEG = ['-depth', '16', '-attenuate', '0.5', '+noise', 'Uniform', '-depth', '8', '-quality', '92', '-sampling-factor', '4:4:4'];
+function heroFiles(png, name) {
+  execFileSync('magick', [png, '-depth', '10', '-quality', '85', '-define', 'heic:chroma=444', file(LANDING, name, '.avif')]);
+  execFileSync('magick', [png, '-define', 'webp:lossless=true', file(LANDING, name, '.webp')]);
+  execFileSync('magick', [png, ...JPEG, file(LANDING, name, '.jpg')]);
+}
+
+/** The picture shown when a link to the site is shared (Open Graph, 1200 × 630): the hero, cropped. */
+function sharePicture(png) {
+  execFileSync('magick', [png, '-gravity', 'center', '-crop', '2400x1260+0+0', '+repage', '-resize', '1200x630', ...JPEG, file(LANDING, 'partage', '.jpg')]);
+}
+
 // light, then dark: the GIF of the documentation is the light one; the landing page shows the
 // film of the visitor's theme
 for (const theme of ['light', 'dark']) {
-  const film = await composer(theme, 1);
+  const film = await composer(theme, 2); // sharp on Retina screens: 2000 px for 1000 on the page
   const state = theme === 'dark' ? darkState : (x) => x;
   const suffix = theme === 'dark' ? '-sombre' : '';
   const dir = mkdtempSync(join(tmpdir(), 'entrenous-film-'));
@@ -875,16 +891,18 @@ for (const theme of ['light', 'dark']) {
   // downloads whole before the page is done), and a still for the visitors who ask for less motion
   execFileSync('ffmpeg', [
     '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(dir, 'list.txt'),
-    '-vf', `fps=${FPS},scale=1000:-2:flags=lanczos,format=yuv420p`,
+    '-vf', `fps=${FPS},scale=2000:-2:flags=lanczos,format=yuv420p`,
     '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '26', '-tune', 'animation', '-movflags', '+faststart', '-an',
     file(LANDING, 'demo' + suffix, '.mp4'),
   ]);
-  await film.draw(state(poster), join(dir, 'poster.png'));
-  execFileSync('magick', [join(dir, 'poster.png'), '-resize', '1000x', '-quality', '80', file(LANDING, 'demo-fixe' + suffix, '.webp')]);
+  // the hero picture, drawn on its own (2400 × 1600): before the film plays, and to share
+  await film.draw(state(heroState), join(dir, 'hero.png'));
+  heroFiles(join(dir, 'hero.png'), 'hero' + suffix);
+  if (theme === 'light') sharePicture(join(dir, 'hero.png'));
   rmSync(dir, { recursive: true });
 }
 
 await browser.close();
 const x = LANG === 'en' ? '-en' : '';
 console.log(`docs/images: apercu${x}.png, apercu-sombre${x}.png, demo${x}.gif (${timeline.length} images), association${x}.png, apercus${x}.png, envoi-en-cours${x}.png, reglages${x}.png`);
-console.log(`web/public/images: appareils, demo (.mp4), demo-fixe, association, apercus, envoi-en-cours, reglages: (-sombre)${x}.webp`);
+console.log(`web/public/images: appareils, demo (.mp4), hero (.avif, .webp, .jpg), association, apercus, envoi-en-cours, reglages: (-sombre)${x}.webp`);

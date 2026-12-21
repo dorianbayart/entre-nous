@@ -120,7 +120,7 @@ Un lien de partage donne à une personne hors du groupe l'accès à un seul él�
 - Seul l'appareil qui a créé le lien peut changer sa durée ou le supprimer : il garde pour cela un
   second secret, dont le relais ne connaît que l'empreinte SHA-256.
 - Le relais garde les blocs d'un élément tant que l'élément ou l'un de ses liens existe, au plus
-  `MAX_TTL` (7 jours) après la dernière modification du lien.
+  `MAX_TTL` (1 jour par défaut) après la dernière modification du lien.
 - Toute personne qui a le lien peut ouvrir l'élément. Le relais voit en plus quand un lien est
   ouvert, et depuis quelle adresse IP.
 

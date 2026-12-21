@@ -83,6 +83,8 @@ html[data-platform="ios"] #ios-note { display: block; }
 .hero :is(.code, .brew) { display: none; max-width: 29rem; margin: 1.75rem auto 0; text-align: left; }
 .hero .brew { padding-right: 4.75rem; font-size: 0.875rem; }
 .hero .code > .brew { margin: 0; }
+/* one line: the button in the middle of it */
+.hero .code > .copy { top: 50%; transform: translateY(-50%); }
 html[data-platform="mac"] .hero :is(.code, .brew) { display: block; }
 html[data-platform="mac"] .hx .cta { margin-top: 1rem; }
 html[data-platform="ios"] :is(.download, .download-note),
@@ -166,12 +168,12 @@ footer a:hover { color: var(--text); }
 body { overflow-x: clip; }
 .wide { display: block; width: min(1000px, 100vw - 32px); margin-left: calc(50% - min(500px, 50vw - 16px)); }
 .wide img, .wide video { display: block; width: 100%; height: auto; }
-/* the film's still, until it plays (or instead, for less motion): light or dark, French or English */
-.demo video { background: center / cover no-repeat url(/images/demo-fixe.webp); }
-html[lang="en"] .demo video { background-image: url(/images/demo-fixe-en.webp); }
+/* the hero picture, until the film plays (or instead, for less motion): light or dark, French or English */
+.demo video { background: center / cover no-repeat url(/images/hero.jpg); background-image: image-set(url(/images/hero.avif) type("image/avif"), url(/images/hero.webp) type("image/webp"), url(/images/hero.jpg) type("image/jpeg")); }
+html[lang="en"] .demo video { background-image: url(/images/hero-en.jpg); background-image: image-set(url(/images/hero-en.avif) type("image/avif"), url(/images/hero-en.webp) type("image/webp"), url(/images/hero-en.jpg) type("image/jpeg")); }
 @media (prefers-color-scheme: dark) {
-  .demo video { background-image: url(/images/demo-fixe-sombre.webp); }
-  html[lang="en"] .demo video { background-image: url(/images/demo-fixe-sombre-en.webp); }
+  .demo video { background-image: url(/images/hero-sombre.jpg); background-image: image-set(url(/images/hero-sombre.avif) type("image/avif"), url(/images/hero-sombre.webp) type("image/webp"), url(/images/hero-sombre.jpg) type("image/jpeg")); }
+  html[lang="en"] .demo video { background-image: url(/images/hero-sombre-en.jpg); background-image: image-set(url(/images/hero-sombre-en.avif) type("image/avif"), url(/images/hero-sombre-en.webp) type("image/webp"), url(/images/hero-sombre-en.jpg) type("image/jpeg")); }
 }
 img.wide { height: auto; }
 .schema { margin-bottom: 1.5rem; }

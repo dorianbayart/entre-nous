@@ -7,7 +7,7 @@
 //   box      = seal(kdf(secret, "share/key"), item key, aad = share id)
 //
 // A second secret, kept by the device that made the link, changes or deletes it.
-import { b64, unb64, utf8 } from './bytes.ts';
+import { b64, hex, unb64, utf8 } from './bytes.ts';
 import { hash, kdf, open, randomBytes, seal } from './crypto.ts';
 import { type Header, openContentChunk, openHeader } from './items.ts';
 import { ChunkReader, type ContentReader, type ReaderOptions } from './reader.ts';
@@ -17,7 +17,7 @@ import { RelayConnection } from './relay.ts';
 export const SHARE_TTLS = [600, 3600, 86400, 7 * 86400];
 export const SHARE_DEFAULT_TTL = 3600;
 
-export const shareIdOf = (secret: Uint8Array) => b64(hash(kdf(secret, 'share/id')));
+export const shareIdOf = (secret: Uint8Array) => hex(hash(kdf(secret, 'share/id')));
 const boxKey = (secret: Uint8Array) => kdf(secret, 'share/key');
 
 /** A new link to the item whose key is `itemKey`. */

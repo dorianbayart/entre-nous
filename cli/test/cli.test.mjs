@@ -283,7 +283,9 @@ test('for agents: group settings, devices, wait filters, ask, share links, file 
   assert.equal((await run('carol', ['group', '--ttl', '30s'])).code, 2, 'under a minute');
   assert.equal((await run('carol', ['group', '--ttl', '30d'])).code, 2, 'beyond what the relay keeps');
   assert.equal((await run('carol', ['group', '--max-items', '-1'])).code, 2);
-  await ok('carol', ['group', '--max-items', '0', '--ttl', '24h']);
+  assert.equal((await run('carol', ['group', '--max-items', '0'])).code, 2, 'unlimited: beyond what the relay allows');
+  assert.equal((await run('carol', ['group', '--max-items', '11'])).code, 2, 'beyond what the relay allows');
+  await ok('carol', ['group', '--max-items', '10', '--ttl', '24h']);
 
   // ---- the devices of the group
   const devs = JSON.parse((await ok('carol', ['devices', '--json'])).stdout);

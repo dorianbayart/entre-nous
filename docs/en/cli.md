@@ -150,7 +150,7 @@ the text received into it. The CLI goes through `pbcopy`/`pbpaste` on a Mac, `wl
 `send --share` sends and prints the link in one go: `entrenous send report.pdf --share --ttl 24h`.
 A link works for anyone who has it, even if the item leaves the history; only the device that made it
 knows it. What comes through a file request lands in the history like any item, with the name the
-person gave. `--ttl` takes a duration from one minute to what the relay keeps (7 days by default).
+person gave. `--ttl` takes a duration from one minute to what the relay keeps (1 day on the public relay).
 
 ### Devices and groups
 
@@ -160,7 +160,7 @@ person gave. `--ttl` takes a duration from one minute to what the relay keeps (7
 | `invite` | shows an invitation link and its QR code, then waits for someone to use it (15 minutes) |
 | `create [NAME]` | creates a group (`--relay URL` for another server than the default one) |
 | `groups` | the groups of this device; `●` marks the default one |
-| `group` | the settings of the group; `--name NAME`, `--ttl DURATION` (how long items are kept) and `--max-items N` (how many, `0` = no limit) change them on every device |
+| `group` | the settings of the group; `--name NAME`, `--ttl DURATION` (how long items are kept) and `--max-items N` (how many, at most 10 on the public relay) change them on every device |
 | `use GROUP` | chooses the default group |
 | `devices` | the devices of the group, online or not |
 | `remove DEVICE` | removes another device from the group, by its name or the beginning of its id (the keys of the group are renewed) |

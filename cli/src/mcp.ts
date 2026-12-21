@@ -108,7 +108,7 @@ export function commandLine(c: Command, input: Record<string, unknown> = {}): st
     if (!Array.isArray(list) || list.some((x) => typeof x !== 'string' || (p.stdin && x === '-'))) throw bad(p.key);
     values.push(...(list as string[]));
   }
-  // after --, an argument may start with a dash (an id in base64url)
+  // after --, an argument may start with a dash (a file name)
   return [c.name, '--json', ...flags, '--', ...values];
 }
 

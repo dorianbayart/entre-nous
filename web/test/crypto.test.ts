@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { kemKeygen, openChunk, randomBytes, sealChunk, unwrapKey, wrapKey, pad, unpad, open, seal } from '../src/core/crypto.ts';
+import { deviceIdOf, kemKeygen, openChunk, randomBytes, randomId, signKeygen, sealChunk, unwrapKey, wrapKey, pad, unpad, open, seal } from '../src/core/crypto.ts';
 import { utf8 } from '../src/core/bytes.ts';
+import { shareIdOf } from '../src/core/share.ts';
+import { dropIdOf } from '../src/core/drop.ts';
 
 test('hybrid KEM wraps and unwraps, and binds the context', () => {
   const kp = kemKeygen();
@@ -33,4 +35,13 @@ test('padding hides the length and round-trips', () => {
   const k = randomBytes(32);
   assert.deepEqual(open(k, seal(k, utf8('x'), utf8('aad')), utf8('aad')), utf8('x'));
   assert.throws(() => open(k, seal(k, utf8('x'), utf8('aad')), utf8('other')));
+});
+
+test('ids are lowercase hexadecimal: never a dash, never read as an option', () => {
+  for (let i = 0; i < 200; i++) {
+    assert.match(randomId(), /^[0-9a-f]{32}$/);
+    assert.match(deviceIdOf(signKeygen().pk), /^[0-9a-f]{32}$/);
+    assert.match(shareIdOf(randomBytes(32)), /^[0-9a-f]{64}$/);
+    assert.match(dropIdOf(randomBytes(32)), /^[0-9a-f]{64}$/);
+  }
 });

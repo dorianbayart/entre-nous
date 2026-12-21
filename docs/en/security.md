@@ -119,7 +119,7 @@ A share link gives someone outside the group access to a single item, in a brows
 - Only the device that created the link can change its lifetime or delete it: it keeps a second
   secret for that, of which the relay only knows the SHA-256 hash.
 - The relay keeps an item's chunks as long as the item or one of its links exists, at most
-  `MAX_TTL` (7 days) after the link was last changed.
+  `MAX_TTL` (1 day by default) after the link was last changed.
 - Anyone who has the link can open the item. The relay also sees when a link is opened, and from
   which IP address.
 

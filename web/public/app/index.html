@@ -389,17 +389,18 @@
         <label class="field"><span x-text="t('settings.ttl')"></span>
           <select @change="setTtl($event)">
             <template x-for="c in ttlOptions" :key="c.value">
-              <option :value="c.value" x-text="c.label" :selected="c.value === group.ttl"></option>
+              <option :value="c.value" x-text="c.label" :selected="c.value === group.ttl" :disabled="c.disabled"></option>
             </template>
           </select>
         </label>
         <label class="field"><span x-text="t('settings.maxItems')"></span>
           <select @change="setMaxItems($event)">
             <template x-for="c in maxItemsChoices" :key="c.value">
-              <option :value="c.value" x-text="c.label" :selected="c.value === group.maxItems"></option>
+              <option :value="c.value" x-text="c.label" :selected="c.value === group.maxItems" :disabled="c.disabled"></option>
             </template>
           </select>
         </label>
+        <p class="muted small" x-show="plusHint" x-text="t('plus.hint')"></p>
         <label class="field"><span x-text="t('settings.autoMax')"></span>
           <select @change="setAutoMax($event)">
             <template x-for="c in autoMaxChoices" :key="c.value">
@@ -498,7 +499,7 @@
       <span class="muted small" x-text="t('share.valid')"></span>
       <div class="segmented" role="group" :aria-label="t('share.valid')">
         <template x-for="o in shareTtls" :key="o.value">
-          <button :aria-pressed="o.pressed" @click="setShareTtl(o.value)" x-text="o.label"></button>
+          <button :aria-pressed="o.pressed" @click="setShareTtl(o.value)" x-text="o.label" :disabled="o.disabled" :title="o.disabled ? t('plus.soon') : ''"></button>
         </template>
       </div>
     </div>
@@ -540,7 +541,7 @@
       <span class="muted small" x-text="t('share.valid')"></span>
       <div class="segmented" role="group" :aria-label="t('share.valid')">
         <template x-for="o in dropTtls" :key="o.value">
-          <button :aria-pressed="o.pressed" @click="setDropTtl(o.value)" x-text="o.label"></button>
+          <button :aria-pressed="o.pressed" @click="setDropTtl(o.value)" x-text="o.label" :disabled="o.disabled" :title="o.disabled ? t('plus.soon') : ''"></button>
         </template>
       </div>
     </div>

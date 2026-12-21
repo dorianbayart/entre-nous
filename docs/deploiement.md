@@ -109,7 +109,8 @@ Variables d'environnement du conteneur (dans `docker-compose.yml`) :
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `MAX_STORAGE` | `0` | quota total des contenus (`500m`, `2g`…), `0` = illimité, borné par la mémoire |
-| `MAX_TTL` | `7d` | durée de conservation maximale qu'un groupe peut choisir |
+| `MAX_TTL` | `1d` | durée de conservation maximale qu'un groupe peut choisir (`7d`, `30d`…) |
+| `MAX_ITEMS` | `10` | nombre d'éléments maximal de l'historique d'un groupe, `0` = illimité |
 | `PERSIST` | `false` | `true` + un volume sur `/data` : l'historique survit aux redémarrages |
 | `PORT` | `8080` | port d'écoute dans le conteneur |
 | `IDLE_AFTER` | `10m` | inactivité après laquelle `scripts/auto-update.sh` peut redémarrer le relais |

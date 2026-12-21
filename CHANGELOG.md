@@ -1,6 +1,11 @@
 # Nouveautés
 [English](CHANGELOG.en.md)
 
+## 0.1.70 — 2026-12-21
+- Entre Nous +, bientôt disponible : garder ce que tu partages 7 ou 30 jours, et un historique sans limite.
+- La version gratuite garde chaque élément 24 heures au plus, et 10 éléments dans l'historique.
+- La commande entrenous ne confond plus jamais un identifiant avec une option.
+
 ## 0.1.67 — 2026-12-21
 - Avec la commande entrenous, un agent d'IA peut partager un fichier par lien, te demander des fichiers ou attendre ta réponse à une question.
 - Une invitation reste valable 15 minutes : le temps de la porter jusqu'à un autre ordinateur.
