@@ -30,7 +30,7 @@ const GLOBAL: Record<string, Option> = {
 /** Placeholders of the usage lines, in French. */
 const PLACEHOLDERS: Record<string, string> = {
   FILE: 'FICHIER', ITEM: 'ÉLÉMENT', TEXT: 'TEXTE', LINK: 'LIEN', NAME: 'NOM', GROUP: 'GROUPE',
-  FOLDER: 'DOSSIER', PATH: 'CHEMIN', DURATION: 'DURÉE', URL: 'URL', N: 'N',
+  FOLDER: 'DOSSIER', PATH: 'CHEMIN', DURATION: 'DURÉE', URL: 'URL', N: 'N', DEVICE: 'APPAREIL',
 };
 const ph = (s: string) => (lang() === 'fr' ? s.replace(/\b[A-Z]+\b/g, (w) => PLACEHOLDERS[w] ?? w) : s);
 
@@ -51,7 +51,7 @@ const heading = (s: string) => out.bold(s);
 function mainHelp(): string {
   const label = (c: Command) => `${c.name} ${ph(c.args)}`.trim();
   const width = Math.max(...COMMANDS.map((c) => label(c).length));
-  const section = (key: 'share' | 'devices') =>
+  const section = (key: Command['section']) =>
     rows(COMMANDS.filter((c) => c.section === key).map((c) => [label(c), tr(c.summary)]), '  ', width);
   return [
     `${out.bold('entrenous')} ${out.dim(VERSION)}  ${tr('tagline')}`,
@@ -61,8 +61,14 @@ function mainHelp(): string {
     heading(tr('section.share')),
     section('share'),
     '',
+    heading(tr('section.links')),
+    section('links'),
+    '',
     heading(tr('section.devices')),
     section('devices'),
+    '',
+    heading(tr('section.agents')),
+    section('agents'),
     '',
     heading(tr('globalOptions')),
     rows(optionRows(GLOBAL)),

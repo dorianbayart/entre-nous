@@ -5,6 +5,7 @@
 //   <home>/groups/<id>.json    a group: its secret, relay, state and prekeys (private halves)
 //   <home>/groups.json         order of the groups
 //   <home>/config.json         CLI settings (default group)
+//   <home>/shares.json         the share links made here: their secrets, not what they give
 //
 // Folder 0700, files 0600, each one written whole (temporary file, then rename).
 // Several entrenous may run at once with the same identity (a `watch` in a terminal, a `send`
@@ -28,6 +29,8 @@ const GROUP = 'group:';
 
 export class FileKV implements KV {
   private ready: Promise<void>;
+  /** Writes under way: the engine does not wait for some of them (its share links). */
+  private writes = new Set<Promise<unknown>>();
 
   constructor(readonly home: string) {
     this.ready = mkdir(join(home, 'groups'), { recursive: true, mode: 0o700 }).then(() => {});
@@ -54,19 +57,37 @@ export class FileKV implements KV {
     return this.read<T>(this.file(key));
   }
 
-  async set(key: string, value: unknown): Promise<void> {
-    await this.ready;
-    await this.locked(async () => {
-      const file = this.file(key);
-      let v = value;
-      if (key.startsWith(GROUP)) v = mergeGroup(await this.read<LocalGroup>(file), value as LocalGroup);
-      await writeAtomic(file, toJSON(v));
+  set(key: string, value: unknown): Promise<void> {
+    return this.track(async () => {
+      await this.ready;
+      await this.locked(async () => {
+        const file = this.file(key);
+        let v = value;
+        if (key.startsWith(GROUP)) v = mergeGroup(await this.read<LocalGroup>(file), value as LocalGroup);
+        // the engine keeps the start of a shared text and the name of a shared file: content
+        if (key === 'shares') v = (value as Record<string, unknown>[]).map(({ text, name, ...link }) => link);
+        await writeAtomic(file, toJSON(v));
+      });
     });
   }
 
-  async del(key: string): Promise<void> {
-    await this.ready;
-    await this.locked(() => rm(this.file(key), { force: true }));
+  del(key: string): Promise<void> {
+    return this.track(async () => {
+      await this.ready;
+      await this.locked(() => rm(this.file(key), { force: true }));
+    });
+  }
+
+  /** Resolves once every write started so far is on disk (before the process exits). */
+  async idle(): Promise<void> {
+    while (this.writes.size) await Promise.allSettled([...this.writes]);
+  }
+
+  private track(fn: () => Promise<void>): Promise<void> {
+    const p = fn();
+    this.writes.add(p);
+    p.finally(() => this.writes.delete(p)).catch(() => {});
+    return p;
   }
 
   /**

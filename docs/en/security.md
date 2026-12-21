@@ -77,7 +77,7 @@ flowchart TD
   replaced and the group's retention time has passed: stealing the device doesn't let anyone read
   back what has already expired (forward secrecy, to within a day).
 - **Pairing** goes through a `https://relay/app/#p=<secret>` link: the fragment after `#` is never
-  sent to the server, and the page wipes it immediately. The invitation is valid for 3 minutes,
+  sent to the server, and the page wipes it immediately. The invitation is valid for 15 minutes,
   for a single device.
 - **Removing a device** replaces the group secret; the new secret is wrapped only for the
   remaining devices, and the history is moved to a room the removed device doesn't know about.

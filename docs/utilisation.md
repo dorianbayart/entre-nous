@@ -37,7 +37,7 @@ Au premier lancement, un ordinateur crée tout seul un groupe « Mes appareils �
 ## 2. Associer tes appareils
 
 1. Sur un appareil déjà associé : **Réglages → Inviter un appareil**. Un QR code s'affiche
-   (valable 3 minutes, pour un seul appareil).
+   (valable 15 minutes, pour un seul appareil).
 2. Sur le nouvel appareil : scanne-le avec l'appareil photo (ou **Scanner un QR code** dans l'appli),
    ou colle le lien d'invitation affiché sous le QR code dans **Rejoindre** (sur l'écran d'accueil,
    ou dans les Réglages) : pratique sur un ordinateur sans caméra, ou pour envoyer le lien à

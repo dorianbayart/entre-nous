@@ -77,7 +77,7 @@ flowchart TD
   plus la durée de conservation du groupe : un vol de l'appareil ne permet pas de relire ce qui a déjà
   expiré (confidentialité persistante, à la journée près).
 - **L'association** passe par un lien `https://relais/app/#p=<secret>` : le fragment après `#` n'est
-  jamais envoyé au serveur, et la page l'efface aussitôt. Invitation valable 3 minutes, pour un seul
+  jamais envoyé au serveur, et la page l'efface aussitôt. Invitation valable 15 minutes, pour un seul
   appareil.
 - **Le retrait d'un appareil** remplace le secret du groupe ; le nouveau secret n'est enveloppé que
   pour les appareils restants, et l'historique est déplacé dans une salle que l'appareil retiré ne

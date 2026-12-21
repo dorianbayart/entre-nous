@@ -52,11 +52,15 @@ entrenous wait                         # attend le prochain envoi d’un autre a
       <tbody>
         <tr><td>t’envoie un fichier qu’il a créé (APK, PDF, journal, capture)</td><td><code>entrenous send build/app.apk</code></td></tr>
         <tr><td>te prévient sur ton téléphone</td><td><code>entrenous send -m "Tests terminés : 3 échecs"</code></td></tr>
-        <tr><td>te pose une question et attend ta réponse</td><td><code>entrenous note "Déployer ? Réponds oui ou non"</code> puis <code>entrenous wait --note --timeout 30m</code></td></tr>
-        <tr><td>récupère une photo que tu prends au téléphone</td><td><code>entrenous wait --timeout 15m -o ./captures/</code></td></tr>
+        <tr><td>te pose une question et attend ta réponse</td><td><code>entrenous ask "Déployer ? Réponds oui ou non" --timeout 30m</code></td></tr>
+        <tr><td>récupère une photo que tu prends au téléphone</td><td><code>entrenous wait --type image --timeout 15m -o ./captures/</code></td></tr>
+        <tr><td>donne un lien vers un rapport, pour un collègue hors du groupe</td><td><code>entrenous send rapport.pdf --share --ttl 24h</code></td></tr>
+        <tr><td>demande des fichiers à quelqu’un hors du groupe, et les attend</td><td><code>entrenous request "Tes photos du chantier" --wait</code></td></tr>
       </tbody>
     </table></div>
     <p>Tu peux le retirer à tout moment depuis n’importe quel appareil&nbsp;: <strong>Réglages → Appareils → Retirer</strong>.</p>
+    <p>Un assistant sans terminal, comme Claude Desktop, passe par <code>entrenous mcp</code>&nbsp;: chaque
+      commande devient un outil de l’assistant, et il voit les photos que tu lui envoies du téléphone.</p>
 
     <h2>Dans un script</h2>
     <p>Les résultats vont sur la sortie standard, les messages sur la sortie d’erreur. <code>--json</code> donne
@@ -113,11 +117,15 @@ entrenous wait                         # waits for the next item from another de
       <tbody>
         <tr><td>sends you a file it created (APK, PDF, log, screenshot)</td><td><code>entrenous send build/app.apk</code></td></tr>
         <tr><td>lets you know on your phone</td><td><code>entrenous send -m "Tests done: 3 failures"</code></td></tr>
-        <tr><td>asks you a question and waits for your answer</td><td><code>entrenous note "Deploy? Answer yes or no"</code> then <code>entrenous wait --note --timeout 30m</code></td></tr>
-        <tr><td>gets a photo you take with your phone</td><td><code>entrenous wait --timeout 15m -o ./captures/</code></td></tr>
+        <tr><td>asks you a question and waits for your answer</td><td><code>entrenous ask "Deploy? Answer yes or no" --timeout 30m</code></td></tr>
+        <tr><td>gets a photo you take with your phone</td><td><code>entrenous wait --type image --timeout 15m -o ./captures/</code></td></tr>
+        <tr><td>gives a link to a report, for a colleague outside the group</td><td><code>entrenous send report.pdf --share --ttl 24h</code></td></tr>
+        <tr><td>asks someone outside the group for files, and waits for them</td><td><code>entrenous request "Your photos of the site" --wait</code></td></tr>
       </tbody>
     </table></div>
     <p>You can remove it at any time from any device: <strong>Settings → Devices → Remove</strong>.</p>
+    <p>An assistant without a terminal, like Claude Desktop, goes through <code>entrenous mcp</code>: each
+      command becomes a tool of the assistant, and it sees the photos you send it from your phone.</p>
 
     <h2>In a script</h2>
     <p>Results go to standard output, messages to standard error. <code>--json</code> prints one JSON

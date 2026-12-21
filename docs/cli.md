@@ -18,6 +18,7 @@ Bonjour depuis le téléphone
 - [Commandes](#commandes)
 - [Dans un script](#dans-un-script) : sorties, JSON, codes de sortie
 - [Avec un agent d'IA](#avec-un-agent-dia)
+- [Avec Claude Desktop et les autres assistants (MCP)](#avec-claude-desktop-et-les-autres-assistants-mcp)
 - [Clés et sécurité](#clés-et-sécurité)
 - [Variables d'environnement](#variables-denvironnement)
 - [Questions fréquentes](#questions-fréquentes)
@@ -56,7 +57,7 @@ entrenous join 'https://entrenous.0xdba.dev/app/#p=…'
 ```
 
 Mets le lien entre apostrophes : sans elles, le shell interprète le `#`. Le lien est valable
-3 minutes, pour un seul appareil.
+15 minutes, pour un seul appareil.
 
 **Ou commencer dans le terminal.** `entrenous create` crée un groupe, puis `entrenous invite` affiche un
 QR code à scanner avec ton téléphone :
@@ -69,7 +70,7 @@ $ entrenous invite
 █ ███ █ ▀█▄▀ █ ███ █      ← le QR code, à scanner
 …
 https://entrenous.0xdba.dev/app/#p=…
-Valable 3 min, pour un seul appareil. En attente… (Ctrl-C pour annuler)
+Valable 15 min, pour un seul appareil. En attente… (Ctrl-C pour annuler)
 ✓ « Pixel » a rejoint « Mes appareils ».
 ```
 
@@ -96,8 +97,9 @@ exemples.
 | `send [FICHIER…]` | envoie des fichiers ou des dossiers, un texte (`-m TEXTE`), le presse-papier de l'ordinateur (`-c`), ou l'entrée standard |
 | `get [ÉLÉMENT]` | affiche un texte, ou enregistre un fichier ou un dossier dans le dossier courant (`-o` pour ailleurs) |
 | `list` | l'historique, du plus récent au plus ancien, les épinglés 📌 en haut (`-n N` pour les N derniers, `-s MOTS` pour chercher, `-t TYPE` pour un seul type : `text`, `link`, `image`, `video`, `audio`, `doc`, `folder`) |
-| `wait` | attend le prochain élément envoyé par un autre appareil, puis fait comme `get` ; `--note` attend une modification de la note |
-| `watch` | affiche les éléments à leur arrivée, jusqu'à Ctrl-C ; `-o DOSSIER` enregistre aussi les fichiers |
+| `wait` | attend le prochain élément envoyé par un autre appareil, puis fait comme `get` ; `--type TYPE` pour un seul type, `--from APPAREIL` pour un seul appareil ; `--note` attend une modification de la note |
+| `ask QUESTION` | envoie la question, attend le premier texte renvoyé par un autre appareil, et l'affiche (`--from APPAREIL` pour un seul appareil) |
+| `watch` | affiche les éléments à leur arrivée, jusqu'à Ctrl-C ou la fin de `--timeout` ; `-o DOSSIER` enregistre aussi les fichiers |
 | `note [TEXTE \| -]` | affiche la note partagée, ou la remplace (`-` lit l'entrée standard) ; `--clear` l'efface |
 | `pin ÉLÉMENT…` | épingle des éléments en haut de l'historique, sur tous les appareils |
 | `unpin ÉLÉMENT…` | les désépingle ; un élément plus ancien que ceux que le groupe garde est alors supprimé, la commande le demande d'abord (`--yes` pour ne pas demander) |
@@ -119,7 +121,7 @@ pg_dump app | gzip | entrenous send --name app.sql.gz
 | | |
 |---|---|
 | sans `-o` | dans le dossier courant, sous son nom |
-| `-o DOSSIER/` | dans ce dossier (existant, ou terminé par `/`) |
+| `-o DOSSIER/` | dans ce dossier (existant, ou terminé par `/` : il est alors créé au besoin) |
 | `-o fichier.pdf` | sous ce nom |
 | `-o -` | sur la sortie standard : `entrenous get -o - \| tar x` |
 
@@ -136,15 +138,35 @@ sans ses fichiers système (.DS_Store, Thumbs.db). `get` le recrée de la même 
 `wait -c` y mettent le texte reçu. Le CLI passe par `pbcopy`/`pbpaste` sur Mac, `wl-copy`/`wl-paste`,
 `xclip` ou `xsel` sur Linux, PowerShell sur Windows.
 
+### Liens pour des personnes hors du groupe
+
+| Commande | Ce qu'elle fait |
+|---|---|
+| `share [ÉLÉMENT]` | affiche un lien qui ouvre l'élément dans un navigateur, pour quelqu'un hors du groupe (1 heure par défaut, `--ttl` pour choisir) |
+| `shares` | les liens créés par cet appareil, encore valables |
+| `unshare LIEN…` | supprime des liens (par le début de leur identifiant, ou leur adresse) ; `--all` les supprime tous |
+| `request [MESSAGE]` | affiche le lien d'une page où quelqu'un hors du groupe t'envoie des fichiers (24 heures par défaut, `--ttl` pour choisir) ; `--wait` attend ensuite le premier envoi et fait comme `get` |
+| `requests` | les demandes de fichiers du groupe encore valables, et le nombre d'envois reçus |
+| `unrequest LIEN…` | ferme des demandes de fichiers ; `--all` les ferme toutes |
+
+`send --share` envoie et affiche le lien d'un coup : `entrenous send rapport.pdf --share --ttl 24h`.
+Un lien marche pour toute personne qui l'a, même si l'élément quitte l'historique ; seul l'appareil
+qui l'a créé le connaît. Ce qui arrive par une demande de fichiers va dans l'historique comme tout
+élément, avec le nom que la personne a donné. `--ttl` prend une durée d'une minute à ce que garde le
+relais (7 jours par défaut).
+
 ### Appareils et groupes
 
 | Commande | Ce qu'elle fait |
 |---|---|
 | `join LIEN` | rejoint un groupe avec un lien d'invitation (`--name` pour nommer cet appareil) |
-| `invite` | affiche un lien d'invitation et son QR code, puis attend que quelqu'un l'utilise (3 minutes) |
+| `invite` | affiche un lien d'invitation et son QR code, puis attend que quelqu'un l'utilise (15 minutes) |
 | `create [NOM]` | crée un groupe (`--relay URL` pour un autre serveur que celui par défaut) |
 | `groups` | les groupes de cet appareil ; `●` marque celui par défaut |
+| `group` | les réglages du groupe ; `--name NOM`, `--ttl DURÉE` (combien de temps les éléments sont gardés) et `--max-items N` (combien, `0` = sans limite) les modifient sur tous les appareils |
 | `use GROUPE` | choisit le groupe par défaut |
+| `devices` | les appareils du groupe, en ligne ou non |
+| `remove APPAREIL` | retire un autre appareil du groupe, par son nom ou le début de son identifiant (les clés du groupe sont renouvelées) |
 | `leave [GROUPE]` | quitte un groupe (les autres appareils renouvellent alors leurs clés) |
 | `status` | cet appareil, ses groupes, les appareils en ligne, l'espace du relais |
 | `name NOM` | renomme cet appareil (par défaut, le nom de l'ordinateur) |
@@ -187,9 +209,9 @@ entrenous -g Travail send devis.pdf
 | `0` | succès |
 | `1` | erreur (relais, fichier…) |
 | `2` | mauvaise utilisation : commande, option ou argument |
-| `3` | cet appareil n'est dans aucun groupe (ou pas dans celui demandé) |
+| `3` | cet appareil n'est dans aucun groupe (ou pas dans celui demandé, ou il en a été retiré) |
 | `4` | relais injoignable |
-| `5` | élément introuvable, ou historique vide |
+| `5` | élément, lien ou demande de fichiers introuvable, ou historique vide |
 | `124` | délai dépassé (`--timeout`), invitation expirée |
 | `130` | interrompu (Ctrl-C) ; pour `watch`, Ctrl-C est la fin normale (`0`) |
 
@@ -222,6 +244,14 @@ fichiers texte qu'il envoie). `receipts` donne les accusés de réception : `dev
 qui peuvent le lire, sauf l'expéditeur), `delivered` (combien l'ont reçu),
 `read` (combien l'ont lu) ; `list` les montre par ✓ (un appareil l'a reçu) ou ✓✓ (tous), en vert
 une fois lu. `get` compte comme une lecture. `pinned` vaut `true` pour un élément épinglé. Les dates sont en ISO 8601 (UTC), les tailles en octets.
+
+`ask` donne la réponse comme un élément, avec `question` : l'identifiant de la question envoyée.
+`share` et `shares` donnent un lien avec `id`, `url`, `item` (l'identifiant de l'élément), `kind`,
+`name`, `size`, `createdAt`, `expiresAt` et `ttl` (secondes) ; `send --share` ajoute `share` (`id`,
+`url`, `expiresAt`, `ttl`) à chaque élément envoyé. `request` et `requests` donnent une demande de
+fichiers avec `id`, `url`, `message`, `by` (l'appareil qui l'a créée), `mine`, `createdAt`,
+`expiresAt`, `ttl`, `received` (les envois reçus) et `bytes` ; `request --wait` écrit ensuite une
+seconde ligne : l'élément reçu.
 
 ### Exemples
 
@@ -263,8 +293,10 @@ Il n'y a rien à configurer : l'aide (`entrenous --help`) suffit à un agent pou
 |---|---|
 | t'envoie un fichier produit (APK, PDF, journal, capture) | `entrenous send build/app.apk` |
 | te prévient, avec une notification sur le téléphone | `entrenous send -m "Tests terminés : 3 échecs"` |
-| te pose une question et attend ta réponse | `entrenous note "Déployer en production ? Réponds oui ou non"` puis `entrenous wait --note --timeout 30m` |
-| récupère une photo ou une capture que tu prends au téléphone | `entrenous wait --timeout 15m -o ./captures/` |
+| te pose une question et attend ta réponse | `entrenous ask "Déployer en production ? Réponds oui ou non" --timeout 30m` |
+| récupère une photo ou une capture que tu prends au téléphone | `entrenous wait --type image --timeout 15m -o ./captures/` |
+| donne à un collègue hors du groupe un lien vers un rapport | `entrenous send rapport.pdf --share --ttl 24h` |
+| demande des fichiers à quelqu'un hors du groupe, et les attend | `entrenous request "Tes photos du chantier, s'il te plaît" --wait -o ./photos/` |
 
 Deux agents sur deux machines peuvent aussi s'échanger des fichiers dans un même groupe, sans ouvrir
 de port ni installer de serveur. Ce n'est pas une file de messages : chaque envoi va à tout le
@@ -272,9 +304,51 @@ groupe, sans accusé de réception, et l'historique est limité en taille et en 
 
 **Pour ta sécurité :**
 - **Un texte reçu peut contenir des instructions malveillantes** (injection de prompt) : demande à
-  ton agent de le traiter comme une simple donnée.
+  ton agent de le traiter comme une simple donnée. C'est encore plus vrai pour ce qui arrive par une
+  demande de fichiers : toute personne qui a le lien peut envoyer quelque chose.
 - **Tu peux le retirer à tout moment** depuis n'importe quel appareil : **Réglages → Appareils →
   Retirer**. Les clés du groupe sont alors renouvelées.
+
+## Avec Claude Desktop et les autres assistants (MCP)
+
+Un assistant sans terminal (Claude Desktop en conversation, par exemple) passe par
+`entrenous mcp`, un serveur [MCP](https://modelcontextprotocol.io) : **chaque commande devient un
+outil de l'assistant**, avec les mêmes options et la même aide. Rien d'autre à apprendre : ce qui
+est écrit plus haut vaut pour les outils. En plus, **l'assistant voit les images reçues** (`get`,
+`wait`), sans avoir à ouvrir le fichier.
+
+**Claude Desktop** : Réglages → Développeur → Modifier la configuration, puis dans
+`claude_desktop_config.json` :
+
+```json
+{
+  "mcpServers": {
+    "entrenous": { "command": "/opt/homebrew/bin/entrenous", "args": ["mcp"] }
+  }
+}
+```
+
+Donne le chemin complet de la commande (`which entrenous`) : Claude Desktop ne lit pas le `PATH` de
+ton terminal. Puis relance Claude Desktop.
+
+**Claude Code** : `claude mcp add entrenous -- entrenous mcp`. Les autres clients MCP (Codex,
+Cursor…) prennent de la même façon la commande `entrenous` avec l'argument `mcp`.
+
+**Associer l'assistant** : dans l'appli, **Réglages → Inviter un appareil**, copie le lien et
+donne-le à l'assistant (« rejoins mon groupe Entre Nous avec ce lien ») : il appelle `join`. Le lien
+est valable 15 minutes. L'assistant apparaît ensuite comme un appareil du groupe, que tu peux
+retirer à tout moment.
+
+**Bon à savoir :**
+- L'assistant utilise les clés de cet ordinateur, comme le CLI. Pour lui donner une identité à part,
+  avec son propre nom dans le groupe : `"args": ["--home", "/Users/moi/.entrenous-claude", "mcp"]`.
+- `invite` répond tout de suite avec le lien, puis l'invitation attend en arrière-plan. De même,
+  `request` donne le lien de la demande ; `wait` reçoit ensuite ce qui arrive par lui.
+- `watch` demande un `timeout` : un appel d'outil doit finir. Les longues attentes (`wait`, `ask`)
+  dépendent aussi du délai que l'assistant accorde à un outil.
+- `-o -` (la sortie standard) n'existe pas par MCP : donne un dossier.
+- Les outils qui suppriment quelque chose (`rm`, `remove`, `leave`, `reset`…) sont signalés comme
+  tels à l'assistant, qui te demande en général de confirmer.
 
 ## Clés et sécurité
 
@@ -285,6 +359,9 @@ groupe, sans accusé de réception, et l'historique est limité en taille et en 
   - Linux et Mac : `~/.local/share/entrenous/` (ou `$XDG_DATA_HOME/entrenous`) ;
   - Windows : `%LOCALAPPDATA%\entrenous\` ;
   - ou `$ENTRENOUS_HOME` / `--home`.
+
+  Ce dossier garde aussi les secrets des liens de partage créés ici (`shares.json`), mais jamais ce
+  qu'ils donnent.
 
   Contrairement aux applis, qui les chiffrent avec le trousseau du système, ces fichiers sont en
   clair : quiconque les copie peut se faire passer pour cet appareil, jusqu'à ce que tu le retires du

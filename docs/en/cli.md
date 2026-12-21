@@ -17,6 +17,7 @@ Hello from the phone
 - [Commands](#commands)
 - [In a script](#in-a-script): outputs, JSON, exit codes
 - [With an AI agent](#with-an-ai-agent)
+- [With Claude Desktop and other assistants (MCP)](#with-claude-desktop-and-other-assistants-mcp)
 - [Keys and security](#keys-and-security)
 - [Environment variables](#environment-variables)
 - [FAQ](#faq)
@@ -54,7 +55,7 @@ shown under the QR code, then:
 entrenous join 'https://entrenous.0xdba.dev/app/#p=…'
 ```
 
-Keep the quotes: without them, the shell reads the `#`. The link is valid for 3 minutes, for a
+Keep the quotes: without them, the shell reads the `#`. The link is valid for 15 minutes, for a
 single device.
 
 **Or start from the terminal.** `entrenous create` creates a group, then `entrenous invite` draws a
@@ -68,7 +69,7 @@ $ entrenous invite
 █ ███ █ ▀█▄▀ █ ███ █      ← the QR code, to scan
 …
 https://entrenous.0xdba.dev/app/#p=…
-Valid 3 min, for one device. Waiting for it… (Ctrl-C to cancel)
+Valid 15 min, for one device. Waiting for it… (Ctrl-C to cancel)
 ✓ “Pixel” joined “My devices”.
 ```
 
@@ -94,8 +95,9 @@ entrenous wait                         # waits for the next item sent by another
 | `send [FILE…]` | sends files or folders, a text (`-m TEXT`), this computer's clipboard (`-c`), or standard input |
 | `get [ITEM]` | prints a text, or saves a file or a folder in the current folder (`-o` for elsewhere) |
 | `list` | the history, latest first, the pinned items 📌 on top (`-n N` for the N latest, `-s WORDS` to search, `-t TYPE` for one type: `text`, `link`, `image`, `video`, `audio`, `doc`, `folder`) |
-| `wait` | waits for the next item sent by another device, then does what `get` does; `--note` waits for the note to change |
-| `watch` | prints items as they arrive, until Ctrl-C; `-o FOLDER` also saves the files |
+| `wait` | waits for the next item sent by another device, then does what `get` does; `--type TYPE` for one type only, `--from DEVICE` for one device only; `--note` waits for the note to change |
+| `ask QUESTION` | sends the question, waits for the first text sent back by another device, and prints it (`--from DEVICE` for one device only) |
+| `watch` | prints items as they arrive, until Ctrl-C or the end of `--timeout`; `-o FOLDER` also saves the files |
 | `note [TEXT \| -]` | prints the shared note, or replaces it (`-` reads standard input); `--clear` clears it |
 | `pin ITEM…` | pins items on top of the history, on every device |
 | `unpin ITEM…` | unpins them; an item older than those the group keeps is then deleted, the command asks first (`--yes` not to ask) |
@@ -117,7 +119,7 @@ pg_dump app | gzip | entrenous send --name app.sql.gz
 | | |
 |---|---|
 | no `-o` | in the current folder, under its own name |
-| `-o FOLDER/` | in that folder (existing, or ending with `/`) |
+| `-o FOLDER/` | in that folder (existing, or ending with `/`: then made if needed) |
 | `-o file.pdf` | under that name |
 | `-o -` | on standard output: `entrenous get -o - \| tar x` |
 
@@ -134,15 +136,34 @@ its system files (.DS_Store, Thumbs.db). `get` recreates it the same way: `Holid
 the text received into it. The CLI goes through `pbcopy`/`pbpaste` on a Mac, `wl-copy`/`wl-paste`,
 `xclip` or `xsel` on Linux, PowerShell on Windows.
 
+### Links for people outside the group
+
+| Command | What it does |
+|---|---|
+| `share [ITEM]` | prints a link that opens the item in a browser, for someone outside the group (1 hour by default, `--ttl` to choose) |
+| `shares` | the links made by this device that still work |
+| `unshare LINK…` | deletes links (by the beginning of their id, or their address); `--all` deletes them all |
+| `request [MESSAGE]` | prints a link to a page where someone outside the group sends you files (24 hours by default, `--ttl` to choose); `--wait` then waits for the first sending and does what `get` does |
+| `requests` | the file requests of the group that still work, and how many sendings came through them |
+| `unrequest LINK…` | closes file requests; `--all` closes them all |
+
+`send --share` sends and prints the link in one go: `entrenous send report.pdf --share --ttl 24h`.
+A link works for anyone who has it, even if the item leaves the history; only the device that made it
+knows it. What comes through a file request lands in the history like any item, with the name the
+person gave. `--ttl` takes a duration from one minute to what the relay keeps (7 days by default).
+
 ### Devices and groups
 
 | Command | What it does |
 |---|---|
 | `join LINK` | joins a group with an invitation link (`--name` to name this device) |
-| `invite` | shows an invitation link and its QR code, then waits for someone to use it (3 minutes) |
+| `invite` | shows an invitation link and its QR code, then waits for someone to use it (15 minutes) |
 | `create [NAME]` | creates a group (`--relay URL` for another server than the default one) |
 | `groups` | the groups of this device; `●` marks the default one |
+| `group` | the settings of the group; `--name NAME`, `--ttl DURATION` (how long items are kept) and `--max-items N` (how many, `0` = no limit) change them on every device |
 | `use GROUP` | chooses the default group |
+| `devices` | the devices of the group, online or not |
+| `remove DEVICE` | removes another device from the group, by its name or the beginning of its id (the keys of the group are renewed) |
 | `leave [GROUP]` | leaves a group (the other devices then renew their keys) |
 | `status` | this device, its groups, the devices online, the space left on the relay |
 | `name NAME` | renames this device (by default, the computer's name) |
@@ -184,9 +205,9 @@ entrenous -g Work send quote.pdf
 | `0` | success |
 | `1` | error (relay, file…) |
 | `2` | wrong usage: command, option or argument |
-| `3` | this device is in no group (or not in the one asked for) |
+| `3` | this device is in no group (or not in the one asked for, or it was removed from it) |
 | `4` | the relay cannot be reached |
-| `5` | no such item, or empty history |
+| `5` | no such item, link or file request, or empty history |
 | `124` | timed out (`--timeout`), invitation expired |
 | `130` | interrupted (Ctrl-C); for `watch`, Ctrl-C is the normal end (`0`) |
 
@@ -218,6 +239,13 @@ a text file; `send` attaches it too for the text files it sends). `receipts` giv
 `delivered` (how many have it), `read` (how many have read it); `list` shows them as ✓ (one device
 has it) or ✓✓ (all of them), green once read. `get` counts as a read. `pinned` is `true` for a pinned item. Dates are ISO 8601 (UTC), sizes
 are in bytes.
+
+`ask` gives the answer as an item, with `question`: the id of the question sent. `share` and `shares`
+give a link as `id`, `url`, `item` (the id of the item), `kind`, `name`, `size`, `createdAt`,
+`expiresAt` and `ttl` (seconds); `send --share` adds `share` (`id`, `url`, `expiresAt`, `ttl`) to each
+item sent. `request` and `requests` give a file request as `id`, `url`, `message`, `by` (the device
+that made it), `mine`, `createdAt`, `expiresAt`, `ttl`, `received` (sendings that came through it) and
+`bytes`; `request --wait` then writes a second line: the item received.
 
 ### Examples
 
@@ -259,8 +287,10 @@ nothing to configure: the help (`entrenous --help`) is all an agent needs to use
 |---|---|
 | sends you a file it made (APK, PDF, log, screenshot) | `entrenous send build/app.apk` |
 | lets you know, with a notification on your phone | `entrenous send -m "Tests done: 3 failures"` |
-| asks you a question and waits for your answer | `entrenous note "Deploy to production? Answer yes or no"` then `entrenous wait --note --timeout 30m` |
-| gets a photo or a screenshot you take on your phone | `entrenous wait --timeout 15m -o ./captures/` |
+| asks you a question and waits for your answer | `entrenous ask "Deploy to production? Answer yes or no" --timeout 30m` |
+| gets a photo or a screenshot you take on your phone | `entrenous wait --type image --timeout 15m -o ./captures/` |
+| gives a colleague outside the group a link to a report | `entrenous send report.pdf --share --ttl 24h` |
+| asks someone outside the group for files, and waits for them | `entrenous request "Your photos of the site, please" --wait -o ./photos/` |
 
 Two agents on two machines can also exchange files in the same group, without opening a port or
 setting up a server. It is not a message queue: each item goes to the whole group, with no
@@ -268,9 +298,49 @@ acknowledgement, and the history is limited in size and time.
 
 **For your safety:**
 - **A received text may contain malicious instructions** (prompt injection): ask your agent to treat
-  it as plain data.
+  it as plain data. This goes even more for what comes through a file request: anyone who has the
+  link can send something.
 - **You can remove it at any time** from any device: **Settings → Devices → Remove**. The keys of the
   group are then renewed.
+
+## With Claude Desktop and other assistants (MCP)
+
+An assistant without a terminal (Claude Desktop in a conversation, for instance) goes through
+`entrenous mcp`, an [MCP](https://modelcontextprotocol.io) server: **every command becomes a tool of
+the assistant**, with the same options and the same help. Nothing else to learn: what is written
+above holds for the tools. On top of that, **the assistant sees the images received** (`get`,
+`wait`), without having to open the file.
+
+**Claude Desktop**: Settings → Developer → Edit Config, then in `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "entrenous": { "command": "/opt/homebrew/bin/entrenous", "args": ["mcp"] }
+  }
+}
+```
+
+Give the full path of the command (`which entrenous`): Claude Desktop does not read your terminal's
+`PATH`. Then restart Claude Desktop.
+
+**Claude Code**: `claude mcp add entrenous -- entrenous mcp`. Other MCP clients (Codex, Cursor…) take
+the command `entrenous` with the argument `mcp` the same way.
+
+**Pairing the assistant**: in the app, **Settings → Invite a device**, copy the link and give it to
+the assistant (“join my Entre Nous group with this link”): it calls `join`. The link is valid for
+15 minutes. The assistant then shows as a device of the group, which you can remove at any time.
+
+**Good to know:**
+- The assistant uses this computer's keys, like the CLI. To give it an identity of its own, with its
+  own name in the group: `"args": ["--home", "/Users/me/.entrenous-claude", "mcp"]`.
+- `invite` answers at once with the link, then the invitation waits in the background. Likewise,
+  `request` gives the link of the request; `wait` then receives what comes through it.
+- `watch` needs a `timeout`: a tool call has to end. Long waits (`wait`, `ask`) also depend on how
+  long the assistant lets a tool run.
+- `-o -` (standard output) does not exist through MCP: give a folder.
+- Tools that delete something (`rm`, `remove`, `leave`, `reset`…) are marked as such for the
+  assistant, which usually asks you to confirm.
 
 ## Keys and security
 
@@ -281,6 +351,9 @@ acknowledgement, and the history is limited in size and time.
   - Linux and Mac: `~/.local/share/entrenous/` (or `$XDG_DATA_HOME/entrenous`);
   - Windows: `%LOCALAPPDATA%\entrenous\`;
   - or `$ENTRENOUS_HOME` / `--home`.
+
+  The same folder keeps the secrets of the share links made here (`shares.json`), but never what
+  they give.
 
   Unlike the apps, which encrypt them with the system's keychain, these files are in the clear:
   whoever copies them can pose as this device, until you remove it from the group. Protect this

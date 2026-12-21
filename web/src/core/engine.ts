@@ -322,7 +322,7 @@ export interface Invite {
   cancel(): void;
 }
 
-const INVITE_TTL = 3 * 60 * 1000;
+const INVITE_TTL = 15 * 60 * 1000; // time to scan, or to carry the link to another computer
 /** A download that follows an upload gives up when the sender sent nothing for that long;
  *  the item then shows as interrupted. */
 export const UPLOAD_STALLED = 5 * 60 * 1000;

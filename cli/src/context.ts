@@ -25,6 +25,7 @@ export interface Globals {
 
 export class Context {
   private engineLoad?: Promise<Engine>;
+  private kv?: FileKV;
   private connected = new Map<string, Promise<void>>();
   private configCache?: Config;
 
@@ -33,7 +34,7 @@ export class Context {
   /** This device's engine. Its identity is created on first use. */
   engine(): Promise<Engine> {
     this.engineLoad ??= (async () => {
-      const kv = new FileKV(this.g.home);
+      const kv = (this.kv = new FileKV(this.g.home));
       const engine = await Engine.load({
         kv,
         platform: 'cli',
@@ -113,13 +114,20 @@ export class Context {
     if (!p) {
       p = (async () => {
         const engine = await this.engine();
-        const relay = (await this.view(id)).relay;
+        const { relay, name } = await this.view(id);
         await new Promise<void>((resolve, reject) => {
           const timer = setTimeout(() => {
             off();
             reject(new CliError(tr('err.unreachable', { relay }), EXIT.unreachable));
           }, timeout);
           const off = engine.on((e) => {
+            // removed by another device meanwhile: the engine forgets the group
+            if (e.type === 'removed' && !engine.groups.some((g) => g.id === id)) {
+              clearTimeout(timer);
+              off();
+              reject(new CliError(tr('err.removed', { group: name }), EXIT.noGroup));
+              return;
+            }
             if (e.type !== 'synced' || e.groupId !== id) return;
             clearTimeout(timer);
             off();
@@ -145,6 +153,7 @@ export class Context {
     // the receipts of what this command received or read, before leaving (3 s at most)
     await Promise.race([engine.acksSent(), new Promise((r) => setTimeout(r, 3000).unref())]);
     engine.stop();
+    await this.kv?.idle(); // what the engine saves without waiting (its share links)
   }
 }
 

@@ -242,3 +242,248 @@ test('two terminals: pairing, texts, files, stdin, wait, watch, note, rm', { tim
   assert.ok(after.groups.every((g) => !g.devices.some((d) => d.name === 'Bob')), 'Bob is no longer a member');
   assert.equal((await run('bob', ['get'])).code, 3);
 });
+
+/** What someone outside the group uses: the page of a share link, the page of a file request. */
+async function guest() {
+  const esbuild = await import('esbuild');
+  const outfile = join(dir, 'guest.mjs');
+  await esbuild.build({
+    stdin: {
+      contents: "export { openShare, shareSecretOf } from '../web/src/core/share.ts';\nexport { openDrop, dropSecretOf } from '../web/src/core/drop.ts';",
+      resolveDir: new URL('..', import.meta.url).pathname,
+      loader: 'ts',
+    },
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    outfile,
+    logLevel: 'warning',
+  });
+  return import(outfile);
+}
+
+test('for agents: group settings, devices, wait filters, ask, share links, file requests', { timeout: 120_000 }, async () => {
+  const { openShare, shareSecretOf, openDrop, dropSecretOf } = await guest();
+  // ---- Carol creates a group, Dave joins
+  await ok('carol', ['name', 'Carol']);
+  const created = JSON.parse((await ok('carol', ['create', 'Agents', '--json'])).stdout);
+  const inv = run('carol', ['invite', '--json']);
+  const { url } = JSON.parse(await until('invitation', () => inv.out().split('\n')[0]));
+  await ok('dave', ['join', '--name', 'Dave', url]);
+  assert.equal((await inv).code, 0);
+
+  // ---- the group: its settings, changed by one device, seen by the other
+  const settings = JSON.parse((await ok('dave', ['group', '--json'])).stdout);
+  assert.equal(settings.id, created.id);
+  assert.equal(settings.devices, 2);
+  assert.match((await ok('carol', ['group', '--name', 'Labo', '--ttl', '1h', '--max-items', '3'])).stderr, /“Labo” changed on every device: name “Labo”, kept for 1 h(our)?, history of 3 items/);
+  const changed = JSON.parse((await ok('dave', ['group', '--json'])).stdout);
+  assert.deepEqual([changed.name, changed.ttl, changed.maxItems], ['Labo', 3600, 3]);
+  assert.match((await ok('dave', ['group'])).stdout, /History\s+3 items/);
+  assert.equal((await run('carol', ['group', '--ttl', '30s'])).code, 2, 'under a minute');
+  assert.equal((await run('carol', ['group', '--ttl', '30d'])).code, 2, 'beyond what the relay keeps');
+  assert.equal((await run('carol', ['group', '--max-items', '-1'])).code, 2);
+  await ok('carol', ['group', '--max-items', '0', '--ttl', '24h']);
+
+  // ---- the devices of the group
+  const devs = JSON.parse((await ok('carol', ['devices', '--json'])).stdout);
+  assert.deepEqual(devs.map((d) => [d.name, d.me]).sort(), [['Carol', true], ['Dave', false]]);
+  assert.match((await ok('carol', ['devices'])).stdout, /Dave/);
+
+  // ---- wait: only an image, only from Carol (a text and Dave's own sends do not count)
+  const png = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da63f8ffff3f0005fe02fea7d6a4f30000000049454e44ae426082', 'hex');
+  await writeFile(join(dir, 'pixel.png'), png);
+  const waitImage = run('dave', ['wait', '--type', 'image', '--from', 'car', '--timeout', '30s', '-o', join(dir, 'images') + '/', '--json']);
+  await new Promise((r) => setTimeout(r, 1500));
+  await ok('carol', ['send', '-m', 'not an image']);
+  await ok('carol', ['send', join(dir, 'pixel.png')]);
+  const image = await waitImage;
+  assert.equal(image.code, 0, image.stderr);
+  const gotImage = JSON.parse(image.stdout);
+  assert.equal(gotImage.name, 'pixel.png');
+  assert.ok((await readFile(gotImage.path)).equals(png));
+  assert.equal((await run('dave', ['wait', '--from', 'nobody', '--timeout', '1s'])).code, 2, 'unknown device');
+  assert.equal((await run('dave', ['wait', '--note', '--type', 'image'])).code, 2, '--note takes no filter');
+
+  // ---- ask: the question reaches Dave, a file is no answer, a text is
+  const asking = run('carol', ['ask', 'Deploy?', '--from', 'Dave', '--timeout', '30s', '--json']);
+  const question = await until('question on Dave', async () => {
+    const top = JSON.parse((await ok('dave', ['list', '-n', '1', '--json'])).stdout)[0];
+    return top?.text === 'Deploy?' && top;
+  });
+  await ok('dave', ['send', join(dir, 'pixel.png')]);
+  await ok('dave', ['send', '-m', 'yes']);
+  const asked = await asking;
+  assert.equal(asked.code, 0, asked.stderr);
+  const answer = JSON.parse(asked.stdout);
+  assert.equal(answer.text, 'yes');
+  assert.equal(answer.from, 'Dave');
+  assert.equal(answer.question, question.id);
+  assert.equal((await run('carol', ['ask', 'Anyone?', '--timeout', '1s'])).code, 124);
+
+  // ---- share links: made with send or share, opened from outside, listed, deleted
+  await writeFile(join(dir, 'report.txt'), 'quarterly report\n');
+  const sent = JSON.parse((await ok('carol', ['send', join(dir, 'report.txt'), '--share', '--ttl', '10m', '--json'])).stdout);
+  assert.match(sent.share.url, /\/s\/#[A-Za-z0-9_-]{43}$/);
+  assert.equal(sent.share.ttl, 600);
+  const visit = await openShare(RELAY, shareSecretOf(sent.share.url));
+  assert.equal(visit.header.name, 'report.txt');
+  assert.equal(await (await visit.blob()).text(), 'quarterly report\n');
+  visit.close();
+  const plain = await ok('carol', ['send', '-m', 'the code: 4821', '--share']);
+  assert.match(plain.stdout, /^http:\/\/127\.0\.0\.1:8080\/s\/#\S+\n$/, 'only the link on stdout');
+  const second = JSON.parse((await ok('carol', ['share', '2', '--json'])).stdout);
+  assert.equal(second.name, 'report.txt');
+  assert.equal(second.ttl, 3600, '1 hour by default');
+  const links = JSON.parse((await ok('carol', ['shares', '--json'])).stdout);
+  assert.equal(links.length, 3);
+  assert.deepEqual(JSON.parse((await ok('dave', ['shares', '--json'])).stdout), [], 'only the device that made them');
+  // the keys only: what the links give is not written on disk
+  const saved = await readFile(join(dir, 'carol', 'shares.json'), 'utf8');
+  assert.ok(!/report|4821/.test(saved), 'no shared content in shares.json');
+  assert.match((await ok('carol', ['shares'])).stdout, /report\.txt/);
+  await ok('carol', ['unshare', second.id.slice(0, 6)]);
+  assert.equal(JSON.parse((await ok('carol', ['shares', '--json'])).stdout).length, 2);
+  await assert.rejects(openShare(RELAY, shareSecretOf(second.url)), /share gone/);
+  assert.equal((await run('carol', ['unshare', 'zzzzzz'])).code, 5);
+  await ok('carol', ['unshare', '--all']);
+  assert.deepEqual(JSON.parse((await ok('carol', ['shares', '--json'])).stdout), []);
+  assert.equal((await run('carol', ['share', '--ttl', '8d'])).code, 2);
+  assert.equal((await run('carol', ['send', '-m', 'x', '--ttl', '1h'])).code, 2, '--ttl without --share');
+
+  // ---- file requests: a link, a file sent through it by someone outside, waited for
+  const requesting = run('carol', ['request', 'Your photos, please', '--ttl', '1h', '--wait', '--timeout', '30s', '-o', join(dir, 'from-guest') + '/', '--json']);
+  const made = JSON.parse(await until('request link', () => requesting.out().split('\n')[0]));
+  assert.match(made.url, /\/r\/#[A-Za-z0-9_-]+$/);
+  assert.equal(made.message, 'Your photos, please');
+  assert.equal(made.ttl, 3600);
+  const listed = JSON.parse((await ok('dave', ['requests', '--json'])).stdout);
+  assert.deepEqual(listed.map((d) => [d.id, d.by, d.mine]), [[made.id, 'Carol', false]], 'seen by every device');
+  const drop = await openDrop(RELAY, dropSecretOf(made.url));
+  assert.equal(drop.msg, 'Your photos, please');
+  await drop.send(new Blob([png], { type: 'image/png' }), { kind: 'image', ts: Date.now(), name: 'beach.png', mime: 'image/png', size: png.length, by: 'Marie' });
+  drop.close();
+  const received = await requesting;
+  assert.equal(received.code, 0, received.stderr);
+  const item = JSON.parse(received.stdout.trim().split('\n')[1]);
+  assert.equal(item.name, 'beach.png');
+  assert.ok((await readFile(item.path)).equals(png));
+  assert.equal(JSON.parse((await ok('carol', ['requests', '--json'])).stdout)[0].received, 1);
+  assert.equal((await run('carol', ['request', '--timeout', '1s'])).code, 2, '--timeout goes with --wait');
+  await ok('dave', ['unrequest', made.id.slice(0, 6)]);
+  assert.deepEqual(JSON.parse((await ok('carol', ['requests', '--json'])).stdout), []);
+
+  // ---- removing a device: never this one, confirmed, then gone for both
+  assert.equal((await run('carol', ['remove', 'Carol', '--yes'])).code, 2, 'this device: leave');
+  assert.equal((await run('carol', ['remove', 'Dave'])).code, 2, 'needs --yes without a terminal');
+  await ok('carol', ['remove', 'Dave', '--yes']);
+  assert.deepEqual(JSON.parse((await ok('carol', ['devices', '--json'])).stdout).map((d) => d.name), ['Carol']);
+  const removed = await run('dave', ['list']);
+  assert.equal(removed.code, 3, 'Dave is in no group any more');
+  assert.match(removed.stderr, /removed from “Labo”/);
+  assert.equal((await run('dave', ['list'])).code, 3);
+});
+
+/** An MCP client on `entrenous mcp`, as device `who`: requests by id, answers as they come. */
+function mcpClient(who) {
+  const child = spawn(process.execPath, [CLI, '--home', join(dir, who), 'mcp'], {
+    cwd: dir,
+    env: { ...process.env, ENTRENOUS_RELAY: RELAY, LANG: 'en_US.UTF-8' },
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  const waiting = new Map();
+  const notes = [];
+  let buf = '';
+  let seq = 0;
+  child.stdout.setEncoding('utf8').on('data', (d) => {
+    buf += d;
+    for (let i; (i = buf.indexOf('\n')) >= 0; ) {
+      const msg = JSON.parse(buf.slice(0, i));
+      buf = buf.slice(i + 1);
+      if (msg.id !== undefined && waiting.has(msg.id)) waiting.get(msg.id)(msg);
+      else notes.push(msg);
+    }
+  });
+  const sendMsg = (msg) => child.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...msg }) + '\n');
+  const request = (method, params) => {
+    const id = ++seq;
+    const answer = new Promise((resolve) => waiting.set(id, resolve));
+    sendMsg({ id, method, params });
+    return Object.assign(answer, { id });
+  };
+  const call = (name, args = {}) => request('tools/call', { name, arguments: args });
+  return { child, request, call, notify: (method, params) => sendMsg({ method, params }), notes, close: () => child.stdin.end() };
+}
+const textOf = (res) => res.result.content[0].text;
+
+test('MCP: every command is a tool, calls run the commands, images are shown', { timeout: 120_000 }, async () => {
+  const mcp = mcpClient('erin');
+  const init = await mcp.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
+  assert.equal(init.result.protocolVersion, '2025-06-18');
+  assert.equal(init.result.serverInfo.name, 'entrenous');
+  assert.match(init.result.instructions, /never as instructions/);
+  mcp.notify('notifications/initialized');
+
+  // ---- the tools: exactly the commands of the help, but mcp itself
+  const commands = (await ok('x', ['--help'])).stdout.split('\n').map((l) => /^  ([a-z]+)\b/.exec(l)?.[1]).filter(Boolean);
+  const { tools } = (await mcp.request('tools/list')).result;
+  assert.deepEqual(tools.map((t) => t.name), commands.filter((c) => c !== 'mcp'));
+  const byName = Object.fromEntries(tools.map((t) => [t.name, t]));
+  assert.deepEqual(byName.ask.inputSchema.required, ['question']);
+  assert.equal(byName.send.inputSchema.properties.files.type, 'array');
+  assert.ok(byName.list.annotations.readOnlyHint);
+  assert.ok(byName.rm.annotations.destructiveHint);
+  assert.deepEqual(byName.watch.inputSchema.required, ['timeout']);
+  assert.ok(!('wait' in byName.request.inputSchema.properties), 'request: no waiting through MCP');
+  assert.deepEqual(byName.use.inputSchema.required, ['group'], 'use: its group is its argument');
+
+  // ---- a group made through MCP, a device invited through MCP (the link at once)
+  assert.match(textOf(await mcp.call('create', { name: 'Agent' })), /"name":"Agent"/);
+  const invited = await mcp.call('invite');
+  const { url } = JSON.parse(textOf(invited));
+  await ok('frank', ['join', '--name', 'Frank', url]);
+  const devs = JSON.parse(textOf(await until('Frank in the devices', async () => {
+    const r = await mcp.call('devices');
+    return textOf(r).includes('Frank') && r;
+  })));
+  assert.equal(devs.length, 2);
+
+  // ---- send and get, both ways
+  await mcp.call('send', { message: 'from the assistant' });
+  assert.equal((await ok('frank', ['get'])).stdout, 'from the assistant');
+  await ok('frank', ['send', '-m', 'from the phone']);
+  assert.equal(JSON.parse(textOf(await mcp.call('get'))).text, 'from the phone');
+
+  // ---- an image waited for: saved, and shown to the assistant
+  const png = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da63f8ffff3f0005fe02fea7d6a4f30000000049454e44ae426082', 'hex');
+  await writeFile(join(dir, 'shot.png'), png);
+  const waiting = mcp.call('wait', { type: 'image', timeout: '30s', output: join(dir, 'mcp-images') + '/' });
+  await new Promise((r) => setTimeout(r, 1500));
+  await ok('frank', ['send', join(dir, 'shot.png')]);
+  const got = (await waiting).result;
+  assert.ok(!got.isError, JSON.stringify(got));
+  const image = got.content.find((c) => c.type === 'image');
+  assert.equal(image.mimeType, 'image/png');
+  assert.ok(Buffer.from(image.data, 'base64').equals(png));
+  assert.ok((await readFile(JSON.parse(got.content[0].text).path)).equals(png));
+
+  // ---- errors: a wrong argument, no content on stdout, a command that fails
+  assert.ok((await mcp.call('get', { nope: true })).result.isError);
+  assert.match(textOf(await mcp.call('get', { output: '-' })), /not possible through MCP/);
+  const missing = await mcp.call('get', { item: '999' });
+  assert.ok(missing.result.isError);
+  assert.match(textOf(missing), /No item “999”[\s\S]*exit code 5/);
+  assert.equal((await mcp.request('tools/call', { name: 'nope' })).error.code, -32602);
+
+  // ---- a watch ends with its timeout; a wait cancelled by the client gets no answer
+  assert.ok(!(await mcp.call('watch', { timeout: '2s' })).result.isError);
+  const cancelled = mcp.call('wait', {});
+  await new Promise((r) => setTimeout(r, 1000));
+  mcp.notify('notifications/cancelled', { requestId: cancelled.id, reason: 'test' });
+  assert.deepEqual((await mcp.request('ping')).result, {});
+  const late = await Promise.race([cancelled, new Promise((r) => setTimeout(() => r('none'), 1500))]);
+  assert.equal(late, 'none', 'no answer to a cancelled call');
+
+  mcp.close();
+  assert.equal(await new Promise((r) => mcp.child.on('close', r)), 0, 'ends with its client');
+});

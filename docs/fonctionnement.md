@@ -179,7 +179,7 @@ sequenceDiagram
   Note over A,B: B est membre : il publie sa pré-clé<br/>et rejoint la salle du groupe
 ```
 
-- L'invitation vaut **3 minutes, pour un seul appareil**. N'importe quel membre peut inviter.
+- L'invitation vaut **15 minutes, pour un seul appareil**. N'importe quel membre peut inviter.
 - Aucun compte : un groupe n'est qu'un secret partagé par ses appareils. Un appareil peut être
   dans plusieurs groupes indépendants.
 - Sur iPhone, une invitation ouverte dans Safari propose d'abord d'installer l'appli web sur l'écran

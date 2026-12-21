@@ -177,7 +177,7 @@ sequenceDiagram
   Note over A,B: B is a member: it publishes its prekey<br/>and joins the group's room
 ```
 
-- An invitation is valid for **3 minutes, for a single device**. Any member can invite.
+- An invitation is valid for **15 minutes, for a single device**. Any member can invite.
 - No account: a group is nothing more than a secret shared by its devices. A device can belong
   to several independent groups.
 - On iPhone, an invitation opened in Safari first offers to add the web app to the Home Screen

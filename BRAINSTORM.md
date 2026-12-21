@@ -64,7 +64,7 @@ Ce document garde les choix structurants et ce qui est réellement implémenté 
 - **Appairage** : le QR contient `https://…/app/#p=<secret à usage unique>`. Le fragment
   n'est jamais envoyé au serveur et la page l'efface aussitôt. Les deux appareils se
   retrouvent sur un canal du relais dérivé du secret, et l'invitant envoie l'état du groupe
-  chiffré avec une clé dérivée du même secret. Invitation valable 3 min, pour un seul appareil.
+  chiffré avec une clé dérivée du même secret. Invitation valable 15 min, pour un seul appareil.
   N'importe quel membre peut inviter.
 - **iOS** : une PWA installée ne partage pas le stockage de Safari ; l'appli invite donc
   à l'installer d'abord, puis à scanner depuis l'appli (scanner intégré, `jsQR`).
@@ -296,10 +296,14 @@ Ce document garde les choix structurants et ce qui est réellement implémenté 
 - **Un appareil de plus** (plateforme `cli`, « Terminal »), sur le même cœur : rien de nouveau dans
   le protocole ni dans la cryptographie. Un seul fichier (`dist/entrenous.mjs`, esbuild), sans
   dépendance, Node 22 (WebSocket, `fs.openAsBlob`).
-- **CLI plutôt que serveur MCP** : un MCP local s'installe et se lance comme un CLI, avec en plus une
-  déclaration dans la configuration du client ; un MCP distant (hébergé par le relais) devrait
-  chiffrer et déchiffrer pour l'agent, donc voir le contenu : exclu. Un MCP pourra venir plus tard
-  comme surcouche du CLI, pour les clients sans shell.
+- **CLI d'abord, MCP par-dessus** : un MCP distant (hébergé par le relais) devrait chiffrer et
+  déchiffrer pour l'agent, donc voir le contenu : exclu. `entrenous mcp` (version 0.1.67) sert les
+  clients sans shell (Claude Desktop) : **une seule liste de fonctions**, celle des commandes du CLI.
+  Chaque commande est un outil, construit depuis sa définition (options, arguments tirés de la ligne
+  d'utilisation, aide) ; un appel lance la commande dans un autre processus avec `--json`. Ce qui est
+  propre au MCP tient dans le champ `mcp` de la commande (`invite` répond tout de suite, `request` sans
+  `--wait`, `watch` exige `--timeout`) ; `readOnly`/`destructive` deviennent les indications des outils.
+  Les images reçues sont rendues à l'assistant.
 - **Association** : une invitation, comme pour tout appareil ; c'est l'étape humaine voulue (le
   consentement). `invite` attend en premier plan : l'invitation n'existe que tant que son auteur
   écoute le canal d'appairage.
@@ -314,6 +318,12 @@ Ce document garde les choix structurants et ce qui est réellement implémenté 
   stables (`124` pour un délai dépassé), rien d'interactif hors terminal (`--yes`).
 - **Sécurité des fichiers reçus** : le nom donné par l'expéditeur est réduit à son dernier élément,
   sans point initial ; jamais de remplacement sans `--force`.
+- **Pour les agents** (version 0.1.67) : `ask` envoie la question puis rend le premier texte d'un autre
+  appareil (un fichier ne compte pas : l'envoi automatique du presse-papier peut en produire) ;
+  `share`/`request` et leurs listes, `send --share` ; `wait --type/--from` ; `group`, `devices`,
+  `remove` (jamais cet appareil : `leave`). `--ttl` accepte toute durée d'une minute au maximum du relais.
+- **Liens sur le disque** : `shares.json` garde les secrets des liens (pour les lister et les
+  supprimer plus tard), jamais l'extrait de texte ni le nom de fichier que le moteur y met.
 - **Diffusion** : `entrenous-cli.tgz` dans chaque release, installable par `npm install -g <url>`.
   Pas de publication sur le registre npm : double authentification matérielle obligatoire et jetons
   à renouveler, trop lourd pour ce que ça apporte.

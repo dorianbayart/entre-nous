@@ -1,6 +1,11 @@
 # Nouveautés
 [English](CHANGELOG.en.md)
 
+## 0.1.67 — 2026-12-21
+- Avec la commande entrenous, un agent d'IA peut partager un fichier par lien, te demander des fichiers ou attendre ta réponse à une question.
+- Une invitation reste valable 15 minutes : le temps de la porter jusqu'à un autre ordinateur.
+- Claude Desktop et les autres assistants d'IA peuvent utiliser Entre Nous, avec la commande entrenous mcp.
+
 ## 0.1.66 — 2026-12-12
 - L'appli Mac s'installe avec Homebrew.
 

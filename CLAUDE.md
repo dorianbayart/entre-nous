@@ -27,6 +27,9 @@ Android, relais Docker). `BRAINSTORM.md` fait référence pour les décisions de
   non testées sur une vraie machine.
 - CLI (`cli/`) : `entrenous`, même cœur, un seul fichier (`npm run build`) ; textes dans `cli/src/i18n.ts`
   (FR + EN), doc `docs/cli.md` + `docs/en/cli.md` ; tests `cd cli && npm test` (relais lancé).
+- MCP (`entrenous mcp`, `cli/src/mcp.ts`) : ses outils sont les commandes du CLI, construits depuis
+  `COMMANDS` ; jamais de liste d'outils à part. Une commande ajoutée est un outil ; son champ `mcp`
+  dit seulement ce qui change par MCP.
 - Nouveautés : toute évolution visible ajoute une entrée à `CHANGELOG.md` + `CHANGELOG.en.md` dans
   son commit, version = `node scripts/changelog.mjs next` ; une phrase courte et naturelle par ligne, qui dit
   ce que l'utilisateur y gagne, jamais comment la fonction marche ; `node scripts/changelog.mjs check`.

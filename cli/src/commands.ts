@@ -5,17 +5,20 @@ import { readdir, rm, rmdir, stat } from 'node:fs/promises';
 import { basename, extname, join as joinPath } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import type { ItemView, NoteView } from '../../web/src/core/engine.ts';
+import type { DropView, Engine, ItemView, NoteView, ShareView } from '../../web/src/core/engine.ts';
 import { duration, storageSpace, t, tn } from '../../web/src/i18n/index.ts';
 import { decodeStart, excerptOf, isText } from '../../web/src/core/media.ts';
 import { SEARCH_TYPES, matches, type SearchType } from '../../web/src/core/search.ts';
+import { SHARE_DEFAULT_TTL } from '../../web/src/core/share.ts';
+import { DROP_DEFAULT_TTL, DROP_MESSAGE_MAX } from '../../web/src/core/drop.ts';
 import { readClipboard, writeClipboard } from './clipboard.ts';
 import { type Context, DEFAULT_RELAY, type GroupView, relayUrl } from './context.ts';
 import { CliError, EXIT, usageError } from './errors.ts';
 import { type CliKey, tr } from './i18n.ts';
+import { serve } from './mcp.ts';
 import { ago, fetchContent, findItem, itemJSON, safeName, saveBlob, saveFolder, summary, ticks } from './items.ts';
 import { type PackFile, buildPack, isSystemFile } from '../../web/src/core/folder.ts';
-import { confirm, err, errTTY, humanSize, out, outTTY, parseDuration, print, Progress, qr, say, table } from './term.ts';
+import { confirm, err, errTTY, humanSize, oneLine, out, outTTY, parseDuration, print, Progress, qr, say, table } from './term.ts';
 
 export interface Option {
   type: 'string' | 'boolean';
@@ -29,13 +32,30 @@ export interface Option {
 export interface Command {
   name: string;
   aliases?: string[];
-  section: 'share' | 'devices';
+  section: 'share' | 'links' | 'devices' | 'agents';
   /** Its arguments, as in the usage line (placeholders in capitals). */
   args: string;
   summary: CliKey;
   long?: CliKey;
   options: Record<string, Option>;
   examples: string[];
+  /** Changes nothing (the MCP tells its clients: they may run it without asking). */
+  readOnly?: boolean;
+  /** May delete something that cannot be brought back (the MCP tells its clients). */
+  destructive?: boolean;
+  /** As an MCP tool (`entrenous mcp`): every command is one, the same, unless said here. */
+  mcp?: {
+    /** Not a tool (the MCP server itself). */
+    skip?: boolean;
+    /** Answers with its first line, and goes on in the background (an invitation waits for its device). */
+    early?: boolean;
+    /** Options left out: a tool call cannot wait for what the person must first be given. */
+    hide?: string[];
+    /** Options a tool call must give (a watch never ends by itself). */
+    required?: string[];
+    /** Added to its description. */
+    note?: CliKey;
+  };
   /** Resolves with the exit code (0 when nothing is returned). */
   run(ctx: Context, args: string[], o: Record<string, any>): Promise<number | void>;
 }
@@ -85,6 +105,100 @@ function deadline(ms: number | undefined, error = () => new CliError(tr('err.tim
   });
   p.catch(() => {});
   return p;
+}
+
+/** Resolves once `cond()` holds, checked at each change of the engine; false after `ms`. */
+function changed(engine: Engine, cond: () => boolean, ms: number): Promise<boolean> {
+  if (cond()) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      off();
+      resolve(false);
+    }, ms);
+    const off = engine.on((e) => {
+      if (e.type !== 'change' || !cond()) return;
+      clearTimeout(timer);
+      off();
+      resolve(true);
+    });
+  });
+}
+
+const ttlOpt = (desc: CliKey): Option => ({ type: 'string', arg: 'DURATION', desc });
+
+/** --ttl: at least a minute, at most what the group's relay keeps (`fallback` without it). */
+function ttlOf(o: Record<string, any>, group: GroupView, fallback: number): number {
+  if (o.ttl === undefined) return Math.min(fallback, group.maxTtl);
+  const ms = parseDuration(o.ttl);
+  if (ms === null) throw usageError(tr('err.badDuration', { value: o.ttl }));
+  const s = Math.round(ms / 1000);
+  if (s < 60 || s > group.maxTtl) throw usageError(tr('err.badTtl', { value: o.ttl, max: duration(group.maxTtl * 1000) }));
+  return s;
+}
+
+const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** A device of the group, by its name or the beginning of its id (case and accents ignored). */
+function findMember(group: GroupView, ref: string) {
+  const q = norm(ref);
+  const exact = group.members.filter((m) => m.id === ref || norm(m.name) === q);
+  const found = exact.length ? exact : group.members.filter((m) => m.id.startsWith(ref) || norm(m.name).startsWith(q));
+  if (found.length === 1) return found[0];
+  const names = group.members.map((m) => `“${m.name}”`).join(', ');
+  if (!found.length) throw usageError(tr('err.unknownDevice', { device: ref, group: group.name, devices: names }));
+  throw usageError(tr('err.ambiguousDevice', { device: ref, devices: found.map((m) => `“${m.name}” (${m.id.slice(0, 6)})`).join(', ') }));
+}
+
+/** A link of the list (share link or file request), by its address or the beginning of its id. */
+function findLink<T extends { id: string; url: string }>(list: T[], ref: string, group: GroupView, kind: 'share' | 'request'): T {
+  const found = list.filter((x) => x.url === ref || x.id.startsWith(ref));
+  if (found.length === 1) return found[0];
+  if (found.length > 1) throw usageError(tr('err.ambiguousItem', { item: ref }));
+  throw new CliError(tr(kind === 'share' ? 'err.noSuchShare' : 'err.noSuchRequest', { ref, group: group.name }), EXIT.notFound);
+}
+
+/** The JSON of a share link: the item it gives, its address, its expiry. */
+function shareJSON(s: ShareView, item?: ItemView) {
+  const name = item?.name ?? s.name;
+  return {
+    id: s.id,
+    url: s.url,
+    item: s.itemId,
+    kind: s.kind,
+    ...(name ? { name } : {}),
+    ...(item?.size !== undefined && item.kind !== 'text' ? { size: item.size } : {}),
+    createdAt: new Date(s.createdAt).toISOString(),
+    expiresAt: new Date(s.expiresAt).toISOString(),
+    ttl: s.ttl,
+  };
+}
+
+/** The JSON of a file request: its address, its message, what came through it. */
+function dropJSON(d: DropView) {
+  return {
+    id: d.id,
+    url: d.url,
+    ...(d.msg ? { message: d.msg } : {}),
+    by: d.byName,
+    mine: d.mine,
+    createdAt: new Date(d.createdAt).toISOString(),
+    expiresAt: new Date(d.expiresAt).toISOString(),
+    ttl: d.ttl,
+    received: d.received,
+    bytes: d.bytes,
+  };
+}
+
+/**
+ * A link to an item of the group, valid `ttl` seconds. Its content must be complete on the
+ * relay: an item just sent, or still being uploaded by its sender, is waited for.
+ */
+async function shareItem(ctx: Context, groupId: string, itemId: string, ttl: number): Promise<ShareView> {
+  const engine = await ctx.engine();
+  const item = (await ctx.view(groupId)).items.find((i) => i.id === itemId);
+  if (item?.error || item?.local) throw new CliError(tr('err.cannotShare'));
+  if (!(await changed(engine, () => engine.canShare(groupId, itemId), 60_000))) throw new CliError(tr('err.cannotShare'));
+  return engine.createShare(groupId, itemId, ttl);
 }
 
 const MIME: Record<string, string> = {
@@ -171,6 +285,8 @@ const send: Command = {
     message: { type: 'string', short: 'm', arg: 'TEXT', desc: 'opt.send.message' },
     clipboard: { type: 'boolean', short: 'c', desc: 'opt.send.clipboard' },
     name: { type: 'string', arg: 'NAME', desc: 'opt.send.name' },
+    share: { type: 'boolean', desc: 'opt.send.share' },
+    ttl: ttlOpt('opt.send.ttl'),
   },
   examples: [
     'entrenous send report.pdf photo.jpg',
@@ -179,8 +295,10 @@ const send: Command = {
     'git diff | entrenous send',
     'pg_dump app | gzip | entrenous send --name app.sql.gz',
     'entrenous send --clipboard',
+    'entrenous send report.pdf --share --ttl 24h',
   ],
   async run(ctx, args, o) {
+    if (o.ttl !== undefined && !o.share) throw usageError(tr('err.ttlNeedsShare'));
     // what to send, checked before connecting
     const files: { path: string; size: number; dir?: boolean }[] = [];
     for (const path of args) {
@@ -208,10 +326,16 @@ const send: Command = {
     relayed(group);
     const engine = await ctx.engine();
     await ctx.connect(group.id);
+    // checked before sending anything: the longest a link lives is the relay's
+    const ttl = o.share ? ttlOf(o, await ctx.view(group.id), SHARE_DEFAULT_TTL) : 0;
     const sent: unknown[] = [];
     const done = async (id: string, what: string, extra: Record<string, unknown>) => {
-      sent.push({ id, ...extra });
       say(err.green('✓ ') + tr('msg.sent', { group: group.name, what }));
+      if (!o.share) return void sent.push({ id, ...extra });
+      const s = await shareItem(ctx, group.id, id, ttl);
+      sent.push({ id, ...extra, share: { id: s.id, url: s.url, expiresAt: new Date(s.expiresAt).toISOString(), ttl: s.ttl } });
+      if (!ctx.g.json) await print(s.url + '\n');
+      say(err.dim(tr('msg.shareValid', { left: duration(s.expiresAt - Date.now()), id: s.id.slice(0, 8) })));
     };
 
     const sendBlob = async (blob: Blob, name: string) => {
@@ -296,6 +420,7 @@ const send: Command = {
 
 const get: Command = {
   name: 'get',
+  readOnly: true,
   section: 'share',
   args: '[ITEM]',
   summary: 'cmd.get',
@@ -314,6 +439,7 @@ const get: Command = {
 
 const list: Command = {
   name: 'list',
+  readOnly: true,
   aliases: ['ls'],
   section: 'share',
   args: '',
@@ -359,23 +485,42 @@ const list: Command = {
 
 const wait: Command = {
   name: 'wait',
+  readOnly: true,
   section: 'share',
   args: '',
   summary: 'cmd.wait',
   long: 'cmd.wait.long',
-  options: { timeout: timeoutOpt, note: { type: 'boolean', desc: 'opt.wait.note' }, output: outputOpt, force: forceOpt, clipboard: clipboardGetOpt },
-  examples: ['entrenous wait', 'entrenous wait --timeout 10m -o ~/Downloads/', 'entrenous wait --note --timeout 1h'],
+  options: {
+    timeout: timeoutOpt,
+    type: { type: 'string', arg: 'TYPE', desc: 'opt.wait.type' },
+    from: { type: 'string', arg: 'DEVICE', desc: 'opt.wait.from' },
+    note: { type: 'boolean', desc: 'opt.wait.note' },
+    output: outputOpt,
+    force: forceOpt,
+    clipboard: clipboardGetOpt,
+  },
+  examples: [
+    'entrenous wait',
+    'entrenous wait --timeout 10m -o ~/Downloads/',
+    'entrenous wait --type image --from Pixel -o ./captures/',
+    'entrenous wait --note --timeout 1h',
+  ],
   async run(ctx, args, o) {
     needArgs(args, 0, 0, 'entrenous wait');
     const ms = timeoutOf(o);
+    if (o.note && (o.type !== undefined || o.from !== undefined)) throw usageError(tr('err.noteFilter'));
+    const type = (o.type ?? '') as SearchType | '';
+    if (type && !SEARCH_TYPES.includes(type)) throw usageError(tr('err.badType', { value: type, types: SEARCH_TYPES.join(', ') }));
     const group = await ctx.group();
     relayed(group);
+    const from = o.from !== undefined ? findMember(group, o.from).id : undefined;
+    const wanted = (it: ItemView) => (!type || matches(it, '', type)) && (!from || it.from === from);
     const engine = await ctx.engine();
     // listening before connecting: an item arriving meanwhile is not missed
     let seen: ItemView | undefined;
     let wake = () => {};
     const off = engine.on((e) => {
-      if (e.type === 'incoming' && e.groupId === group.id && !seen) {
+      if (e.type === 'incoming' && e.groupId === group.id && !seen && wanted(e.item)) {
         seen = e.item;
         wake();
       } else if (e.type === 'change') wake();
@@ -408,16 +553,62 @@ const wait: Command = {
   },
 };
 
+const ask: Command = {
+  name: 'ask',
+  section: 'share',
+  args: 'QUESTION',
+  summary: 'cmd.ask',
+  long: 'cmd.ask.long',
+  options: { timeout: timeoutOpt, from: { type: 'string', arg: 'DEVICE', desc: 'opt.ask.from' } },
+  examples: ['entrenous ask "Deploy to production? yes/no" --timeout 30m', 'entrenous ask "Wi-Fi code?" --from Pixel --json'],
+  async run(ctx, args, o) {
+    needArgs(args, 1, 1, 'entrenous ask QUESTION');
+    const ms = timeoutOf(o);
+    const group = await ctx.group();
+    relayed(group);
+    const from = o.from !== undefined ? findMember(group, o.from).id : undefined;
+    const engine = await ctx.engine();
+    // listening before the question leaves: an answer, even quick, is not missed
+    let question: string | undefined;
+    let answer: ItemView | undefined;
+    let wake = () => {};
+    const off = engine.on((e) => {
+      if (e.type !== 'incoming' || e.groupId !== group.id || !question || answer) return;
+      const it = e.item;
+      if (it.kind !== 'text' || it.drop || (from && it.from !== from)) return;
+      answer = it;
+      wake();
+    });
+    const limit = deadline(ms); // one limit for connecting, asking and waiting
+    try {
+      await Promise.race([ctx.connect(group.id), limit]);
+      question = await Promise.race([engine.sendText(group.id, args[0]), limit]);
+      say(err.dim(tr('msg.asked', { group: group.name })));
+      await Promise.race([new Promise<void>((resolve) => (answer ? resolve() : (wake = resolve))), limit]);
+    } finally {
+      off();
+    }
+    const view = await ctx.view(group.id);
+    const item = view.items.find((i) => i.id === answer!.id) ?? answer!;
+    const c = await fetchContent(engine, group.id, item);
+    if (ctx.g.json) return void (await json(itemJSON(item, view.items.indexOf(item) + 1 || undefined, { text: c.text, question })));
+    await printText(c.text ?? '');
+  },
+};
+
 const watch: Command = {
   name: 'watch',
+  readOnly: true,
+  mcp: { required: ['timeout'] },
   section: 'share',
   args: '',
   summary: 'cmd.watch',
   long: 'cmd.watch.long',
-  options: { output: { type: 'string', short: 'o', arg: 'FOLDER', desc: 'opt.watch.output' } },
-  examples: ['entrenous watch', 'entrenous watch -o ~/Downloads/entrenous/', 'entrenous watch --json | jq --unbuffered -r .text'],
+  options: { output: { type: 'string', short: 'o', arg: 'FOLDER', desc: 'opt.watch.output' }, timeout: { type: 'string', arg: 'DURATION', desc: 'opt.watch.timeout' } },
+  examples: ['entrenous watch', 'entrenous watch -o ~/Downloads/entrenous/', 'entrenous watch --timeout 10m --json', 'entrenous watch --json | jq --unbuffered -r .text'],
   async run(ctx, args, o) {
     needArgs(args, 0, 0, 'entrenous watch');
+    const ms = timeoutOf(o);
     const group = await ctx.group();
     relayed(group);
     const engine = await ctx.engine();
@@ -451,7 +642,9 @@ const watch: Command = {
     });
     await ctx.connect(group.id);
     say(err.dim(tr('msg.watching', { group: group.name })));
-    await new Promise(() => {}); // until Ctrl-C
+    // until Ctrl-C, or the end of --timeout: a normal end either way
+    await new Promise<void>((resolve) => ms !== undefined && setTimeout(resolve, ms));
+    await queue; // what arrived is printed (and saved) before the end
   },
 };
 
@@ -487,6 +680,7 @@ const note: Command = {
 
 const rmCmd: Command = {
   name: 'rm',
+  destructive: true,
   aliases: ['delete'],
   section: 'share',
   args: 'ITEM… | --all',
@@ -517,6 +711,7 @@ function pinCommand(on: boolean): Command {
   const name = on ? 'pin' : 'unpin';
   return {
     name,
+    ...(on ? {} : { destructive: true }), // an old item goes once unpinned
     section: 'share',
     args: 'ITEM…',
     summary: on ? 'cmd.pin' : 'cmd.unpin',
@@ -540,6 +735,186 @@ function pinCommand(on: boolean): Command {
     },
   };
 }
+
+// ------------------------------------------------------------------ links
+
+const share: Command = {
+  name: 'share',
+  section: 'links',
+  args: '[ITEM]',
+  summary: 'cmd.share',
+  long: 'cmd.share.long',
+  options: { ttl: ttlOpt('opt.share.ttl') },
+  examples: ['entrenous share', 'entrenous share 2 --ttl 10m', 'entrenous send report.pdf --share --ttl 24h', 'entrenous share --json'],
+  async run(ctx, args, o) {
+    needArgs(args, 0, 1, 'entrenous share [ITEM]');
+    const group = await ctx.group();
+    relayed(group);
+    await ctx.connect(group.id);
+    const view = await ctx.view(group.id);
+    const item = findItem(view, args[0]);
+    const s = await shareItem(ctx, group.id, item.id, ttlOf(o, view, SHARE_DEFAULT_TTL));
+    if (ctx.g.json) return void (await json(shareJSON(s, item)));
+    await print(s.url + '\n');
+    say(err.dim(tr('msg.shareValid', { left: duration(s.expiresAt - Date.now()), id: s.id.slice(0, 8) })));
+  },
+};
+
+const shares: Command = {
+  name: 'shares',
+  readOnly: true,
+  section: 'links',
+  args: '',
+  summary: 'cmd.shares',
+  long: 'cmd.shares.long',
+  options: {},
+  examples: ['entrenous shares', 'entrenous shares --json'],
+  async run(ctx, args) {
+    needArgs(args, 0, 0, 'entrenous shares');
+    const group = await ctx.group();
+    const engine = await ctx.engine();
+    await ctx.connect(group.id);
+    const view = await ctx.view(group.id);
+    const list = engine.shares(group.id).map((s) => ({ s, item: view.items.find((i) => i.id === s.itemId) }));
+    if (ctx.g.json) return void (await json(list.map(({ s, item }) => shareJSON(s, item))));
+    if (!list.length) return say(tr('msg.noShare', { group: group.name }));
+    const rows = list.map(({ s, item }) => [
+      out.bold(s.id.slice(0, 8)),
+      item ? summary(item, 30) : out.dim(tr('msg.itemGone')),
+      out.dim(tr('msg.expires', { d: duration(s.expiresAt - Date.now()) })),
+      s.url,
+    ]);
+    await print(table(rows));
+  },
+};
+
+const unshare: Command = {
+  name: 'unshare',
+  destructive: true,
+  section: 'links',
+  args: 'LINK… | --all',
+  summary: 'cmd.unshare',
+  long: 'cmd.unshare.long',
+  options: { all: { type: 'boolean', desc: 'opt.unshare.all' } },
+  examples: ['entrenous unshare 3f2a', "entrenous unshare 'https://entrenous.0xdba.dev/s/#…'", 'entrenous unshare --all'],
+  async run(ctx, args, o) {
+    if (!o.all && !args.length) throw usageError(tr('err.usage', { usage: 'entrenous unshare LINK… | --all' }));
+    const group = await ctx.group();
+    const engine = await ctx.engine();
+    const list = engine.shares(group.id);
+    const gone = o.all ? list : [...new Set(args.map((ref) => findLink(list, ref, group, 'share')))]; // all found before deleting any
+    if (gone.length) await ctx.connect(group.id);
+    for (const s of gone) await engine.deleteShare(s.id);
+    if (ctx.g.json) await json(gone.map((s) => s.id));
+    say(err.green('✓ ') + tr('msg.unshared', { n: gone.length }));
+  },
+};
+
+const request: Command = {
+  name: 'request',
+  mcp: { hide: ['wait', 'timeout', 'output', 'force'], note: 'mcp.request' },
+  section: 'links',
+  args: '[MESSAGE]',
+  summary: 'cmd.request',
+  long: 'cmd.request.long',
+  options: {
+    ttl: ttlOpt('opt.request.ttl'),
+    wait: { type: 'boolean', short: 'w', desc: 'opt.request.wait' },
+    timeout: timeoutOpt,
+    output: outputOpt,
+    force: forceOpt,
+  },
+  examples: ['entrenous request "Your holiday photos, please"', 'entrenous request --ttl 1h --wait -o ~/Downloads/', 'entrenous request --json'],
+  async run(ctx, args, o) {
+    needArgs(args, 0, 1, 'entrenous request [MESSAGE]');
+    const msg = (args[0] ?? '').trim();
+    if (msg.length > DROP_MESSAGE_MAX) throw usageError(tr('err.messageTooLong', { n: msg.length, max: DROP_MESSAGE_MAX }));
+    if (!o.wait && (o.timeout !== undefined || o.output !== undefined || o.force)) throw usageError(tr('err.needsWait'));
+    const ms = timeoutOf(o);
+    const group = await ctx.group();
+    relayed(group);
+    const engine = await ctx.engine();
+    // listening before the link exists: what comes through it is never missed
+    let id: string | undefined;
+    let got: ItemView | undefined;
+    let wake = () => {};
+    const off = engine.on((e) => {
+      if (e.type !== 'incoming' || e.groupId !== group.id || got || !id || e.item.drop !== id) return;
+      got = e.item;
+      wake();
+    });
+    try {
+      await ctx.connect(group.id);
+      const d = await engine.createDrop(group.id, ttlOf(o, await ctx.view(group.id), DROP_DEFAULT_TTL), msg);
+      id = d.id;
+      if (ctx.g.json) await json(dropJSON(d));
+      else {
+        await print(d.url + '\n');
+        say(err.dim(tr('msg.requestValid', { left: duration(d.expiresAt - Date.now()), id: d.id.slice(0, 8) })));
+      }
+      if (!o.wait) return;
+      say(err.dim(tr('msg.waitingRequest')));
+      // at the latest, until the link expires
+      const limit = Math.min(ms ?? Infinity, d.expiresAt - Date.now());
+      await Promise.race([new Promise<void>((resolve) => (got ? resolve() : (wake = resolve))), deadline(limit)]);
+    } finally {
+      off();
+    }
+    const view = await ctx.view(group.id);
+    const item = view.items.find((i) => i.id === got!.id) ?? got!;
+    await deliver(ctx, view, item, o, view.items.indexOf(item) + 1 || undefined);
+  },
+};
+
+const requests: Command = {
+  name: 'requests',
+  readOnly: true,
+  section: 'links',
+  args: '',
+  summary: 'cmd.requests',
+  long: 'cmd.requests.long',
+  options: {},
+  examples: ['entrenous requests', 'entrenous requests --json'],
+  async run(ctx, args) {
+    needArgs(args, 0, 0, 'entrenous requests');
+    const group = await ctx.group();
+    const engine = await ctx.engine();
+    await ctx.connect(group.id);
+    const list = engine.drops(group.id);
+    if (ctx.g.json) return void (await json(list.map(dropJSON)));
+    if (!list.length) return say(tr('msg.noRequest', { group: group.name }));
+    const rows = list.map((d) => [
+      out.bold(d.id.slice(0, 8)),
+      d.msg ? '“' + oneLine(d.msg, 30) + '”' : out.dim('—'),
+      tr('msg.received', { n: d.received }),
+      out.dim(tr('msg.expires', { d: duration(d.expiresAt - Date.now()) })),
+      d.url,
+    ]);
+    await print(table(rows));
+  },
+};
+
+const unrequest: Command = {
+  name: 'unrequest',
+  destructive: true,
+  section: 'links',
+  args: 'LINK… | --all',
+  summary: 'cmd.unrequest',
+  long: 'cmd.unrequest.long',
+  options: { all: { type: 'boolean', desc: 'opt.unrequest.all' } },
+  examples: ['entrenous unrequest 9c1e', 'entrenous unrequest --all'],
+  async run(ctx, args, o) {
+    if (!o.all && !args.length) throw usageError(tr('err.usage', { usage: 'entrenous unrequest LINK… | --all' }));
+    const group = await ctx.group();
+    const engine = await ctx.engine();
+    await ctx.connect(group.id);
+    const list = engine.drops(group.id);
+    const gone = o.all ? list : [...new Set(args.map((ref) => findLink(list, ref, group, 'request')))]; // all found before deleting any
+    for (const d of gone) await engine.deleteDrop(group.id, d.id);
+    if (ctx.g.json) await json(gone.map((d) => d.id));
+    say(err.green('✓ ') + tr('msg.unrequested', { n: gone.length }));
+  },
+};
 
 // ------------------------------------------------------------------ devices and groups
 
@@ -572,6 +947,7 @@ const join: Command = {
 
 const invite: Command = {
   name: 'invite',
+  mcp: { early: true, note: 'mcp.invite' },
   section: 'devices',
   args: '',
   summary: 'cmd.invite',
@@ -629,6 +1005,7 @@ const create: Command = {
 
 const groups: Command = {
   name: 'groups',
+  readOnly: true,
   section: 'devices',
   args: '',
   summary: 'cmd.groups',
@@ -655,6 +1032,67 @@ const groups: Command = {
   },
 };
 
+/** The settings of a group, as `group` shows them. */
+function groupJSON(g: GroupView) {
+  return { id: g.id, name: g.name, relay: g.relay, ttl: g.ttl, maxTtl: g.maxTtl, maxItems: g.maxItems, localOnly: g.localOnly, devices: g.members.length };
+}
+
+const groupCmd: Command = {
+  name: 'group',
+  destructive: true, // a shorter retention, a smaller history: items deleted
+  section: 'devices',
+  args: '',
+  summary: 'cmd.group',
+  long: 'cmd.group.long',
+  options: {
+    name: { type: 'string', arg: 'NAME', desc: 'opt.group.name' },
+    ttl: ttlOpt('opt.group.ttl'),
+    'max-items': { type: 'string', arg: 'N', desc: 'opt.group.maxItems' },
+  },
+  examples: ['entrenous group', 'entrenous group --name Work', 'entrenous group --ttl 1h --max-items 0', 'entrenous -g Work group --json'],
+  async run(ctx, args, o) {
+    needArgs(args, 0, 0, 'entrenous group');
+    let max: number | undefined;
+    if (o['max-items'] !== undefined) {
+      max = Number(o['max-items']);
+      if (!Number.isInteger(max) || max < 0) throw usageError(tr('err.badNumber', { value: o['max-items'] }));
+    }
+    const name = o.name?.trim();
+    if (o.name !== undefined && !name) throw usageError(tr('err.emptyName'));
+    const group = await ctx.group();
+    const engine = await ctx.engine();
+    await ctx.connect(group.id);
+    const ttl = o.ttl !== undefined ? ttlOf(o, await ctx.view(group.id), 0) : undefined; // checked before changing anything
+    const changes: string[] = [];
+    if (name !== undefined && name !== group.name) {
+      await engine.renameGroup(group.id, name);
+      changes.push(tr('msg.groupName', { name }));
+    }
+    if (ttl !== undefined) {
+      await engine.setTtl(group.id, ttl);
+      changes.push(tr('msg.groupTtl', { d: duration(ttl * 1000) }));
+    }
+    if (max !== undefined) {
+      await engine.setMaxItems(group.id, max);
+      // the items beyond the new size are deleted from here: before this command ends
+      await changed(engine, () => !max || engine.groups.find((g) => g.id === group.id)!.items.filter((i) => !i.pinned).length <= max, 5000);
+      changes.push(max ? tr(max < 2 ? 'msg.groupMax.one' : 'msg.groupMax.other', { n: max }) : tr('msg.groupUnlimited'));
+    }
+    const view = await ctx.view(group.id);
+    if (ctx.g.json) return void (await json(groupJSON(view)));
+    if (changes.length) return say(err.green('✓ ') + tr('msg.groupChanged', { group: view.name, what: changes.join(', ') }));
+    const rows = [
+      [out.dim(tr('msg.name')), out.bold(view.name)],
+      [out.dim(tr('msg.relay')), view.relay],
+      [out.dim(tr('msg.keep')), duration(view.ttl * 1000) + out.dim('  (' + tr('msg.atMost', { d: duration(view.maxTtl * 1000) }) + ')')],
+      [out.dim(tr('msg.history')), view.maxItems ? tr(view.maxItems < 2 ? 'msg.items.one' : 'msg.items.other', { n: view.maxItems }) : tr('msg.unlimited')],
+      [out.dim(tr('msg.members')), String(view.members.length)],
+    ];
+    if (view.localOnly) rows.push([out.dim(tr('msg.mode')), tr('msg.localOnly')]);
+    await print(table(rows));
+  },
+};
+
 const use: Command = {
   name: 'use',
   section: 'devices',
@@ -672,6 +1110,7 @@ const use: Command = {
 
 const leave: Command = {
   name: 'leave',
+  destructive: true,
   section: 'devices',
   args: '[GROUP]',
   summary: 'cmd.leave',
@@ -690,8 +1129,58 @@ const leave: Command = {
   },
 };
 
+const devices: Command = {
+  name: 'devices',
+  readOnly: true,
+  section: 'devices',
+  args: '',
+  summary: 'cmd.devices',
+  options: {},
+  examples: ['entrenous devices', 'entrenous devices --json'],
+  async run(ctx, args) {
+    needArgs(args, 0, 0, 'entrenous devices');
+    const group = await ctx.group();
+    await ctx.connect(group.id, 8000).catch(() => {}); // offline: the list all the same
+    const view = await ctx.view(group.id);
+    if (ctx.g.json) return void (await json(view.members.map((m) => ({ id: m.id, name: m.name, platform: m.platform, me: m.me, online: m.online }))));
+    const rows = view.members.map((m) => [
+      m.online ? out.green('●') : out.dim('○'),
+      m.name + (m.me ? out.dim(' (' + tr('msg.you') + ')') : ''),
+      out.dim(platformLabel(m.platform)),
+      out.dim(m.id.slice(0, 8)),
+    ]);
+    await print(table(rows));
+  },
+};
+
+const remove: Command = {
+  name: 'remove',
+  destructive: true,
+  section: 'devices',
+  args: 'DEVICE',
+  summary: 'cmd.remove',
+  long: 'cmd.remove.long',
+  options: { yes: yesOpt },
+  examples: ['entrenous remove Pixel', 'entrenous remove 2ux1g1 --yes'],
+  async run(ctx, args, o) {
+    needArgs(args, 1, 1, 'entrenous remove DEVICE');
+    const group = await ctx.group();
+    const m = findMember(group, args[0]);
+    if (m.me) throw usageError(tr('err.removeSelf'));
+    // left alone, this device keeps an empty group: the relay forgets its history
+    const last = group.members.length <= 2;
+    await confirmed(tr(last ? 'msg.confirmRemoveLast' : 'msg.confirmRemove', { name: m.name, group: group.name }), !!o.yes);
+    const engine = await ctx.engine();
+    await ctx.connect(group.id);
+    await engine.removeMember(group.id, m.id);
+    if (ctx.g.json) await json({ id: m.id, name: m.name });
+    say(err.green('✓ ') + tr('msg.removed', { name: m.name, group: group.name }));
+  },
+};
+
 const status: Command = {
   name: 'status',
+  readOnly: true,
   aliases: ['info'],
   section: 'devices',
   args: '',
@@ -771,6 +1260,7 @@ const name: Command = {
 
 const reset: Command = {
   name: 'reset',
+  destructive: true,
   section: 'devices',
   args: '',
   summary: 'cmd.reset',
@@ -793,4 +1283,24 @@ const reset: Command = {
   },
 };
 
-export const COMMANDS: Command[] = [send, get, list, wait, watch, note, pinCommand(true), pinCommand(false), rmCmd, join, invite, create, groups, use, leave, status, name, reset];
+const mcp: Command = {
+  name: 'mcp',
+  section: 'agents',
+  args: '',
+  summary: 'cmd.mcp',
+  long: 'cmd.mcp.long',
+  options: {},
+  examples: ['claude mcp add entrenous -- entrenous mcp', 'entrenous --home ~/.entrenous-agent mcp'],
+  mcp: { skip: true },
+  async run(ctx, args) {
+    needArgs(args, 0, 0, 'entrenous mcp');
+    return serve(ctx, COMMANDS, __VERSION__);
+  },
+};
+
+export const COMMANDS: Command[] = [
+  send, get, list, wait, ask, watch, note, pinCommand(true), pinCommand(false), rmCmd,
+  share, shares, unshare, request, requests, unrequest,
+  join, invite, create, groups, groupCmd, use, devices, remove, leave, status, name, reset,
+  mcp,
+];

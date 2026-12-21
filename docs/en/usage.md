@@ -37,7 +37,7 @@ On first launch, a computer creates a "My devices" group on its own.
 ## 2. Pair your devices
 
 1. On a device that's already paired: **Settings → Invite a device**. A QR code appears
-   (valid for 3 minutes, for a single device).
+   (valid for 15 minutes, for a single device).
 2. On the new device: scan it with the camera (or **Scan a QR code** in the app), or paste the
    invitation link shown under the QR code into **Join** (on the home screen, or in Settings).
    Handy on a computer without a camera, or to send the link remotely through a messaging app.

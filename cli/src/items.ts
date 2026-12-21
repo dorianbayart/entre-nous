@@ -126,9 +126,12 @@ export async function saveBlob(blob: Blob, name: string, output: string | undefi
   let file = name;
   let exact = false; // a file name given: no other name, only --force
   if (output) {
-    const isDir = /[\\/]$/.test(output) || (await stat(output).then((s) => s.isDirectory(), () => false));
-    if (isDir) dir = resolve(output);
-    else {
+    const slash = /[\\/]$/.test(output);
+    const isDir = slash || (await stat(output).then((s) => s.isDirectory(), () => false));
+    if (isDir) {
+      dir = resolve(output);
+      if (slash) await mkdir(dir, { recursive: true }); // “captures/”: a folder, made if needed
+    } else {
       dir = resolve(output, '..');
       file = basename(output);
       exact = true;

@@ -42,11 +42,17 @@ entrenous get                            # print the latest text, or save the la
 entrenous wait --timeout 10m             # wait for the next item from another device
 entrenous watch -o ~/Downloads/          # save everything that arrives, until Ctrl-C
 entrenous note "Deploy? yes/no"          # the shared note, live on every device
+entrenous ask "Deploy? yes/no"           # ask, then print the answer sent from the phone
+entrenous send report.pdf --share        # send, and print a link for someone outside the group
+entrenous request --wait                 # a link for someone to send you files, then wait for them
 entrenous status                         # this device, its groups, who is online
 ```
 
 Every command has `--help` and `--json`. Results go to stdout, messages to stderr; exit codes are
 documented (`124` on timeout, `3` without a group…), so it fits in scripts and in AI agents' hands.
+
+`entrenous mcp` serves the same commands as the tools of an MCP server, for assistants without a
+terminal (Claude Desktop…): `claude mcp add entrenous -- entrenous mcp`.
 
 ## Security
 

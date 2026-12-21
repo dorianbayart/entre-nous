@@ -1,6 +1,11 @@
 # What's new
 [Français](CHANGELOG.md)
 
+## 0.1.67 — 2026-12-21
+- With the entrenous command, an AI agent can share a file by link, ask you for files or wait for your answer to a question.
+- An invitation now lasts 15 minutes: time enough to carry it to another computer.
+- Claude Desktop and other AI assistants can use Entre Nous, with the entrenous mcp command.
+
 ## 0.1.66 — 2026-12-12
 - The Mac app installs with Homebrew.
 

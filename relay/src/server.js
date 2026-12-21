@@ -29,7 +29,7 @@ const gzip = promisify(zlib.gzip);
 
 const CHUNK_MAX = 1024 * 1024 + 128 * 1024; // 1 MiB of plaintext + padding and tag
 const META_MAX = 512 * 1024;
-const PAIR_TTL = 5 * 60 * 1000;
+const PAIR_TTL = 20 * 60 * 1000; // longer than an invitation (15 min): never gone under it
 const MAX_CONN_PER_IP = 32;
 const IDLE_AFTER = parseDuration(env.IDLE_AFTER || '10m') * 1000; // no activity for this long: may restart
 // Requests that do not count as activity: devices make them by themselves while connected.
