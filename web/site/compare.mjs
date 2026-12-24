@@ -228,7 +228,7 @@ const pushbullet = {
     <ul>
       <li><strong>Aucun compte</strong>&nbsp;: tes appareils s’associent en scannant un QR&nbsp;code. Ni Google, ni e-mail, ni mot de passe.</li>
       <li><strong>Tout est chiffré de bout en bout</strong>&nbsp;: textes, liens, photos et fichiers. Le serveur ne voit que des données illisibles.</li>
-      <li><strong>Un dossier s’envoie aussi facilement qu’un fichier</strong>. La version gratuite donne 25&nbsp;Mo à chaque groupe sur le serveur public&nbsp;; avec le réglage «&nbsp;Réseau local uniquement&nbsp;», pas de limite de taille.</li>
+      <li><strong>Un dossier s’envoie aussi facilement qu’un fichier</strong>. La version gratuite offre 25&nbsp;Mo sur le serveur public&nbsp;; avec le réglage «&nbsp;Réseau local uniquement&nbsp;», pas de limite de taille.</li>
       <li><strong>Le presse-papier partagé est gratuit</strong>&nbsp;: sur Mac, Windows et Linux, ce que tu copies arrive tout seul sur tes autres appareils.</li>
       <li><strong>Sur iPhone aussi</strong>, avec l’appli web, et dans un terminal avec la commande <strong>entrenous</strong>.</li>
       <li><strong>Rien ne traîne</strong>&nbsp;: tout s’efface après la durée de ton choix, 24&nbsp;heures au plus dans la version gratuite.</li>
@@ -264,7 +264,7 @@ ${table('fr', ['Entre Nous', 'Pushbullet', 'KDE Connect', 'Lien avec Windows'])}
     <ul>
       <li><strong>No account</strong>: your devices pair by scanning a QR&nbsp;code. No Google, no email, no password.</li>
       <li><strong>Everything is end-to-end encrypted</strong>: text, links, photos and files. The server only ever sees unreadable data.</li>
-      <li><strong>A folder is as easy to send as a file</strong>. The free version gives each group 25&nbsp;MB on the public server; when the group is set to “Local network only”, there is no size limit.</li>
+      <li><strong>A folder is as easy to send as a file</strong>. The free version offers 25&nbsp;MB on the public server; when the group is set to “Local network only”, there is no size limit.</li>
       <li><strong>The shared clipboard is free</strong>: on Mac, Windows and Linux, what you copy shows up on your other devices by itself.</li>
       <li><strong>On iPhone too</strong>, with the web app, and in a terminal with the <strong>entrenous</strong> command.</li>
       <li><strong>Nothing lingers</strong>: everything is deleted after the time you choose, 24&nbsp;hours at most in the free version.</li>
