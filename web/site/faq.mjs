@@ -26,9 +26,8 @@ export const faq = {
         <summary>Combien de temps mes données sont-elles gardées&nbsp;?</summary>
         <p>24&nbsp;heures par défaut, ou la durée que tu choisis dans les réglages du groupe. Ensuite, tout s’efface.</p>
         <p>Dans la version gratuite, tu choisis entre 10&nbsp;minutes, 1&nbsp;heure et 24&nbsp;heures, et l’historique garde
-          jusqu’à 10&nbsp;éléments, plus un élément épinglé. Avec Entre&nbsp;Nous&nbsp;+, bientôt disponible, ce sera 7 ou
-          30&nbsp;jours, avec un historique et des épingles sans limite. Sur <a href="/fr/auto-hebergement/">ton propre
-          serveur</a>, c’est toi qui fixes ces limites.</p>
+          jusqu’à 10&nbsp;éléments, plus un élément épinglé.
+          Sur <a href="/fr/auto-hebergement/">ton propre serveur</a>, c’est toi qui fixes ces limites, jusqu’à 30&nbsp;jours.</p>
         <a class="figure" href="/images/reglages.webp"><picture><source srcset="/images/reglages-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/images/reglages.webp" width="1200" height="1040" loading="lazy"
            alt="Les réglages de l’appareil et du groupe, et la liste des appareils du groupe"></picture></a>
       </details>
@@ -136,8 +135,8 @@ export const faq = {
         <summary>How long is my data kept?</summary>
         <p>24&nbsp;hours by default, or the time you choose in the group’s settings. After that, everything is deleted.</p>
         <p>In the free version, you choose between 10&nbsp;minutes, 1&nbsp;hour and 24&nbsp;hours, and the history keeps
-          up to 10&nbsp;items, plus a pinned one. With Entre&nbsp;Nous&nbsp;+, coming soon, it will be 7 or 30&nbsp;days, with no
-          limit on the history or on pins. On <a href="/self-hosting/">your own server</a>, you set these limits.</p>
+          up to 10&nbsp;items, plus a pinned one.
+          On <a href="/self-hosting/">your own server</a>, you set these limits, up to 30&nbsp;days.</p>
         <a class="figure" href="/images/reglages-en.webp"><picture><source srcset="/images/reglages-sombre-en.webp" media="(prefers-color-scheme: dark)"><img src="/images/reglages-en.webp" width="1200" height="1040" loading="lazy"
            alt="The device and group settings, and the list of the group’s devices"></picture></a>
       </details>

@@ -1,6 +1,9 @@
 # What's new
 [Français](CHANGELOG.md)
 
+## 0.1.73 — 2026-12-24
+- When a limit blocks a file or a pin, the message says whether it's the free version's or your server's.
+
 ## 0.1.71 — 2026-12-24
 - In the free version, each group has 25 MB of space on the server; Settings show how much is taken.
 - The free version keeps one pinned item per group; no limit with Entre Nous +, coming soon.

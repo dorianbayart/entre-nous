@@ -82,7 +82,6 @@ propre serveur, c'est toi qui les fixes.
 | Éléments épinglés | 1 | sans limite si tu veux |
 
 - Avec le réglage **Réseau local uniquement**, la taille des fichiers est sans limite, même dans la version gratuite.
-- **Entre Nous +**, bientôt disponible : 7 ou 30 jours de conservation, historique et épingles sans limite.
 - Pour changer les limites de ton serveur : [docs/deploiement.md](docs/deploiement.md#réglages).
 
 ## Et AirDrop, KDE Connect, LocalSend ?
