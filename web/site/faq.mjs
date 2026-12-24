@@ -24,10 +24,11 @@ export const faq = {
       </details>
       <details>
         <summary>Combien de temps mes données sont-elles gardées&nbsp;?</summary>
-        <p>24&nbsp;heures par défaut. Tu peux choisir 10&nbsp;minutes, 1&nbsp;heure, 24&nbsp;heures ou 7&nbsp;jours.
-          Ensuite, tout s’efface.</p>
-        <p>Dans les réglages du groupe, tu choisis aussi la taille de l’historique (1&nbsp;élément, 10 ou
-          sans limite) et la taille maximale du partage automatique.</p>
+        <p>24&nbsp;heures par défaut, ou la durée que tu choisis dans les réglages du groupe. Ensuite, tout s’efface.</p>
+        <p>Dans la version gratuite, tu choisis entre 10&nbsp;minutes, 1&nbsp;heure et 24&nbsp;heures, et l’historique garde
+          jusqu’à 10&nbsp;éléments, plus un élément épinglé. Avec Entre&nbsp;Nous&nbsp;+, bientôt disponible, ce sera 7 ou
+          30&nbsp;jours, avec un historique et des épingles sans limite. Sur <a href="/fr/auto-hebergement/">ton propre
+          serveur</a>, c’est toi qui fixes ces limites.</p>
         <a class="figure" href="/images/reglages.webp"><picture><source srcset="/images/reglages-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/images/reglages.webp" width="1200" height="1040" loading="lazy"
            alt="Les réglages de l’appareil et du groupe, et la liste des appareils du groupe"></picture></a>
       </details>
@@ -48,7 +49,7 @@ export const faq = {
         <p>Sur un appareil déjà associé, ouvre <strong>Réglages → Inviter un appareil</strong>.
           Scanne le QR&nbsp;code avec le nouvel appareil, ou colle le lien dans <strong>Rejoindre</strong>
           (pratique sur un ordinateur sans caméra, ou à distance).
-          L’invitation est valable 3&nbsp;minutes, pour un seul appareil.</p>
+          L’invitation est valable 15&nbsp;minutes, pour un seul appareil.</p>
         <a class="figure" href="/images/association.webp"><picture><source srcset="/images/association-sombre.webp" media="(prefers-color-scheme: dark)"><img src="/images/association.webp" width="1200" height="1040" loading="lazy"
            alt="Le Mac affiche le QR code d’invitation et son lien ; le téléphone le scanne, ou colle le lien"></picture></a>
       </details>
@@ -98,9 +99,11 @@ export const faq = {
       </details>
       <details>
         <summary>Y a-t-il une limite de taille&nbsp;?</summary>
-        <p>Oui&nbsp;: 25&nbsp;Mo en tout par groupe sur le serveur. La place prise est indiquée dans les Réglages.
-          Avec <strong>Réseau local uniquement</strong>, les fichiers vont d’un appareil à l’autre, sans limite de taille.
-          Sur ordinateur, le partage automatique s’arrête à 1&nbsp;Mo par défaut&nbsp;; au-delà, envoie le
+        <p>Elle dépend du serveur. Dans la version gratuite, chaque groupe a 25&nbsp;Mo en tout sur le serveur public&nbsp;;
+          la place prise est indiquée dans les Réglages. Sur <a href="/fr/auto-hebergement/">ton propre serveur</a>,
+          c’est toi qui choisis.</p>
+        <p>Avec <strong>Réseau local uniquement</strong>, les fichiers vont d’un appareil à l’autre, sans limite de taille.</p>
+        <p>Sur ordinateur, le partage automatique s’arrête à 1&nbsp;Mo par défaut (jusqu’à 100&nbsp;Mo dans les réglages du groupe)&nbsp;; au-delà, envoie le
           fichier avec le bouton <strong>Fichier</strong>.</p>
       </details>
       <details>
@@ -131,10 +134,10 @@ export const faq = {
       </details>
       <details>
         <summary>How long is my data kept?</summary>
-        <p>24&nbsp;hours by default. You can choose 10&nbsp;minutes, 1&nbsp;hour, 24&nbsp;hours or 7&nbsp;days.
-          After that, everything is deleted.</p>
-        <p>In the group’s settings, you also choose the size of the history (1&nbsp;item, 10 or
-          unlimited) and the maximum size of automatic sharing.</p>
+        <p>24&nbsp;hours by default, or the time you choose in the group’s settings. After that, everything is deleted.</p>
+        <p>In the free version, you choose between 10&nbsp;minutes, 1&nbsp;hour and 24&nbsp;hours, and the history keeps
+          up to 10&nbsp;items, plus a pinned one. With Entre&nbsp;Nous&nbsp;+, coming soon, it will be 7 or 30&nbsp;days, with no
+          limit on the history or on pins. On <a href="/self-hosting/">your own server</a>, you set these limits.</p>
         <a class="figure" href="/images/reglages-en.webp"><picture><source srcset="/images/reglages-sombre-en.webp" media="(prefers-color-scheme: dark)"><img src="/images/reglages-en.webp" width="1200" height="1040" loading="lazy"
            alt="The device and group settings, and the list of the group’s devices"></picture></a>
       </details>
@@ -155,7 +158,7 @@ export const faq = {
         <p>On a device that is already paired, open <strong>Settings → Invite a device</strong>.
           Scan the QR&nbsp;code with the new device, or paste the link into <strong>Join</strong>
           (handy on a computer without a camera, or remotely).
-          The invitation is valid for 3&nbsp;minutes, for a single device.</p>
+          The invitation is valid for 15&nbsp;minutes, for a single device.</p>
         <a class="figure" href="/images/association-en.webp"><picture><source srcset="/images/association-sombre-en.webp" media="(prefers-color-scheme: dark)"><img src="/images/association-en.webp" width="1200" height="1040" loading="lazy"
            alt="The Mac shows the invitation QR code and its link; the phone scans it, or pastes the link"></picture></a>
       </details>
@@ -205,9 +208,10 @@ export const faq = {
       </details>
       <details>
         <summary>Is there a size limit?</summary>
-        <p>Yes: 25&nbsp;MB in all per group on the server. Settings show how much is taken.
-          With <strong>Local network only</strong>, files go from one device to the other, with no size limit.
-          On a computer, automatic sharing stops at 1&nbsp;MB by default; above that, send the
+        <p>It depends on the server. In the free version, each group has 25&nbsp;MB in all on the public server;
+          Settings show how much is taken. On <a href="/self-hosting/">your own server</a>, you choose.</p>
+        <p>With <strong>Local network only</strong>, files go from one device to the other, with no size limit.</p>
+        <p>On a computer, automatic sharing stops at 1&nbsp;MB by default (up to 100&nbsp;MB in the group’s settings); above that, send the
           file with the <strong>File</strong> button.</p>
       </details>
       <details>

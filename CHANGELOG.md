@@ -2,7 +2,7 @@
 [English](CHANGELOG.en.md)
 
 ## 0.1.71 — 2026-12-24
-- Chaque groupe a 25 Mo de place sur le serveur ; les Réglages montrent ce qui est pris.
+- Dans la version gratuite, chaque groupe a 25 Mo de place sur le serveur ; les Réglages montrent ce qui est pris.
 - La version gratuite garde un élément épinglé par groupe ; sans limite avec Entre Nous +, bientôt disponible.
 - Quand un envoi est refusé, l'appli dit pourquoi : groupe plein, fichier trop gros ou relais saturé.
 

@@ -23,10 +23,10 @@ Ce document garde les choix structurants et ce qui est réellement implémenté 
 | Langues | Français et anglais (interface, page d'accueil, docs) ; langue du système ou du navigateur, l'anglais pour toute autre ; réglage par appareil (Réglages → Langue) ; page d'accueil négociée par `Accept-Language` sur `/`, `/fr/` et `/en/` explicites |
 | Transport | Relais WebSocket ; WebRTC direct entre appareils du même réseau (mode local, §8 bis) |
 | Hors ligne | Boîte aux lettres chiffrée sur le relais, historique partagé jusqu'à expiration |
-| Rétention | Réglage du groupe, modifiable par tout membre, 24 h par défaut, plafonnée par `MAX_TTL` (7 j) ; raccourcir s'applique aussi aux éléments existants, allonger seulement aux nouveaux |
+| Rétention | Réglage du groupe, modifiable par tout membre, 24 h par défaut, plafonnée par `MAX_TTL` (24 h dans la version gratuite) ; raccourcir s'applique aussi aux éléments existants, allonger seulement aux nouveaux |
 | Retrait d'un appareil | Par n'importe quel membre ; rotation des clés, l'historique suit les membres restants |
-| Taille des envois | 25 Mo par groupe sur le relais (`MAX_GROUP_STORAGE`, 0 = illimité), sans limite en réseau local uniquement ; partage automatique du Mac limité par un réglage du groupe (1 Mo par défaut, 10 Mo, 100 Mo) ; le relais est borné par `MAX_STORAGE` et `mem_limit` |
-| Taille de l'historique | Réglage du groupe : 1, 10 (défaut) ou illimité ; appliquée par les appareils, qui suppriment les plus anciens non épinglés (le relais ne sait pas lesquels sont épinglés ; la note en direct ne compte pas) |
+| Taille des envois | Version gratuite : 25 Mo par groupe sur le relais (`MAX_GROUP_STORAGE`, 0 = illimité) ; sans limite en réseau local uniquement ; partage automatique du Mac limité par un réglage du groupe (1 Mo par défaut, 10 Mo, 100 Mo) ; le relais est borné par `MAX_STORAGE` et `mem_limit` |
+| Taille de l'historique | Réglage du groupe : 1, 10 (défaut) ou illimité, plafonné par `MAX_ITEMS` (10 dans la version gratuite) ; appliquée par les appareils, qui suppriment les plus anciens non épinglés (le relais ne sait pas lesquels sont épinglés ; la note en direct ne compte pas) |
 | Relais | Un conteneur Node + Redis en RAM, sans volume par défaut ; volume optionnel (`PERSIST`) |
 | Adresses | Page d'accueil sur `/`, PWA sous `/app/`, appli Mac en `/download/Entre-Nous-mac.zip` ; relais public `https://entrenous.0xdba.dev` |
 
@@ -391,7 +391,7 @@ Ce document garde les choix structurants et ce qui est réellement implémenté 
 - **Entrée** : icône « Recevoir des fichiers » dans la barre du haut ; la vue glisse vers une page
   proche du lien de partage : message facultatif (affiché sur la page), QR code, lien, durée.
   **Créée tout de suite, valable 24 h** ; 1 h, 24 h, 7 j. **Aucune limite de taille** propre à la
-  demande : seule la place du serveur compte.
+  demande : seule la place du groupe sur le serveur compte.
 - **Connue de tout le groupe** : la demande est dans l'état du groupe (`drops`), avec son secret et
   la graine de sa paire de clés ; tous les appareils l'affichent en tête de l'historique (pointillés),
   la changent ou la suppriment. Une demande finie reste 8 jours dans l'état, pour ouvrir ce qui est

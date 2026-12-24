@@ -2,7 +2,7 @@
 [Français](CHANGELOG.md)
 
 ## 0.1.71 — 2026-12-24
-- Each group has 25 MB of space on the server; Settings show how much is taken.
+- In the free version, each group has 25 MB of space on the server; Settings show how much is taken.
 - The free version keeps one pinned item per group; no limit with Entre Nous +, coming soon.
 - When something can't be sent, the app says why: group full, file too large or relay full.
 

@@ -32,11 +32,11 @@ iPhone et navigateur : [appli web](https://entrenous.0xdba.dev/app/) · [CLI](ht
 </p>
 
 - **Chiffré de bout en bout** : seuls tes appareils peuvent lire ce que tu partages.
-- **Éphémère** : tout s'efface automatiquement, après 10 minutes à 24 heures, selon ton choix.
+- **Éphémère** : tout s'efface automatiquement, après la durée de ton choix.
 - **Sans compte** : tes appareils s'associent en scannant un QR code.
 - **En direct sur ton Wi-Fi** : sur le même réseau, ce que tu partages va directement d'un appareil
   à l'autre. Une copie chiffrée part aussi sur le serveur, pour tes appareils qui sont ailleurs.
-- **Textes, photos, vidéos, fichiers**, jusqu'à 25 Mo à la fois par groupe (sans limite en « Réseau local uniquement »), et une note partagée en direct.
+- **Textes, photos, vidéos, fichiers**, et une note partagée en direct.
 - **Envoie un dossier aussi facilement qu'un fichier.** Tu vois ce qu'il y a dedans, tu ne télécharges
   que ce que tu veux.
 - **Accusés de réception** : vois d'un coup d'œil si ce que tu as envoyé est arrivé sur tes autres appareils, et s'il a été lu.
@@ -68,6 +68,22 @@ Essayer : <https://entrenous.0xdba.dev/fr/>
 | Windows | zone de notification, partage automatique (Tauri) : installeur `.exe` | **nouvelle, pas encore testée** |
 | Navigateur | appli web, rien à installer | fonctionne |
 | CLI | commande `entrenous`, pour les serveurs, les scripts et les agents d'IA (Node.js) | **nouveau** |
+
+## La version gratuite, et ton propre serveur
+
+Ces limites sont celles du serveur public, gratuit et communautaire, pas celles d'Entre Nous. Sur ton
+propre serveur, c'est toi qui les fixes.
+
+| Pour chaque groupe | Version gratuite | Ton serveur |
+|---|---|---|
+| Place sur le serveur | 25 Mo | à toi de choisir, ou sans limite |
+| Durée de conservation | jusqu'à 24 heures | jusqu'à 30 jours |
+| Historique | 10 éléments | sans limite si tu veux |
+| Éléments épinglés | 1 | sans limite si tu veux |
+
+- Avec le réglage **Réseau local uniquement**, la taille des fichiers est sans limite, même dans la version gratuite.
+- **Entre Nous +**, bientôt disponible : 7 ou 30 jours de conservation, historique et épingles sans limite.
+- Pour changer les limites de ton serveur : [docs/deploiement.md](docs/deploiement.md#réglages).
 
 ## Et AirDrop, KDE Connect, LocalSend ?
 

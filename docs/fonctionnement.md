@@ -219,8 +219,8 @@ sequenceDiagram
 - **Historique partagé** : chaque élément reste disponible sur tous les appareils jusqu'à son
   expiration ; n'importe quel appareil peut le copier, l'enregistrer ou le supprimer pour tous.
 - **Réglages du groupe** (modifiables par n'importe quel membre) : durée de conservation (10 min,
-  1 h, 24 h par défaut, plafonnée par le serveur), taille de l'historique (1 ou 10, plafonnée
-  par le serveur), taille maximale du partage automatique, réseau local uniquement.
+  1 h, 24 h par défaut, 7 ou 30 jours, plafonnée par le serveur), taille de l'historique (1, 10 par
+  défaut ou illimitée, plafonnée par le serveur), taille maximale du partage automatique, réseau local uniquement.
 - **Expiration** : le relais efface un élément à l'heure dite ; il quitte l'historique local à la
   seconde. Les fichiers reçus par les applis de bureau sont effacés au même moment.
 - **Note en direct** : un champ texte synchronisé à chaque frappe, chiffré comme le reste.
@@ -240,7 +240,8 @@ sequenceDiagram
   ce qui est épinglé. Chaque appareil en ligne supprime les éléments non épinglés au-delà des N
   plus récents, à chaque nouvel élément et à la connexion ; un élément déposé par une demande de
   fichiers quand aucun appareil n'est en ligne est donc supprimé à la connexion suivante.
-- **Limites tenues par le relais**, quoi que fassent les applis :
+- **Limites tenues par le relais**, quoi que fassent les applis, réglables sur chaque serveur (par défaut,
+  celles de la version gratuite) :
   - la durée de conservation (`MAX_TTL`) ;
   - la place de chaque groupe (`MAX_GROUP_STORAGE`) : la taille annoncée est réservée dès la création
     de l'élément, puis les octets reçus sont comptés. En-têtes, note, liens de partage et demandes de

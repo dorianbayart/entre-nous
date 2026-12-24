@@ -104,7 +104,9 @@ server {
 
 ## Réglages
 
-Variables d'environnement du conteneur (dans `docker-compose.yml`) :
+Variables d'environnement du conteneur (dans `docker-compose.yml`). Les valeurs par défaut de `MAX_TTL`,
+`MAX_ITEMS`, `MAX_PINS` et `MAX_GROUP_STORAGE` sont celles de la version gratuite ; sur ton serveur,
+change-les comme tu veux :
 
 | Variable | Défaut | Rôle |
 |---|---|---|

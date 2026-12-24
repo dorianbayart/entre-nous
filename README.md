@@ -32,11 +32,11 @@ iPhone and browser: [web app](https://entrenous.0xdba.dev/app/) · [CLI](https:/
 </p>
 
 - **End-to-end encrypted**: only your devices can read what you share.
-- **Ephemeral**: everything is deleted automatically, after 10 minutes to 24 hours, as you choose.
+- **Ephemeral**: everything is deleted automatically, after the time you choose.
 - **No account**: your devices pair by scanning a QR code.
 - **Direct on your Wi-Fi**: on the same network, what you share goes straight from one device to
   the other. An encrypted copy also goes to the server, for your devices that are elsewhere.
-- **Text, photos, videos, files**, up to 25 MB per group at a time (no limit in local network only mode), plus a live shared note.
+- **Text, photos, videos, files**, plus a live shared note.
 - **Send a folder as easily as a file.** See what's inside, download only what you want.
 - **Read receipts**: see at a glance whether what you sent has reached your other devices, and whether it has been read.
 - **Share and receive files with anyone**, with a simple link (or a QR code).
@@ -67,6 +67,21 @@ Try it: <https://entrenous.0xdba.dev>
 | Windows | system tray, automatic sharing (Tauri): `.exe` installer | **new, not tested yet** |
 | Browser | web app, nothing to install | works |
 | CLI | `entrenous` command, for servers, scripts and AI agents (Node.js) | **new** |
+
+## The free version, and your own server
+
+These are the limits of the free community server, not of Entre Nous. On your own server, you set them.
+
+| For each group | Free version | Your server |
+|---|---|---|
+| Space on the server | 25 MB | up to you, or unlimited |
+| Kept for | up to 24 hours | up to 30 days |
+| History | 10 items | unlimited if you like |
+| Pinned items | 1 | unlimited if you like |
+
+- With the **Local network only** setting, there is no limit on file size, even in the free version.
+- **Entre Nous +**, coming soon: 7 or 30 days, with no limit on the history or on pins.
+- To change your server's limits: [docs/en/deployment.md](docs/en/deployment.md#settings).
 
 ## What about AirDrop, KDE Connect, LocalSend?
 
