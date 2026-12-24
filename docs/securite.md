@@ -141,7 +141,7 @@ Une demande de fichiers permet à une personne hors du groupe d'envoyer des fich
   est celui que la personne a écrit. Seuls des fichiers et des dossiers sont acceptés, affichés sans
   jamais s'exécuter, comme le reste.
 - Toute personne qui a le lien peut envoyer des fichiers au groupe jusqu'à sa fin, dans la limite de
-  la place du serveur. Le relais voit la taille approximative de chaque envoi, et l'adresse IP de
+  la place du groupe sur le serveur. Le relais voit la taille approximative de chaque envoi, et l'adresse IP de
   l'expéditeur.
 - Un appareil retiré du groupe connaît encore les demandes ouvertes à ce moment : il peut y envoyer
   des fichiers, mais ne peut plus rien lire (l'historique a changé de salle).

@@ -177,8 +177,17 @@ docker compose up -d --build`)}
       l’appli web à l’adresse de ton serveur&nbsp;: elle l’utilise directement.</p>
 
     <h2>Ce que le serveur garde</h2>
-    <p>Rien sur disque par défaut&nbsp;: ce qui est partagé attend en mémoire jusqu’à son expiration (10&nbsp;minutes
-      à 7&nbsp;jours, au choix de chaque groupe), puis s’efface. Si le conteneur s’arrête, tout disparaît.</p>
+    <p>Rien sur disque par défaut&nbsp;: ce qui est partagé attend en mémoire jusqu’à son expiration (24&nbsp;heures
+      par défaut), puis s’efface. Si le conteneur s’arrête, tout disparaît.</p>
+
+    <h2>Tes propres limites</h2>
+    <p>Au départ, ton serveur a les mêmes limites que la version gratuite&nbsp;: 25&nbsp;Mo par groupe, 24&nbsp;heures,
+      10&nbsp;éléments et une épingle. Change-les dans <code>docker-compose.yml</code>, par exemple&nbsp;:</p>
+    ${code(`MAX_GROUP_STORAGE: "2g"   # 0 = sans limite
+MAX_TTL: "30d"
+MAX_ITEMS: "0"            # sans limite
+MAX_PINS: "0"             # sans limite`)}
+    <p>Puis relance <code>docker compose up -d</code>. La mémoire du conteneur reste la limite de l’ensemble.</p>
 
     <p><a class="more" href="/fr/docs/deploiement/">Le guide d’hébergement complet&nbsp;: Traefik, nginx, réglages, mise à jour</a></p>`,
   },
@@ -221,8 +230,17 @@ docker compose up -d --build`)}
       web app at your server’s address: it uses it directly.</p>
 
     <h2>What the server keeps</h2>
-    <p>Nothing on disk by default: what is shared waits in memory until it expires (10&nbsp;minutes to
-      7&nbsp;days, as each group chooses), then it’s gone. If the container stops, everything disappears.</p>
+    <p>Nothing on disk by default: what is shared waits in memory until it expires (24&nbsp;hours by
+      default), then it’s gone. If the container stops, everything disappears.</p>
+
+    <h2>Your own limits</h2>
+    <p>Your server starts with the same limits as the free version: 25&nbsp;MB per group, 24&nbsp;hours, 10&nbsp;items and
+      one pin. Change them in <code>docker-compose.yml</code>, for example:</p>
+    ${code(`MAX_GROUP_STORAGE: "2g"   # 0 = unlimited
+MAX_TTL: "30d"
+MAX_ITEMS: "0"            # unlimited
+MAX_PINS: "0"             # unlimited`)}
+    <p>Then run <code>docker compose up -d</code> again. The container’s memory remains the overall limit.</p>
 
     <p><a class="more" href="/docs/deployment/">The full hosting guide: Traefik, nginx, settings, updates</a></p>`,
   },

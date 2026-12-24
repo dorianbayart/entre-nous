@@ -4,7 +4,7 @@ Copy some text on your computer, and it's already on your phone. Take a photo, a
 
 No account to create. To add a device, scan a QR code or paste a link, and that's it. No sign-up, no email, no password.
 
-Between us, and no one else. Everything is end-to-end encrypted: only your devices can read what you share, and the server only ever sees unreadable data. On the same Wi-Fi, what you share goes straight from one device to the other, at the speed of your Wi-Fi. An encrypted copy also goes to the server, for your devices that are off or elsewhere. And nothing lingers: everything is deleted automatically, after 10 minutes to 24 hours, as you choose.
+Between us, and no one else. Everything is end-to-end encrypted: only your devices can read what you share, and the server only ever sees unreadable data. On the same Wi-Fi, what you share goes straight from one device to the other, at the speed of your Wi-Fi. An encrypted copy also goes to the server, for your devices that are off or elsewhere. And nothing lingers: everything is deleted automatically, after the time you choose (up to 24 hours in the free version).
 
 In everyday use:
 - From any app, "Share → Entre Nous", and it's on your other devices.

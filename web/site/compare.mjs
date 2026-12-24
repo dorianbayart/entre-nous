@@ -7,7 +7,7 @@ const ISSUES = 'https://github.com/dorianbayart/entre-nous/issues';
 
 const rows = {
   fr: [
-    ['Entre Nous', 'Android, iPhone, Mac, Windows, Linux, navigateur, CLI', 'Non', 'Oui, et en direct sur le même Wi&#8209;Fi', 'Oui', 'Oui, sur tous tes appareils, effacé après 10&nbsp;min à 7&nbsp;jours', 'Oui (AGPL)'],
+    ['Entre Nous', 'Android, iPhone, Mac, Windows, Linux, navigateur, CLI', 'Non', 'Oui, et en direct sur le même Wi&#8209;Fi', 'Oui', 'Oui, sur tous tes appareils, effacé après la durée de ton choix (24&nbsp;h au plus en version gratuite)', 'Oui (AGPL)'],
     ['AirDrop', 'iPhone, iPad, Mac&nbsp;; certains Android récents par Quick Share', 'Non, ou compte Apple (mode Contacts)', 'Non, à proximité', 'Oui, en direct d’un appareil à l’autre', 'Non', 'Non'],
     ['Presse-papiers universel', 'Mac, iPhone, iPad', 'Le même compte Apple', 'Non, à proximité', 'Oui, selon Apple', 'Le dernier élément copié', 'Non'],
     ['Quick Share', 'Android, Chromebook, Windows', 'Compte Google selon le mode', 'Non, à proximité', 'Oui, selon Google', 'Non', 'Non'],
@@ -18,7 +18,7 @@ const rows = {
     ['Pushbullet', 'Android (plus d’appli iPhone)', 'Compte Google', 'Oui, par ses serveurs', 'En option, pas pour les fichiers', 'Historique des envois sur le compte', 'Non'],
   ],
   en: [
-    ['Entre Nous', 'Android, iPhone, Mac, Windows, Linux, browser, CLI', 'No', 'Yes, and directly on the same Wi&#8209;Fi', 'Yes', 'Yes, on all your devices, deleted after 10&nbsp;min to 7&nbsp;days', 'Yes (AGPL)'],
+    ['Entre Nous', 'Android, iPhone, Mac, Windows, Linux, browser, CLI', 'No', 'Yes, and directly on the same Wi&#8209;Fi', 'Yes', 'Yes, on all your devices, deleted after the time you choose (24&nbsp;h at most in the free version)', 'Yes (AGPL)'],
     ['AirDrop', 'iPhone, iPad, Mac; some recent Android phones through Quick Share', 'No, or Apple Account (Contacts mode)', 'No, nearby only', 'Yes, directly from one device to the other', 'No', 'No'],
     ['Universal Clipboard', 'Mac, iPhone, iPad', 'The same Apple Account', 'No, nearby only', 'Yes, according to Apple', 'The last item copied', 'No'],
     ['Quick Share', 'Android, Chromebook, Windows', 'Google account depending on the mode', 'No, nearby only', 'Yes, according to Google', 'No', 'No'],
@@ -228,10 +228,10 @@ const pushbullet = {
     <ul>
       <li><strong>Aucun compte</strong>&nbsp;: tes appareils s’associent en scannant un QR&nbsp;code. Ni Google, ni e-mail, ni mot de passe.</li>
       <li><strong>Tout est chiffré de bout en bout</strong>&nbsp;: textes, liens, photos et fichiers. Le serveur ne voit que des données illisibles.</li>
-      <li><strong>Un dossier s’envoie aussi facilement qu’un fichier</strong>, jusqu’à 25&nbsp;Mo par groupe, et sans limite avec le réglage «&nbsp;Réseau local uniquement&nbsp;».</li>
+      <li><strong>Un dossier s’envoie aussi facilement qu’un fichier</strong>. La version gratuite donne 25&nbsp;Mo à chaque groupe sur le serveur public&nbsp;; avec le réglage «&nbsp;Réseau local uniquement&nbsp;», pas de limite de taille.</li>
       <li><strong>Le presse-papier partagé est gratuit</strong>&nbsp;: sur Mac, Windows et Linux, ce que tu copies arrive tout seul sur tes autres appareils.</li>
       <li><strong>Sur iPhone aussi</strong>, avec l’appli web, et dans un terminal avec la commande <strong>entrenous</strong>.</li>
-      <li><strong>Rien ne traîne</strong>&nbsp;: tout s’efface après 10&nbsp;minutes à 7&nbsp;jours, selon ton choix.</li>
+      <li><strong>Rien ne traîne</strong>&nbsp;: tout s’efface après la durée de ton choix, 24&nbsp;heures au plus dans la version gratuite.</li>
     </ul>
 
     <h2>Pushbullet et Entre&nbsp;Nous, côte à côte</h2>
@@ -264,10 +264,10 @@ ${table('fr', ['Entre Nous', 'Pushbullet', 'KDE Connect', 'Lien avec Windows'])}
     <ul>
       <li><strong>No account</strong>: your devices pair by scanning a QR&nbsp;code. No Google, no email, no password.</li>
       <li><strong>Everything is end-to-end encrypted</strong>: text, links, photos and files. The server only ever sees unreadable data.</li>
-      <li><strong>A folder is as easy to send as a file</strong>, up to 25&nbsp;MB per group, with no limit when the group is set to “Local network only”.</li>
+      <li><strong>A folder is as easy to send as a file</strong>. The free version gives each group 25&nbsp;MB on the public server; when the group is set to “Local network only”, there is no size limit.</li>
       <li><strong>The shared clipboard is free</strong>: on Mac, Windows and Linux, what you copy shows up on your other devices by itself.</li>
       <li><strong>On iPhone too</strong>, with the web app, and in a terminal with the <strong>entrenous</strong> command.</li>
-      <li><strong>Nothing lingers</strong>: everything is deleted after 10&nbsp;minutes to 7&nbsp;days, you choose.</li>
+      <li><strong>Nothing lingers</strong>: everything is deleted after the time you choose, 24&nbsp;hours at most in the free version.</li>
     </ul>
 
     <h2>Pushbullet and Entre&nbsp;Nous, side by side</h2>

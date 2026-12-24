@@ -104,7 +104,9 @@ server {
 
 ## Settings
 
-The container's environment variables (in `docker-compose.yml`):
+The container's environment variables (in `docker-compose.yml`). The defaults of `MAX_TTL`, `MAX_ITEMS`,
+`MAX_PINS` and `MAX_GROUP_STORAGE` are those of the free version; on your own server, change them as
+you like:
 
 | Variable | Default | Purpose |
 |---|---|---|

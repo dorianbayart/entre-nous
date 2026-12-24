@@ -30,7 +30,7 @@ Les personnes avec qui on partage un élément (lien de partage) ou à qui on de
 
 Entre Nous est un presse-papier partagé entre les appareils d'une même personne (ou d'un groupe :
 famille, collègues), chiffré de bout en bout, éphémère, sans compte. Textes, photos, vidéos,
-fichiers et dossiers (25 Mo à la fois par groupe en gratuit) arrivent sur les autres appareils en un instant.
+fichiers et dossiers arrivent sur les autres appareils en un instant.
 
 Réussite : quelqu'un qui arrive sur le site comprend en quelques secondes ce que ça fait,
 télécharge l'appli de son appareil (ou ouvre l'appli web) et associe un deuxième appareil.
@@ -41,7 +41,7 @@ télécharge l'appli de son appareil (ou ouvre l'appli web) et associe un deuxi�
   et terminal (CLI), là où les outils intégrés s'arrêtent à une marque.
 - **Chiffré de bout en bout, sans compte** : les appareils s'associent par QR code ou par lien ;
   le serveur ne voit que des données illisibles et ne garde rien sur disque.
-- **Éphémère** : tout s'efface après 10 minutes à 7 jours, au choix.
+- **Éphémère** : tout s'efface après la durée choisie par le groupe.
 - **Direct sur le Wi-Fi** : sur le même réseau, les données vont directement d'un appareil à
   l'autre, et une copie chiffrée part aussi sur le relais ; ailleurs, tout passe par le relais.
 - **Libre (AGPL) et auto-hébergeable**.
@@ -74,6 +74,10 @@ télécharge l'appli de son appareil (ou ouvre l'appli web) et associe un deuxi�
   demande de fichiers, plusieurs groupes, mode « Réseau local uniquement ».
 - Applis non signées (Mac non notariée, APK hors Play Store, Windows sans certificat) : le site
   explique la confirmation demandée à l'installation.
+- Limites (25 Mo par groupe, 24 h, 10 éléments, une épingle) : celles de la version gratuite, sur le
+  serveur public, jamais celles du produit ; toujours l'écrire. Sans limite de taille en « Réseau local
+  uniquement » ; réglables sur son propre serveur ; durée, historique et épingles étendus avec
+  Entre Nous + (bientôt disponible).
 - Textes publics : décrire la configuration par défaut (« le serveur ne garde rien sur disque »).
 - Aucune information d'infrastructure (hébergeur, serveur, chemins) dans le dépôt : il est public.
 - Pas de traceur, pas de statistiques de visite.

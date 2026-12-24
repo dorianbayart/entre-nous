@@ -138,8 +138,8 @@ A file request lets someone outside the group send files to the group.
   see the group's history.
 - What arrives is not signed: the group only knows the sender had the link. The first name is the
   one the person typed. Only files and folders are accepted, shown and never run, like the rest.
-- Anyone who has the link can send files to the group until it ends, within the server's space. The
-  relay sees the approximate size of each upload, and the sender's IP address.
+- Anyone who has the link can send files to the group until it ends, within the group's space on
+  the server. The relay sees the approximate size of each upload, and the sender's IP address.
 - A device removed from the group still knows the requests open at that time: it can send files
   through them, but can no longer read anything (the history moved to another room).
 

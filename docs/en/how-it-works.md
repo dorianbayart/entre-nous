@@ -217,7 +217,7 @@ sequenceDiagram
 - **Shared history**: each item stays available on every device until it expires; any device
   can copy it, save it, or delete it for everyone.
 - **Group settings** (any member can change them): retention time (10 min, 1 h, 24 h by
-  default, capped by the server), history size (1 or 10, capped by the server), maximum size for
+  default, 7 or 30 days, capped by the server), history size (1, 10 by default or unlimited, capped by the server), maximum size for
   automatic sharing, local network only.
 - **Expiry**: the relay deletes an item at the set time, and it disappears from the local
   history at that very second. Files received by the desktop apps are deleted at the same moment.
@@ -238,7 +238,8 @@ sequenceDiagram
   online deletes the unpinned items beyond the N latest, at each new item and when it connects;
   an item sent through a file request while no device is online is deleted at the next
   connection.
-- **Limits the relay enforces**, whatever the apps do:
+- **Limits the relay enforces**, whatever the apps do, set on each server (by default, those of the
+  free version):
   - the retention time (`MAX_TTL`);
   - the space of each group (`MAX_GROUP_STORAGE`): the announced size is reserved as soon as the item
     is created, then the bytes received are counted. Headers, the note, share links and file requests
