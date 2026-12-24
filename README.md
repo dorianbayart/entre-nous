@@ -80,7 +80,6 @@ These are the limits of the free community server, not of Entre Nous. On your ow
 | Pinned items | 1 | unlimited if you like |
 
 - With the **Local network only** setting, there is no limit on file size, even in the free version.
-- **Entre Nous +**, coming soon: 7 or 30 days, with no limit on the history or on pins.
 - To change your server's limits: [docs/en/deployment.md](docs/en/deployment.md#settings).
 
 ## What about AirDrop, KDE Connect, LocalSend?

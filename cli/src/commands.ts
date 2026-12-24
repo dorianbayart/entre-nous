@@ -5,7 +5,7 @@ import { readdir, rm, rmdir, stat } from 'node:fs/promises';
 import { basename, extname, join as joinPath } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { PinLimitError, type DropView, type Engine, type ItemView, type NoteView, type ShareView } from '../../web/src/core/engine.ts';
+import { type DropView, type Engine, type ItemView, type NoteView, type ShareView } from '../../web/src/core/engine.ts';
 import { duration, storageSpace, t, tn } from '../../web/src/i18n/index.ts';
 import { decodeStart, excerptOf, isText } from '../../web/src/core/media.ts';
 import { SEARCH_TYPES, matches, type SearchType } from '../../web/src/core/search.ts';
@@ -730,7 +730,7 @@ function pinCommand(on: boolean): Command {
         await confirmed(tr('msg.confirmUnpin', { group: group.name, n: goes.map((i) => summary(i, 30)).join(', ') }), !!o.yes);
       }
       // all of them or none: the relay's limit is checked before changing any
-      if (on && items.filter((i) => !i.pinned).length > engine.pinsLeft(group.id)) throw new CliError(new PinLimitError(view.maxPins).message);
+      if (on && items.filter((i) => !i.pinned).length > engine.pinsLeft(group.id)) throw new CliError(engine.pinLimitError(group.id).message);
       for (const item of items) await engine.pin(group.id, item.id, on);
       if (ctx.g.json) await json(items.map((i) => i.id));
       say(err.green('✓ ') + tr(on ? 'msg.pinned' : 'msg.unpinned', { n: items.map((i) => summary(i, 30)).join(', ') }));

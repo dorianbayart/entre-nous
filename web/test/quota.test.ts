@@ -167,6 +167,22 @@ test('quota: links and file requests count too, and follow a key rotation', { ti
   }
 });
 
+test('quota: only the public relay has the limits of the free version', { timeout: 30_000 }, async () => {
+  const { e, gid, rt, space } = await alone();
+  try {
+    rt.storage = await space();
+    const full = new Error('full');
+    const said = () => [e.fullText(gid, full, 26 * MB), e.fullText(gid, full, MB), e.pinLimitError(gid).message];
+    const relay = rt.g.relay;
+    for (const text of said()) assert.doesNotMatch(text, /free version|version gratuite/);
+    rt.g.relay = PUBLIC_RELAY;
+    for (const text of said()) assert.match(text, /free version|version gratuite/);
+    rt.g.relay = relay;
+  } finally {
+    e.stop();
+  }
+});
+
 // RELAY_FULL: a relay with MAX_STORAGE=30m, soon full (docs/developpement.md)
 const SMALL = process.env.RELAY_FULL;
 test('relay full: new files refused and said so, texts and removals still go through', { timeout: 60_000, skip: !SMALL && 'RELAY_FULL not set' }, async () => {

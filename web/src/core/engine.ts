@@ -161,8 +161,8 @@ export class SendCancelledError extends Error {
 
 /** The group already has all the pinned items its relay allows (the free offer: 1). */
 export class PinLimitError extends Error {
-  constructor(readonly max: number) {
-    super(tn('err.pinLimit', max));
+  constructor(max: number, free: boolean) {
+    super(tn(free ? 'err.freePinLimit' : 'err.pinLimit', max));
     this.name = 'PinLimitError';
   }
 }
@@ -658,7 +658,7 @@ export class Engine {
     if (!this.pinnable(e)) throw new Error('unknown item');
     const before = e.pin;
     if (!!before?.p === on) return;
-    if (on && this.pinsLeft(groupId) < 1) throw new PinLimitError(rt.maxPins);
+    if (on && this.pinsLeft(groupId) < 1) throw this.pinLimitError(groupId);
     // after the change it replaces, even if this device's clock is behind
     const pin: Pin = { p: on, at: Math.max(Date.now(), (before?.at ?? 0) + 1) };
     e.pin = pin;
@@ -674,6 +674,12 @@ export class Engine {
       throw err;
     }
     this.keepHistorySize(rt);
+  }
+
+  /** The public relay's limits are those of the free version; any other relay sets its own. */
+  pinLimitError(groupId: string) {
+    const rt = this.rt(groupId);
+    return new PinLimitError(rt.maxPins, rt.g.relay === PUBLIC_RELAY);
   }
 
   /** How many more items can be pinned in the group. */
@@ -1029,8 +1035,11 @@ export class Engine {
   fullText(groupId: string, err: any, size = 0): string {
     const rt = this.runtimes.get(groupId);
     const s = rt?.storage;
-    if (err?.why === 'relay' || !s?.group) return t(rt?.g.relay === PUBLIC_RELAY ? 'err.publicFull' : 'err.full');
-    return size > s.limit ? t('err.tooBig', { max: humanSize(s.limit) }) : t('err.groupFull', { max: humanSize(s.limit) });
+    const free = rt?.g.relay === PUBLIC_RELAY; // its limits are those of the free version, not of the product
+    if (err?.why === 'relay' || !s?.group) return t(free ? 'err.publicFull' : 'err.full');
+    const max = humanSize(s.limit);
+    if (size > s.limit) return t(free ? 'err.freeTooBig' : 'err.tooBig', { max });
+    return t(free ? 'err.freeGroupFull' : 'err.groupFull', { max });
   }
 
   /**

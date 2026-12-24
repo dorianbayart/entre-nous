@@ -76,8 +76,7 @@ télécharge l'appli de son appareil (ou ouvre l'appli web) et associe un deuxi�
   explique la confirmation demandée à l'installation.
 - Limites (25 Mo par groupe, 24 h, 10 éléments, une épingle) : celles de la version gratuite, sur le
   serveur public, jamais celles du produit ; toujours l'écrire. Sans limite de taille en « Réseau local
-  uniquement » ; réglables sur son propre serveur ; durée, historique et épingles étendus avec
-  Entre Nous + (bientôt disponible).
+  uniquement » ; réglables sur son propre serveur (jusqu'à 30 jours).
 - Textes publics : décrire la configuration par défaut (« le serveur ne garde rien sur disque »).
 - Aucune information d'infrastructure (hébergeur, serveur, chemins) dans le dépôt : il est public.
 - Pas de traceur, pas de statistiques de visite.
