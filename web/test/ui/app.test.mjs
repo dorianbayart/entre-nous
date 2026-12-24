@@ -417,7 +417,7 @@ test('pins: on top on every device, in the search too, spared by the history siz
 
   // one pinned item per group: another is refused, and says why
   await button(b.page.locator('.history .item', { hasText: 'Courses' }), 'Épingler').click();
-  await b.page.getByText('Un seul élément épinglé par groupe').waitFor();
+  await b.page.getByText('Un seul élément épinglé sur ce serveur').waitFor();
   assert.equal(await b.page.locator('.history .item .meta .pin-mark:visible').count(), 1);
 
   // the search keeps them first

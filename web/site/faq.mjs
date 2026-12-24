@@ -98,7 +98,7 @@ export const faq = {
       </details>
       <details>
         <summary>Y a-t-il une limite de taille&nbsp;?</summary>
-        <p>Elle dépend du serveur. Dans la version gratuite, chaque groupe a 25&nbsp;Mo en tout sur le serveur public&nbsp;;
+        <p>Elle dépend du serveur. La version gratuite offre 25&nbsp;Mo en tout sur le serveur public&nbsp;;
           la place prise est indiquée dans les Réglages. Sur <a href="/fr/auto-hebergement/">ton propre serveur</a>,
           c’est toi qui choisis.</p>
         <p>Avec <strong>Réseau local uniquement</strong>, les fichiers vont d’un appareil à l’autre, sans limite de taille.</p>
@@ -207,7 +207,7 @@ export const faq = {
       </details>
       <details>
         <summary>Is there a size limit?</summary>
-        <p>It depends on the server. In the free version, each group has 25&nbsp;MB in all on the public server;
+        <p>It depends on the server. The free version offers 25&nbsp;MB in all on the public server;
           Settings show how much is taken. On <a href="/self-hosting/">your own server</a>, you choose.</p>
         <p>With <strong>Local network only</strong>, files go from one device to the other, with no size limit.</p>
         <p>On a computer, automatic sharing stops at 1&nbsp;MB by default (up to 100&nbsp;MB in the group’s settings); above that, send the
