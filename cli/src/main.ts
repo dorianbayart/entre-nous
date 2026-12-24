@@ -196,6 +196,8 @@ async function main(argv: string[]): Promise<number> {
       process.stderr.write(err.dim(tr('msg.update', { v: latest, cmd: UPDATE })) + '\n');
     }
     return code;
+  } catch (e: any) {
+    throw e?.message === 'full' ? new CliError(tr(e.why === 'relay' ? 'err.relayFull' : 'err.full')) : e;
   } finally {
     await ctx.close().catch(() => {});
   }

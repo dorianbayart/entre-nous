@@ -103,7 +103,9 @@ sequenceDiagram
 ## Mode local : en direct sur le même réseau
 
 Quand deux appareils du groupe sont sur le même réseau, le contenu passe **directement de l'un à
-l'autre**, en WebRTC, sans passer par internet. Il n'y a rien à régler.
+l'autre**, en WebRTC. Il n'y a rien à régler. L'expéditeur envoie **en même temps** les blocs chiffrés
+au relais, pour les appareils absents ou sur un autre réseau : le direct accélère la réception, il
+n'évite pas la copie sur le relais.
 
 ![Sur le même Wi-Fi, le contenu passe en direct ; ailleurs, par le relais, toujours chiffré](images/reseau.svg)
 
@@ -142,7 +144,8 @@ sequenceDiagram
 
 ### Réseau local uniquement
 
-Un réglage du groupe pour que **rien ne sorte du réseau local**, textes compris :
+Un réglage du groupe pour que **le contenu ne sorte pas du réseau local**, textes compris. L'annonce
+chiffrée (nom, type, taille) et la note partagée passent quand même par le relais :
 
 ```mermaid
 flowchart LR
@@ -237,6 +240,17 @@ sequenceDiagram
   ce qui est épinglé. Chaque appareil en ligne supprime les éléments non épinglés au-delà des N
   plus récents, à chaque nouvel élément et à la connexion ; un élément déposé par une demande de
   fichiers quand aucun appareil n'est en ligne est donc supprimé à la connexion suivante.
+- **Limites tenues par le relais**, quoi que fassent les applis :
+  - la durée de conservation (`MAX_TTL`) ;
+  - la place de chaque groupe (`MAX_GROUP_STORAGE`) : la taille annoncée est réservée dès la création
+    de l'élément, puis les octets reçus sont comptés. En-têtes, note, liens de partage et demandes de
+    fichiers comptent aussi, et un contenu supprimé compte tant qu'un lien le garde. Au-delà, le relais
+    répond `full` ; 1 Mo de marge laisse passer les textes et les changements de clé ;
+  - le nombre d'éléments : `MAX_ITEMS` + `MAX_PINS`, épinglés compris. Le relais ne sait pas ce qui est
+    épinglé, mais il sait quels éléments ne l'ont jamais été : il supprime d'abord les plus anciens
+    de ceux-là.
+- **Nombre d'épingles** (`MAX_PINS`) : tenu par les appareils, dans la limite du nombre total
+  d'éléments ci-dessus.
 
 ## Liens de partage
 

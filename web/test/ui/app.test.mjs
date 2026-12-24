@@ -412,8 +412,13 @@ test('pins: on top on every device, in the search too, spared by the history siz
   await until('on top on Alice', async () => (await first(a)) === 'Code Wi-Fi : poney-violet-42');
   const onAlice = a.page.locator('.history .item', { hasText: 'Code Wi-Fi' });
   assert.equal(await button(onAlice, 'Désépingler').getAttribute('aria-pressed'), 'true');
-  assert.ok(await onAlice.locator('.meta .pin-mark').isVisible());
+  await onAlice.locator('.meta .pin-mark').waitFor(); // shown just after the button changes
   assert.ok(!(await a.page.locator('.history .item', { hasText: 'Courses' }).locator('.meta .pin-mark').isVisible()));
+
+  // one pinned item per group: another is refused, and says why
+  await button(b.page.locator('.history .item', { hasText: 'Courses' }), 'Épingler').click();
+  await b.page.getByText('Un seul élément épinglé par groupe').waitFor();
+  assert.equal(await b.page.locator('.history .item .meta .pin-mark:visible').count(), 1);
 
   // the search keeps them first
   await button(a.page, 'Rechercher').click();

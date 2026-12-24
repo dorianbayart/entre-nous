@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" aria-labelledby="t d">
   <title id="t">Direct or through the relay</title>
-  <desc id="d">On the same network, the content goes straight from one device to another; elsewhere, it goes through the relay, still encrypted.</desc>
+  <desc id="d">On the same network, the content goes straight from one device to another, on top of an encrypted copy on the relay; elsewhere, it goes through the relay, still encrypted.</desc>
   <style>
     .bg { fill: #f6f5f2; } .panel { fill: #fff; stroke: #e4e2dc; } .text { fill: #1b1b1a; } .muted { fill: #74726c; }
     .accent { fill: #2f5d50; } .line { stroke: #2f5d50; } .thin { stroke: #9a988f; } .soft { fill: #e3ece8; }
@@ -28,9 +28,9 @@
   <!-- same network -->
   <rect class="panel" x="24" y="24" width="444" height="352" rx="18"/>
   <text class="text h" x="246" y="60" text-anchor="middle">On the same Wi-Fi</text>
-  <text class="muted s" x="246" y="80" text-anchor="middle">the content goes direct, without the internet</text>
+  <text class="muted s" x="246" y="80" text-anchor="middle">the content goes direct, on top of an encrypted copy on the relay</text>
   <use href="#relay" x="246" y="140"/>
-  <text class="muted s" x="246" y="190" text-anchor="middle">announcement and introduction</text>
+  <text class="muted s" x="246" y="190" text-anchor="middle">copy and notice</text>
   <text class="muted s" x="246" y="206" text-anchor="middle">(encrypted)</text>
   <line class="thin" x1="106" y1="270" x2="205" y2="166" stroke-width="1.5" stroke-dasharray="3 5"/>
   <line class="thin" x1="386" y1="270" x2="287" y2="166" stroke-width="1.5" stroke-dasharray="3 5"/>

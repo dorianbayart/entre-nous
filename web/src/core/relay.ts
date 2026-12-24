@@ -9,7 +9,15 @@ export interface RelayEvent {
 
 type Pending = { resolve: (v: any) => void; reject: (e: Error) => void; timer: ReturnType<typeof setTimeout> };
 
-export class RelayError extends Error {}
+/** The public relay: free, kept by the community. */
+export const PUBLIC_RELAY = 'https://entrenous.0xdba.dev';
+
+export class RelayError extends Error {
+  /** `why`: "relay" when the whole relay is full, not just the group's space. */
+  constructor(message: string, readonly why?: string) {
+    super(message);
+  }
+}
 
 export class RelayConnection {
   private ws: WebSocket | null = null;
@@ -182,7 +190,7 @@ export class RelayConnection {
     this.pending.delete(msg.rid);
     clearTimeout(p.timer);
     if (msg.ok) p.resolve(binary ? { ...msg, data: binary } : msg);
-    else p.reject(new RelayError(msg.error || 'error'));
+    else p.reject(new RelayError(msg.error || 'error', msg.why));
   }
 
   /** Sends a request on the current socket (used inside onOpen, and by request()). */

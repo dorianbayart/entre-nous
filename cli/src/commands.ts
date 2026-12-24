@@ -5,7 +5,7 @@ import { readdir, rm, rmdir, stat } from 'node:fs/promises';
 import { basename, extname, join as joinPath } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import type { DropView, Engine, ItemView, NoteView, ShareView } from '../../web/src/core/engine.ts';
+import { PinLimitError, type DropView, type Engine, type ItemView, type NoteView, type ShareView } from '../../web/src/core/engine.ts';
 import { duration, storageSpace, t, tn } from '../../web/src/i18n/index.ts';
 import { decodeStart, excerptOf, isText } from '../../web/src/core/media.ts';
 import { SEARCH_TYPES, matches, type SearchType } from '../../web/src/core/search.ts';
@@ -717,7 +717,7 @@ function pinCommand(on: boolean): Command {
     summary: on ? 'cmd.pin' : 'cmd.unpin',
     long: on ? 'cmd.pin.long' : 'cmd.unpin.long',
     options: on ? {} : { yes: yesOpt },
-    examples: on ? ['entrenous pin 3', 'entrenous pin 1 4'] : ['entrenous unpin 1', 'entrenous unpin 2 --yes'],
+    examples: on ? ['entrenous pin 3', 'entrenous pin 3fa2'] : ['entrenous unpin 1', 'entrenous unpin 2 --yes'],
     async run(ctx, args, o) {
       if (!args.length) throw usageError(tr('err.usage', { usage: `entrenous ${name} ITEM…` }));
       const group = await ctx.group();
@@ -729,6 +729,8 @@ function pinCommand(on: boolean): Command {
       if (goes.length) {
         await confirmed(tr('msg.confirmUnpin', { group: group.name, n: goes.map((i) => summary(i, 30)).join(', ') }), !!o.yes);
       }
+      // all of them or none: the relay's limit is checked before changing any
+      if (on && items.filter((i) => !i.pinned).length > engine.pinsLeft(group.id)) throw new CliError(new PinLimitError(view.maxPins).message);
       for (const item of items) await engine.pin(group.id, item.id, on);
       if (ctx.g.json) await json(items.map((i) => i.id));
       say(err.green('✓ ') + tr(on ? 'msg.pinned' : 'msg.unpinned', { n: items.map((i) => summary(i, 30)).join(', ') }));
@@ -1034,7 +1036,7 @@ const groups: Command = {
 
 /** The settings of a group, as `group` shows them. */
 function groupJSON(g: GroupView) {
-  return { id: g.id, name: g.name, relay: g.relay, ttl: g.ttl, maxTtl: g.maxTtl, maxItems: g.maxItems, maxItemsLimit: g.maxItemsLimit, localOnly: g.localOnly, devices: g.members.length };
+  return { id: g.id, name: g.name, relay: g.relay, ttl: g.ttl, maxTtl: g.maxTtl, maxItems: g.maxItems, maxItemsLimit: g.maxItemsLimit, maxPins: g.maxPins, localOnly: g.localOnly, devices: g.members.length };
 }
 
 const groupCmd: Command = {

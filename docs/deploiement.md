@@ -111,14 +111,17 @@ Variables d'environnement du conteneur (dans `docker-compose.yml`) :
 | `MAX_STORAGE` | `0` | quota total des contenus (`500m`, `2g`…), `0` = illimité, borné par la mémoire |
 | `MAX_TTL` | `1d` | durée de conservation maximale qu'un groupe peut choisir (`7d`, `30d`…) |
 | `MAX_ITEMS` | `10` | nombre d'éléments maximal de l'historique d'un groupe, `0` = illimité |
+| `MAX_PINS` | `1` | nombre d'éléments épinglés d'un groupe, `0` = illimité |
+| `MAX_GROUP_STORAGE` | `25m` | place des contenus de chaque groupe (`500m`, `2g`…), `0` = illimitée |
 | `PERSIST` | `false` | `true` + un volume sur `/data` : l'historique survit aux redémarrages |
 | `PORT` | `8080` | port d'écoute dans le conteneur |
 | `IDLE_AFTER` | `10m` | inactivité après laquelle `scripts/auto-update.sh` peut redémarrer le relais |
 | `RELEASES` | `dorianbayart/entre-nous` | dépôt GitHub dont la dernière release est annoncée aux applis ; `off` : aucune |
 | `LIBERAPAY` | `0xdba` | compte Liberapay dont la page d'accueil montre les dons, par rapport à l'objectif ; `off` : aucun |
 
-- **Mémoire** : Redis prend 80 % de `mem_limit` et refuse les nouveaux envois au-delà (les applis
-  affichent « Serveur saturé ») plutôt que de faire tuer le conteneur. L'espace restant est affiché
+- **Mémoire** : Redis prend 80 % de `mem_limit` (ou `MAX_STORAGE`, si c'est moins). À 90 % de cette place,
+  le relais refuse les nouveaux fichiers et les applis disent qu'il est saturé ; les envois en cours
+  continuent jusqu'à 95 %, les textes et les changements de clé jusqu'à 98 %. L'espace restant est affiché
   dans les réglages des applis.
 - **Persistance** : par défaut, rien n'est écrit sur disque et un redémarrage vide le relais. Les
   associations ne sont pas perdues (elles vivent sur les appareils, qui republient l'état du groupe

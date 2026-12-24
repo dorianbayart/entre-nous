@@ -14,7 +14,12 @@
 //                                   the item key: it lives and moves with the item
 //                                   pin: pinned or not, sealed with the item key (the relay cannot
 //                                   tell which items are pinned); it lives and moves with the item
+//                                   bytes: size of the chunks received so far
 //   r:{room}:c:{id}:{idx}   bytes one encrypted chunk
+//   r:{room}:use            hash  entry -> bytes: what the group takes on the relay, for its quota.
+//                                   m:{id} an item's header (and live text), c:{id} its chunks (the size
+//                                   announced, then what really came if larger), s:{share}, d:{drop}
+//   r:{room}:until          zset  entry -> when it stops counting (ms)
 //   r:{room}:sh:{id}        zset  share id -> expiresAt (ms): the share links of an item
 //   s:{share}               hash  { room, item, header, chunks, size, box, del, createdAt, expiresAt }
 //                                   a share link: read access to one item for people outside the
@@ -47,10 +52,83 @@ if redis.call('EXISTS', KEYS[1]) == 0 then return 0 end
 redis.call('HSET', KEYS[1], ARGV[1], ARGV[2])
 return 1`;
 
+// What the group takes, without the entries that are over. KEYS: use, until; `now` in ARGV[1].
+const USED = `
+local function used()
+  for _, f in ipairs(redis.call('ZRANGEBYSCORE', KEYS[2], '-inf', ARGV[1])) do
+    redis.call('HDEL', KEYS[1], f)
+    redis.call('ZREM', KEYS[2], f)
+  end
+  local sum = 0
+  for _, n in ipairs(redis.call('HVALS', KEYS[1])) do sum = sum + tonumber(n) end
+  return sum
+end
+local function keep()
+  local last = redis.call('ZRANGE', KEYS[2], -1, -1, 'WITHSCORES')
+  if last[2] then
+    redis.call('PEXPIREAT', KEYS[1], last[2])
+    redis.call('PEXPIREAT', KEYS[2], last[2])
+  end
+end`;
+
+const USAGE = USED + `
+return used()`;
+
+// ARGV: now, limit (0: none), exact ('1': an entry may shrink), then entry, bytes (-1: freed), until...
+// All the entries or none, in one go: two uploads at once cannot both take the last bytes.
+const RESERVE = USED + `
+local sum, extra, set = used(), 0, {}
+for i = 4, #ARGV, 3 do
+  local old, new = tonumber(redis.call('HGET', KEYS[1], ARGV[i]) or '0'), tonumber(ARGV[i + 1])
+  if new < 0 then new = 0 elseif ARGV[3] ~= '1' and old > new then new = old end
+  extra = extra + new - old
+  set[i] = new
+end
+local limit = tonumber(ARGV[2])
+if limit > 0 and extra > 0 and sum + extra > limit then return 0 end
+for i = 4, #ARGV, 3 do
+  redis.call('HSET', KEYS[1], ARGV[i], string.format('%.0f', set[i]))
+  redis.call('ZADD', KEYS[2], ARGV[i + 2], ARGV[i])
+end
+keep()
+return 1`;
+
+// KEYS: use, until, chunk, item; ARGV: now, limit, entry, expiry, data. The announced size is
+// only a promise: what really comes is counted. Returns the chunks received, -1 (item gone), -2 (full).
+const PUT_CHUNK = USED + `
+if redis.call('EXISTS', KEYS[4]) == 0 then return -1 end
+local isNew = redis.call('EXISTS', KEYS[3]) == 0
+local bytes = tonumber(redis.call('HGET', KEYS[4], 'bytes') or '0') - redis.call('STRLEN', KEYS[3]) + #ARGV[5]
+local reserved = tonumber(redis.call('HGET', KEYS[1], ARGV[3]) or '0')
+local limit = tonumber(ARGV[2])
+if bytes > reserved and limit > 0 and used() + bytes - reserved > limit then return -2 end
+redis.call('SET', KEYS[3], ARGV[5], 'PXAT', ARGV[4])
+redis.call('HSET', KEYS[4], 'bytes', string.format('%.0f', bytes))
+if bytes > reserved then
+  redis.call('HSET', KEYS[1], ARGV[3], string.format('%.0f', bytes))
+  redis.call('ZADD', KEYS[2], ARGV[4], ARGV[3])
+  keep()
+end
+if isNew then
+  redis.call('HINCRBY', KEYS[4], 'have', 1)
+  redis.call('HSET', KEYS[4], 'progressAt', ARGV[1])
+end
+return tonumber(redis.call('HGET', KEYS[4], 'have'))`;
+
+// Texts, live notes and key rotations still go through when files fill the group's space.
+const SMALL_MARGIN = 1024 * 1024;
+
 export class Store {
-  /** @param {import('ioredis').Redis} redis */
-  constructor(redis) {
+  /**
+   * @param {import('ioredis').Redis} redis
+   * @param {{ groupStorage?: number }} limits groupStorage: bytes a group can take, 0 = unlimited
+   */
+  constructor(redis, { groupStorage = 0 } = {}) {
     this.redis = redis;
+    this.groupStorage = groupStorage;
+    redis.defineCommand('groupUsage', { numberOfKeys: 2, lua: USAGE });
+    redis.defineCommand('groupReserve', { numberOfKeys: 2, lua: RESERVE });
+    redis.defineCommand('putChunk', { numberOfKeys: 4, lua: PUT_CHUNK });
     redis.defineCommand('casState', { numberOfKeys: 1, lua: CAS_STATE });
     redis.defineCommand('putField', { numberOfKeys: 1, lua: PUT_FIELD });
   }
@@ -65,6 +143,45 @@ export class Store {
       .expire(this.k(room, 'state'), ROOM_IDLE_TTL)
       .expire(this.k(room, 'pk'), ROOM_IDLE_TTL)
       .exec();
+  }
+
+  // ---- space taken by a group ----
+
+  /** Bytes the group takes on the relay. */
+  async usage(room) {
+    return Number(await this.redis.groupUsage(this.k(room, 'use'), this.k(room, 'until'), Date.now()));
+  }
+
+  /** Counts entries ([entry, bytes, until]) in the group's space, all or none; throws "full". */
+  async reserve(room, entries, { limit = this.groupStorage, exact = false } = {}) {
+    const ok = await this.redis.groupReserve(
+      this.k(room, 'use'), this.k(room, 'until'), Date.now(), limit, exact ? 1 : 0, ...entries.flat(),
+    );
+    if (Number(ok) !== 1) throw new Error('full');
+  }
+
+  get smallLimit() {
+    return this.groupStorage && this.groupStorage + SMALL_MARGIN;
+  }
+
+  /** An entry already counted now lasts until `until`. */
+  async hold(room, entry, until) {
+    if (await this.redis.hexists(this.k(room, 'use'), entry)) await this.reserve(room, [[entry, 0, until]], { limit: 0 });
+  }
+
+  async release(room, ...entries) {
+    if (!entries.length) return;
+    await this.redis.multi().hdel(this.k(room, 'use'), ...entries).zrem(this.k(room, 'until'), ...entries).exec();
+  }
+
+  /** Entries that follow the group to its new room. */
+  async moveUse(room, to, entries) {
+    if (!entries.length) return;
+    const bytes = await this.redis.hmget(this.k(room, 'use'), ...entries);
+    const until = await this.redis.zmscore(this.k(room, 'until'), ...entries);
+    const known = entries.map((e, i) => [e, bytes[i], until[i]]).filter(([, b, u]) => b !== null && u !== null);
+    if (known.length) await this.reserve(to, known, { limit: 0 });
+    await this.release(room, ...entries);
   }
 
   // ---- group state ----
@@ -100,11 +217,19 @@ export class Store {
 
   // ---- items ----
 
-  async createItem(room, { id, meta, sig, from, chunks, size, ttl, note, local }) {
+  async createItem(room, { id, meta, sig, from, chunks, size, ttl, note, local, replaces = [] }) {
     const key = this.k(room, 'i', id);
     if (await this.redis.exists(key)) throw new Error('exists');
     const createdAt = Date.now();
     const expiresAt = createdAt + ttl * 1000;
+    const entries = [['m:' + id, meta.length, expiresAt]];
+    if (chunks > 0 && !local) entries.push(['c:' + id, size, expiresAt]);
+    // the items it replaces give their space back in the same go (their chunks, unless a link needs them)
+    for (const old of replaces) {
+      entries.push(['m:' + old, -1, expiresAt]);
+      if (!(await this.sharedUntil(room, old))) entries.push(['c:' + old, -1, expiresAt]);
+    }
+    await this.reserve(room, entries, { limit: chunks > 0 && !local ? this.groupStorage : this.smallLimit });
     await this.redis
       .multi()
       .hset(key, {
@@ -115,6 +240,8 @@ export class Store {
       .pexpireat(key, expiresAt)
       .zadd(this.k(room, 'items'), expiresAt, id)
       .exec();
+    this.stored(meta.length);
+    for (const old of replaces) await this.deleteItem(room, old);
     return { createdAt, expiresAt };
   }
 
@@ -160,10 +287,11 @@ export class Store {
   /** Live note: replaces its encrypted text; the retention restarts from now. */
   async putLive(room, id, data) {
     const key = this.k(room, 'i', id);
-    const h = await this.redis.hmget(key, 'chunks', 'ttl');
+    const h = await this.redis.hmget(key, 'chunks', 'ttl', 'meta');
     if (h[0] !== '0' || !h[1]) throw new Error('unknown item');
     const updatedAt = Date.now();
     const expiresAt = updatedAt + Number(h[1]) * 1000;
+    await this.reserve(room, [['m:' + id, h[2].length + data.length, expiresAt]], { limit: this.smallLimit, exact: true });
     await this.redis
       .multi()
       .hset(key, { live: data, updatedAt, expiresAt })
@@ -176,9 +304,10 @@ export class Store {
   /** A local item goes to the relay after all: its chunks are now expected. */
   async publishItem(room, id, size) {
     const key = this.k(room, 'i', id);
-    const h = await this.redis.hmget(key, 'local', 'meta');
+    const h = await this.redis.hmget(key, 'local', 'meta', 'expiresAt');
     if (!h[1]) throw new Error('unknown item');
     if (h[0] !== '1') throw new Error('not local');
+    await this.reserve(room, [['c:' + id, size, h[2]]]);
     await this.redis.hset(key, { local: 0, complete: 0, have: 0, progressAt: Date.now(), size });
     return this.getItem(room, id);
   }
@@ -189,16 +318,17 @@ export class Store {
     if (!item) throw new Error('unknown item');
     if (item.complete) throw new Error('item already complete');
     if (!(idx >= 0 && idx < item.chunks)) throw new Error('bad chunk index');
-    const key = this.k(room, 'c', id, idx);
-    const ikey = this.k(room, 'i', id);
-    // NX: a chunk sent again after a reconnection is not counted twice
-    const [[, isNew]] = await this.redis.multi().set(key, data, 'PXAT', item.expiresAt, 'NX').exec();
-    if (isNew !== 'OK') {
-      await this.redis.set(key, data, 'PXAT', item.expiresAt);
-      return item.have;
-    }
-    const [[, have]] = await this.redis.multi().hincrby(ikey, 'have', 1).hset(ikey, 'progressAt', Date.now()).exec();
-    return Number(have);
+    // a chunk sent again after a reconnection is not counted twice
+    const have = Number(
+      await this.redis.putChunk(
+        this.k(room, 'use'), this.k(room, 'until'), this.k(room, 'c', id, idx), this.k(room, 'i', id),
+        Date.now(), this.groupStorage, 'c:' + id, item.expiresAt, data,
+      ),
+    );
+    if (have === -1) throw new Error('unknown item');
+    if (have === -2) throw new Error('full');
+    this.stored(data.length);
+    return have;
   }
 
   async haveChunks(room, id, chunks) {
@@ -234,6 +364,7 @@ export class Store {
   async deleteItem(room, id) {
     const item = await this.getItem(room, id);
     await this.redis.multi().del(this.k(room, 'i', id)).zrem(this.k(room, 'items'), id).exec();
+    await this.release(room, 'm:' + id);
     // its chunks stay for the share links that still need them
     if (item) await this.retainChunks(room, id, item.chunks, 0);
     return !!item;
@@ -258,8 +389,10 @@ export class Store {
     const keys = [...Array(chunks).keys()].map((i) => this.k(room, 'c', id, i));
     if (until <= Date.now()) {
       await this.redis.del(this.k(room, 'sh', id), ...keys);
+      await this.release(room, 'c:' + id);
       return;
     }
+    await this.hold(room, 'c:' + id, until);
     const multi = this.redis.multi();
     for (const key of keys) multi.pexpireat(key, until);
     multi.pexpireat(this.k(room, 'sh', id), until);
@@ -275,6 +408,7 @@ export class Store {
     const note = (await this.redis.hget(this.k(room, 'i', id), 'note')) === '1';
     if (!item.complete || item.local || note) throw new Error('not shareable');
     const createdAt = Date.now();
+    await this.reserve(room, [['s:' + share, header.length + box.length, expiresAt]], { limit: this.smallLimit });
     await this.redis
       .multi()
       .hset(key, { room, item: id, header, chunks: item.chunks, size: item.size, box, del, createdAt, expiresAt })
@@ -311,6 +445,7 @@ export class Store {
       .pexpireat('s:' + share, expiresAt)
       .zadd(this.k(s.room, 'sh', s.item), expiresAt, share)
       .exec();
+    await this.hold(s.room, 's:' + share, expiresAt);
     const item = await this.getItem(s.room, s.item);
     await this.retainChunks(s.room, s.item, s.chunks, item?.expiresAt ?? 0);
   }
@@ -319,6 +454,7 @@ export class Store {
     const s = await this.getShare(share);
     if (!s) return false;
     await this.redis.multi().del('s:' + share).zrem(this.k(s.room, 'sh', s.item), share).exec();
+    await this.release(s.room, 's:' + share);
     const item = await this.getItem(s.room, s.item);
     await this.retainChunks(s.room, s.item, s.chunks, item?.expiresAt ?? 0);
     return true;
@@ -331,6 +467,7 @@ export class Store {
     const key = 'd:' + drop;
     if (await this.redis.exists(key)) throw new Error('exists');
     const createdAt = Date.now();
+    await this.reserve(room, [['d:' + drop, info.length, keepUntil]], { limit: this.smallLimit });
     await this.redis
       .multi()
       .hset(key, { room, info, itemTtl, max, createdAt, expiresAt })
@@ -360,12 +497,15 @@ export class Store {
     const m = this.redis.multi().hset(key, fields);
     if (keepUntil) m.pexpireat(key, keepUntil);
     await m.exec();
+    const d = keepUntil && (await this.getDrop(drop));
+    if (d) await this.hold(d.room, 'd:' + drop, keepUntil);
   }
 
   async deleteDrop(drop) {
     const d = await this.getDrop(drop);
     if (!d) return false;
     await this.redis.multi().del('d:' + drop).srem(this.k(d.room, 'drops'), drop).exec();
+    await this.release(d.room, 'd:' + drop);
     return true;
   }
 
@@ -380,6 +520,28 @@ export class Store {
       .filter((r) => !r.note && r.createdAt)
       .sort((a, b) => b.createdAt - a.createdAt)
       .slice(max)
+      .map((r) => r.id);
+    for (const id of old) await this.deleteItem(room, id);
+    return old;
+  }
+
+  /**
+   * At most `max` items in the room (live notes aside), pinned ones included: the devices keep a
+   * smaller history themselves, this holds whatever they do. The relay cannot tell what is
+   * pinned, only which items never were: the oldest of those go first, never `latest`.
+   */
+  async capItems(room, max, latest) {
+    const ids = await this.redis.zrange(this.k(room, 'items'), 0, -1);
+    if (ids.length <= max) return [];
+    const pipe = this.redis.pipeline();
+    for (const id of ids) pipe.hmget(this.k(room, 'i', id), 'createdAt', 'note', 'pin');
+    const rows = (await pipe.exec())
+      .map(([, r], i) => ({ id: ids[i], createdAt: Number(r[0]), note: r[1] === '1', pin: r[2] ? 1 : 0 }))
+      .filter((r) => !r.note && r.createdAt);
+    const old = rows
+      .filter((r) => r.id !== latest)
+      .sort((a, b) => a.pin - b.pin || a.createdAt - b.createdAt)
+      .slice(0, Math.max(0, rows.length - max))
       .map((r) => r.id);
     for (const id of old) await this.deleteItem(room, id);
     return old;
@@ -410,6 +572,7 @@ export class Store {
           .pexpireat(this.k(room, 'i', id), expiresAt)
           .zadd(this.k(room, 'items'), expiresAt, id)
           .exec();
+        await this.hold(room, 'm:' + id, expiresAt);
         await this.retainChunks(room, id, item.chunks, expiresAt);
       }
       changed++;
@@ -441,6 +604,7 @@ export class Store {
       if (shares.length) m.rename(this.k(room, 'sh', id), this.k(to, 'sh', id));
       for (const share of shares) m.hset('s:' + share, 'room', to);
       await m.exec();
+      await this.moveUse(room, to, ['m:' + id, 'c:' + id, ...shares.map((share) => 's:' + share)]);
       moved++;
     }
     // the file requests follow the group
@@ -450,6 +614,7 @@ export class Store {
       for (const drop of drops) if (await this.redis.exists('d:' + drop)) m.hset('d:' + drop, 'room', to).sadd(this.k(to, 'drops'), drop);
       m.expire(this.k(to, 'drops'), ROOM_IDLE_TTL).del(this.k(room, 'drops'));
       await m.exec();
+      await this.moveUse(room, to, drops.map((d) => 'd:' + d));
     }
     return moved;
   }
@@ -459,6 +624,7 @@ export class Store {
     for (const id of ids) if (!keep.includes(id)) await this.deleteItem(room, id);
     const drops = await this.redis.smembers(this.k(room, 'drops'));
     await this.redis.del(this.k(room, 'pk'), this.k(room, 'state'), this.k(room, 'drops'), ...drops.map((d) => 'd:' + d));
+    await this.release(room, ...drops.map((d) => 'd:' + d));
   }
 
   /** Dissolves the group: deletes everything, and leaves a "gone" marker for latecomers. */
@@ -481,7 +647,12 @@ export class Store {
     return false;
   }
 
-  /** Bytes used by Redis, cached for one second (quota checks happen on every chunk). */
+  /** Bytes just stored: counted at once, until the next measure. */
+  stored(bytes) {
+    if (this._mem) this._mem.bytes += bytes;
+  }
+
+  /** Bytes used by Redis, measured once a second at most (checked on every chunk). */
   async usedMemory() {
     const now = Date.now();
     if (this._mem && now - this._mem.at < 1000) return this._mem.bytes;

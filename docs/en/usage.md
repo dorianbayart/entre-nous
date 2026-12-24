@@ -64,7 +64,13 @@ You can create more groups (one for family, one for work): they're independent o
   when **Share the clipboard automatically** is turned off in Settings (the ⏸ button then
   disappears).
 - **Automatic sharing limit** (a group setting, 1 MB by default): anything larger isn't sent
-  on its own; use **File**. Manual sends have no limit.
+  on its own; use **File**.
+- **Group space**: 25 MB in all for what waits on the server, shown in Settings. When there isn't
+  enough left, delete some items or wait for them to expire. A file
+  received directly counts too: a copy always goes to the server. With **Local network only**, the
+  content doesn't go there: no size limit.
+- **Relay full**: when all the groups together have filled it, it refuses new files and the app says
+  so. Texts still go through; space comes back as items expire.
 
 ### Send a folder
 
@@ -99,7 +105,7 @@ history as a single item, with all its subfolders.
 - **Pin**: an item's pin keeps it on top of the history on every device, and on top of the
   search results too. It still expires on time, but it isn't deleted when the group keeps a
   limited number of items. If the item is older than those the group keeps, unpinning it deletes
-  it: the app asks first.
+  it: the app asks first. One pinned item per group; no limit with Entre Nous +, coming soon.
 - **Links**: a text holding a link has an **Open** button, which opens it in the browser.
 - **QR code**: the QR code icon of a short text, or of a small text file, shows it as a QR code.
   Handy to give the Wi-Fi password to a guest: they scan it with their phone's camera, with
@@ -244,11 +250,13 @@ Any device in the group can change them:
 |---|---|
 | Keep on the server for | 10 min, 1 h, 24 h (default); after that, everything is deleted. 7 and 30 days: with Entre Nous +, coming soon |
 | History size | 1 or 10 (default); unlimited: with Entre Nous +, coming soon |
+| Pinned items | 1; no limit: with Entre Nous +, coming soon |
 | Share automatically up to | 1 MB (default), 10 MB, 100 MB |
-| Local network only | content goes straight from one device to another, never through the server |
+| Local network only | content goes straight from one device to another, never through the server; the encrypted announcement (name, type, size) and the shared note do go through it |
 
 **Direct transfers**: when two devices are on the same network, content goes from one to the
-other without the internet, automatically ("· direct to Pixel" is shown). With **Local network
+other directly ("· direct to Pixel" is shown). An encrypted copy goes to the server at the same time,
+for the devices that are elsewhere or turned off. With **Local network
 only**, an item is only available while its sender is connected on the same network; once the
 setting is turned off, **Send to server** lets you hand it over to the server, manually.
 

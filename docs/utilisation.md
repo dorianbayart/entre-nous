@@ -65,7 +65,13 @@ Tu peux créer d'autres groupes (un pour la famille, un pour le travail) : ils s
   fenêtre), comme quand le partage automatique est désactivé dans les Réglages (le bouton ⏸
   disparaît alors).
 - **Limite du partage automatique** (réglage du groupe, 1 Mo par défaut) : au-delà, le contenu
-  n'est pas envoyé tout seul : passe par **Fichier**. Un envoi manuel n'a pas de limite.
+  n'est pas envoyé tout seul : passe par **Fichier**.
+- **Place du groupe** : 25 Mo en tout pour ce qui attend sur le serveur, affichée dans les Réglages.
+  Quand il n'y en a plus assez, supprime des éléments ou attends qu'ils expirent. Un fichier reçu
+  en direct compte aussi : une copie part toujours sur le serveur. Avec **Réseau local uniquement**,
+  le contenu n'y va pas : pas de limite de taille.
+- **Relais saturé** : quand tous les groupes ensemble l'ont rempli, il refuse les nouveaux fichiers
+  et l'appli le dit. Les textes passent encore ; la place revient à mesure que les éléments expirent.
 
 ### Envoyer un dossier
 
@@ -101,7 +107,8 @@ aussi). Il arrive dans l'historique en un seul élément, avec tous ses sous-dos
 - **Épingler** : la punaise d'un élément le garde en haut de l'historique, sur tous les appareils,
   et aussi en haut des résultats de recherche. Il expire quand même à son heure, mais il n'est pas
   supprimé quand le groupe garde un nombre limité d'éléments. Si l'élément est plus ancien que ceux
-  que le groupe garde, le désépingler le supprime : l'appli le demande d'abord.
+  que le groupe garde, le désépingler le supprime : l'appli le demande d'abord. Un seul élément
+  épinglé par groupe ; sans limite avec Entre Nous +, bientôt disponible.
 - **Liens** : un texte qui contient un lien a un bouton **Ouvrir**, qui l'ouvre dans le navigateur.
 - **QR code** : l'icône QR code d'un texte court, ou d'un petit fichier texte, l'affiche en QR code.
   Pratique pour donner le mot de passe du Wi-Fi à un invité : il le scanne avec l'appareil photo de
@@ -253,11 +260,13 @@ Modifiables par n'importe quel appareil du groupe :
 |---|---|
 | Durée de conservation sur le serveur | 10 min, 1 h, 24 h (défaut) ; passé ce délai, tout s'efface. 7 et 30 jours : avec Entre Nous +, bientôt disponible |
 | Taille de l'historique | 1 ou 10 (défaut) ; illimitée : avec Entre Nous +, bientôt disponible |
+| Éléments épinglés | 1 ; sans limite : avec Entre Nous +, bientôt disponible |
 | Partage automatique jusqu'à | 1 Mo (défaut), 10 Mo, 100 Mo |
-| Réseau local uniquement | le contenu passe directement d'un appareil à l'autre, jamais par le serveur |
+| Réseau local uniquement | le contenu passe directement d'un appareil à l'autre, jamais par le serveur ; l'annonce chiffrée (nom, type, taille) et la note partagée y passent |
 
 **Transferts directs** : quand deux appareils sont sur le même réseau, le contenu passe de l'un à
-l'autre sans internet, automatiquement (« · en direct vers Pixel » s'affiche). Avec **Réseau local
+l'autre directement (« · en direct vers Pixel » s'affiche). Une copie chiffrée part en même temps sur le
+serveur, pour les appareils qui sont ailleurs ou éteints. Avec **Réseau local
 uniquement**, un élément n'est disponible que tant que son expéditeur est connecté sur le même
 réseau ; une fois le réglage désactivé, **Envoyer au serveur** permet de le confier au serveur, à la main.
 

@@ -42,6 +42,7 @@ npm run build                    # dist/: home page (/) and web app (/app/)
 npm run dev                      # continuous build
 npm run typecheck
 npm test                         # the relay must be running (RELAY=https://… for another one)
+                                 # RELAY_FULL=http://… : a relay started with MAX_STORAGE=30m, to test a full one
 npm run test:ui                  # interface, in Chrome (HEADED=1 to watch it)
 ```
 

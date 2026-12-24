@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" aria-labelledby="t d">
   <title id="t">En direct ou par le relais</title>
-  <desc id="d">Sur le même réseau, le contenu passe directement d’un appareil à l’autre ; ailleurs, il passe par le relais, toujours chiffré.</desc>
+  <desc id="d">Sur le même réseau, le contenu passe directement d’un appareil à l’autre, en plus d’une copie chiffrée sur le relais ; ailleurs, il passe par le relais, toujours chiffré.</desc>
   <style>
     .bg { fill: #f6f5f2; } .panel { fill: #fff; stroke: #e4e2dc; } .text { fill: #1b1b1a; } .muted { fill: #74726c; }
     .accent { fill: #2f5d50; } .line { stroke: #2f5d50; } .thin { stroke: #9a988f; } .soft { fill: #e3ece8; }
@@ -28,9 +28,9 @@
   <!-- same network -->
   <rect class="panel" x="24" y="24" width="444" height="352" rx="18"/>
   <text class="text h" x="246" y="60" text-anchor="middle">Sur le même Wi-Fi</text>
-  <text class="muted s" x="246" y="80" text-anchor="middle">le contenu passe en direct, sans internet</text>
+  <text class="muted s" x="246" y="80" text-anchor="middle">le contenu passe en direct, en plus d’une copie chiffrée sur le relais</text>
   <use href="#relay" x="246" y="140"/>
-  <text class="muted s" x="246" y="190" text-anchor="middle">annonce et mise en relation</text>
+  <text class="muted s" x="246" y="190" text-anchor="middle">copie et annonce</text>
   <text class="muted s" x="246" y="206" text-anchor="middle">(chiffrées)</text>
   <line class="thin" x1="106" y1="270" x2="205" y2="166" stroke-width="1.5" stroke-dasharray="3 5"/>
   <line class="thin" x1="386" y1="270" x2="287" y2="166" stroke-width="1.5" stroke-dasharray="3 5"/>

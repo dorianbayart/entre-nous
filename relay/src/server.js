@@ -19,6 +19,8 @@ const VERSION = /^\d+\.\d+\.\d+$/.test(env.APP_VERSION ?? '') ? env.APP_VERSION 
 const MAX_STORAGE = parseSize(env.MAX_STORAGE || '0'); // 0 = unlimited (bounded by memory)
 const MAX_TTL = parseDuration(env.MAX_TTL || '1d'); // the free offer: 1 day, 10 items
 const MAX_ITEMS = Math.max(0, Math.floor(Number(env.MAX_ITEMS ?? '10')) || 0); // history size a group can ask for; 0 = unlimited
+const MAX_PINS = Math.max(0, Math.floor(Number(env.MAX_PINS ?? '1')) || 0); // pinned items of a group (the free offer: 1); 0 = unlimited
+const MAX_GROUP_STORAGE = parseSize(env.MAX_GROUP_STORAGE || '25m'); // contents of one group (the free offer: 25 MB); 0 = unlimited
 const PUBLIC_DIR = env.PUBLIC_DIR || fileURLToPath(new URL('../public', import.meta.url));
 // GitHub repository whose latest release holds the apps ("off": none)
 const RELEASES = env.RELEASES ?? 'dorianbayart/entre-nous';
@@ -417,7 +419,7 @@ async function compressed(file, etag, body, encoding) {
 // ---------------------------------------------------------------- websocket protocol
 
 const { client: redis, child: redisChild, maxmemory } = await startRedis({ persist: PERSIST });
-const store = new Store(redis);
+const store = new Store(redis, { groupStorage: MAX_GROUP_STORAGE });
 
 /** room id -> Set of sockets */
 const rooms = new Map();
@@ -462,18 +464,41 @@ function leaveRoom(ws) {
   broadcast(room, { ev: 'presence', online: online(room) });
 }
 
-/** Room left for contents on the relay (shared by every group). */
-async function storage() {
-  const used = await store.usedMemory();
-  let limit = maxmemory * 0.95;
-  if (MAX_STORAGE > 0) limit = Math.min(limit, MAX_STORAGE);
-  return { used, limit: Math.round(limit) };
+// How full the relay can get, for all the groups together. New files are refused first; those
+// already accepted still finish; texts, notes and key rotations go through almost to the end, so
+// that a full relay never leaves a group stuck.
+const CAPACITY = MAX_STORAGE > 0 ? Math.min(maxmemory, MAX_STORAGE) : maxmemory;
+const FULL = { file: 0.9, chunk: 0.95, small: 0.98 };
+
+/** Refuses `extra` more bytes of this kind when the relay is full. */
+async function checkRoom(extra, kind) {
+  if ((await store.usedMemory()) + extra > CAPACITY * FULL[kind]) throw relayFull();
 }
 
-async function checkQuota(extra) {
+/** The whole relay is full (`why`: the apps say so), not just the space of one group. */
+const relayFull = () => Object.assign(new Error('full'), { why: 'relay' });
+
+/**
+ * Room for contents: the group's own space, or the relay's (shared by every group) when it has
+ * less left, or for a group without limit. `group`: which of the two it is.
+ */
+async function storage(room) {
   const used = await store.usedMemory();
-  if (used + extra > maxmemory * 0.95) throw new Error('full');
-  if (MAX_STORAGE > 0 && used + extra > MAX_STORAGE) throw new Error('full');
+  const limit = Math.round(CAPACITY * FULL.file);
+  if (room && MAX_GROUP_STORAGE > 0) {
+    const mine = await store.usage(room);
+    if (limit - used >= MAX_GROUP_STORAGE - mine) return { used: mine, limit: MAX_GROUP_STORAGE, group: true };
+  }
+  return { used, limit };
+}
+
+/**
+ * After a new item: the history a group can have at most, whatever its devices do (they keep it
+ * themselves, sparing the pinned items; an app that does not would fill the relay).
+ */
+async function capHistory(room, latest) {
+  if (!MAX_ITEMS || !MAX_PINS) return;
+  for (const old of await store.capItems(room, MAX_ITEMS + MAX_PINS, latest)) broadcast(room, { ev: 'deleted', id: old });
 }
 
 const b64 = (s, max) => typeof s === 'string' && s.length <= max && /^[A-Za-z0-9_-]*={0,2}$/.test(s);
@@ -578,10 +603,11 @@ const handlers = {
       now: Date.now(),
       maxTtl: MAX_TTL,
       maxItems: MAX_ITEMS,
+      maxPins: MAX_PINS,
       persist: PERSIST,
       version: VERSION,
       latest: release?.version ?? null,
-      storage: await storage(),
+      storage: await storage(room),
     };
   },
 
@@ -608,8 +634,8 @@ const handlers = {
     return {};
   },
 
-  async storage() {
-    return { storage: await storage() };
+  async storage(ws) {
+    return { storage: await storage(ws.room) };
   },
 
   async 'items.list'(ws) {
@@ -640,10 +666,13 @@ const handlers = {
     if (!Number.isInteger(chunks) || chunks < 0 || chunks > 10_000_000) throw new Error('bad chunks');
     if (!Number.isInteger(size) || size < 0) throw new Error('bad size');
     const ttl = Math.min(Math.max(Number(msg.ttl) || 0, 60), MAX_TTL);
-    await checkQuota(meta.length + size);
+    await checkRoom(meta.length + size, chunks > 0 && msg.local !== true ? 'file' : 'small');
     const note = msg.note === true;
     const local = msg.local === true;
-    const { createdAt, expiresAt } = await store.createItem(room, { id, meta, sig, from, chunks, size: local ? 0 : size, ttl, note, local });
+    // the oldest items, pushed out of the history by this one: gone only if it is accepted
+    const replaces = Array.isArray(msg.replaces) ? [...new Set(msg.replaces)].filter((r) => safeId(r) && r !== id).slice(0, 100) : [];
+    const { createdAt, expiresAt } = await store.createItem(room, { id, meta, sig, from, chunks, size: local ? 0 : size, ttl, note, local, replaces });
+    for (const old of replaces) broadcast(room, { ev: 'deleted', id: old });
     // shown at once; a file is announced again, complete, once all its chunks are there
     const complete = chunks === 0 || local;
     const progress = complete ? {} : { have: 0, progressAt: createdAt };
@@ -652,7 +681,8 @@ const handlers = {
       ev: 'item',
       item: { id, meta, sig, from, chunks, size: local ? 0 : size, createdAt, expiresAt, complete, ...progress, ...extra },
     });
-    // the history size (msg.max) is kept by the devices, which know the pinned items
+    // the history size of the group is kept by the devices, which know the pinned items
+    if (!note) await capHistory(room, id);
     return { createdAt, expiresAt };
   },
 
@@ -660,7 +690,7 @@ const handlers = {
   async 'item.publish'(ws, msg) {
     const room = requireRoom(ws);
     if (!safeId(msg.id) || !Number.isInteger(msg.size) || msg.size < 0) throw new Error('bad item');
-    await checkQuota(msg.size);
+    await checkRoom(msg.size, 'file');
     const item = await store.publishItem(room, msg.id, msg.size);
     broadcast(room, { ev: 'item', item });
     return { expiresAt: item.expiresAt };
@@ -670,7 +700,7 @@ const handlers = {
   async 'note.put'(ws, msg) {
     const room = requireRoom(ws);
     if (!safeId(msg.id) || !b64(msg.data, META_MAX)) throw new Error('bad note');
-    await checkQuota(msg.data.length);
+    await checkRoom(msg.data.length, 'small');
     const { updatedAt, expiresAt } = await store.putLive(room, msg.id, msg.data);
     broadcast(room, { ev: 'note', id: msg.id, data: msg.data, updatedAt, expiresAt }, ws);
     return { updatedAt, expiresAt };
@@ -869,7 +899,7 @@ const handlers = {
     if (!safeId(id) || !b64(meta, META_MAX)) throw new Error('bad item');
     if (!Number.isInteger(chunks) || chunks < 1 || chunks > 10_000_000) throw new Error('bad chunks');
     if (!Number.isInteger(size) || size < 0) throw new Error('bad size');
-    await checkQuota(meta.length + size);
+    await checkRoom(meta.length + size, 'file');
     const from = msg.drop;
     const { createdAt, expiresAt } = await store.createItem(d.room, { id, meta, sig: '', from, chunks, size, ttl: Math.min(d.itemTtl, MAX_TTL) });
     broadcast(d.room, {
@@ -877,6 +907,7 @@ const handlers = {
       item: { id, meta, sig: '', from, chunks, size, createdAt, expiresAt, complete: false, have: 0, progressAt: createdAt },
     });
     // the history size is kept by the group's devices, which know the pinned items
+    await capHistory(d.room, id);
     return { createdAt, expiresAt, dropExpiresAt: d.expiresAt };
   },
 
@@ -942,7 +973,7 @@ async function handle(ws, msg, binary) {
       if (!binary || binary.length > CHUNK_MAX || !safeId(msg.itemId) || !Number.isInteger(msg.idx)) {
         throw new Error('bad chunk');
       }
-      await checkQuota(binary.length);
+      await checkRoom(binary.length, 'chunk');
       const have = await store.putChunk(room, msg.itemId, msg.idx, binary);
       broadcast(room, { ev: 'progress', id: msg.itemId, have, at: Date.now() });
       result = {};
@@ -957,8 +988,8 @@ async function handle(ws, msg, binary) {
     }
     send(ws, { ...reply, ok: true, ...result });
   } catch (err) {
-    const message = /^OOM\b|maxmemory/.test(err.message) ? 'full' : err.message;
-    send(ws, { ...reply, ok: false, error: message });
+    const { message, why } = /^OOM\b|maxmemory/.test(err.message) ? relayFull() : err;
+    send(ws, { ...reply, ok: false, error: message, ...(why ? { why } : {}) });
   }
 }
 
@@ -1040,6 +1071,8 @@ server.listen(PORT, () => {
     `max_storage=${MAX_STORAGE ? (MAX_STORAGE / 2 ** 20).toFixed(0) + 'MiB' : 'unlimited'}`,
     `max_ttl=${MAX_TTL}s`,
     `max_items=${MAX_ITEMS || 'unlimited'}`,
+    `max_pins=${MAX_PINS || 'unlimited'}`,
+    `max_group_storage=${MAX_GROUP_STORAGE ? (MAX_GROUP_STORAGE / 2 ** 20).toFixed(0) + 'MiB' : 'unlimited'}`,
   );
 });
 

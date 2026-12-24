@@ -54,7 +54,7 @@ test('many files at once: 4 chunks at a time in all, the others wait their turn'
   const { e, gid, rt } = await alone();
   try {
     const seen = watchChunks(e, rt);
-    const sends = Array.from({ length: 10 }, (_, i) => e.sendBlob(gid, file(2.5 * MB, i), `photo${i}.jpg`, 'file'));
+    const sends = Array.from({ length: 10 }, (_, i) => e.sendBlob(gid, file(1.2 * MB, i), `photo${i}.jpg`, 'file'));
     await sleep(0);
     assert.equal([...e.transfers.values()].filter((t) => t.queued).length, 6, 'six files wait for their turn');
     const ids = await Promise.all(sends);

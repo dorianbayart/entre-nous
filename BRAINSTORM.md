@@ -25,7 +25,7 @@ Ce document garde les choix structurants et ce qui est réellement implémenté 
 | Hors ligne | Boîte aux lettres chiffrée sur le relais, historique partagé jusqu'à expiration |
 | Rétention | Réglage du groupe, modifiable par tout membre, 24 h par défaut, plafonnée par `MAX_TTL` (7 j) ; raccourcir s'applique aussi aux éléments existants, allonger seulement aux nouveaux |
 | Retrait d'un appareil | Par n'importe quel membre ; rotation des clés, l'historique suit les membres restants |
-| Taille des envois | Pas de limite pour un envoi manuel ; partage automatique du Mac limité par un réglage du groupe (1 Mo par défaut, 10 Mo, 100 Mo) ; le relais est borné par `MAX_STORAGE` et `mem_limit` |
+| Taille des envois | 25 Mo par groupe sur le relais (`MAX_GROUP_STORAGE`, 0 = illimité), sans limite en réseau local uniquement ; partage automatique du Mac limité par un réglage du groupe (1 Mo par défaut, 10 Mo, 100 Mo) ; le relais est borné par `MAX_STORAGE` et `mem_limit` |
 | Taille de l'historique | Réglage du groupe : 1, 10 (défaut) ou illimité ; appliquée par les appareils, qui suppriment les plus anciens non épinglés (le relais ne sait pas lesquels sont épinglés ; la note en direct ne compte pas) |
 | Relais | Un conteneur Node + Redis en RAM, sans volume par défaut ; volume optionnel (`PERSIST`) |
 | Adresses | Page d'accueil sur `/`, PWA sous `/app/`, appli Mac en `/download/Entre-Nous-mac.zip` ; relais public `https://entrenous.0xdba.dev` |

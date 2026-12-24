@@ -42,6 +42,7 @@ npm run build                    # dist/ : page d'accueil (/) et appli web (/app
 npm run dev                      # build en continu
 npm run typecheck
 npm test                         # le relais doit tourner (RELAY=https://… pour un autre)
+                                 # RELAY_FULL=http://… : un relais lancé avec MAX_STORAGE=30m, pour tester la saturation
 npm run test:ui                  # interface, dans Chrome (HEADED=1 pour la voir)
 ```
 

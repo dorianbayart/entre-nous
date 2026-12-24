@@ -3,7 +3,7 @@
 import Alpine from '@alpinejs/csp';
 import qrcode from 'qrcode-generator';
 import jsQR from 'jsqr';
-import { Engine, ItemGoneError, SendCancelledError, UPLOAD_STALLED, type ChangelogEntry, type DropView, type ItemView, type Invite, type ShareView } from '../core/engine.ts';
+import { Engine, ItemGoneError, PinLimitError, SendCancelledError, UPLOAD_STALLED, type ChangelogEntry, type DropView, type ItemView, type Invite, type ShareView } from '../core/engine.ts';
 import { SHARE_DEFAULT_TTL, SHARE_TTLS, ShareGoneError } from '../core/share.ts';
 import { DROP_MESSAGE_MAX, DROP_TTLS, DropGoneError } from '../core/drop.ts';
 import { hash } from '../core/crypto.ts';
@@ -954,7 +954,7 @@ Alpine.data('app', () => ({
 
   /** Under the group settings, when the relay holds some choices back. */
   get plusHint() {
-    return !!this.group && (this.group.maxTtl < 30 * 86400 || !!this.group.maxItemsLimit);
+    return !!this.group && (this.group.maxTtl < 30 * 86400 || !!this.group.maxItemsLimit || !!this.group.maxPins);
   },
 
   get autoMaxChoices() {
@@ -1038,7 +1038,7 @@ Alpine.data('app', () => ({
       return;
     }
     this.confirming = '';
-    await engine.pin(groupId, item.id, on).catch((err) => this.toast(failure('toast.error', err)));
+    await engine.pin(groupId, item.id, on).catch((err) => this.toast(err instanceof PinLimitError ? err.message : failure('toast.error', err)));
   },
 
   // ---------------------------------------------------------------- receipts
@@ -2128,7 +2128,7 @@ Alpine.data('app', () => ({
       }
       this.toast(this.t('toast.sent'));
     } catch (err: any) {
-      if (err.message === 'full') this.toast(this.t('toast.full'));
+      if (err.message === 'full') this.toast(engine.fullText(groupId, err));
       else if (err instanceof SendCancelledError) this.toast(err.message);
       else this.toast(this.t('toast.error', { msg: err.message ?? err }));
     }
@@ -2268,7 +2268,7 @@ Alpine.data('app', () => ({
       await engine.sendBlob(groupId, pack.source, src.name, 'folder', { folder: pack.summary, thumb: pack.thumb });
       this.toast(this.t('toast.sent'));
     } catch (err: any) {
-      if (err.message === 'full') this.toast(this.t('toast.full'));
+      if (err.message === 'full') this.toast(engine.fullText(groupId, err));
       else if (err instanceof SendCancelledError) this.toast(err.message);
       else this.toast(this.t('toast.error', { msg: err.message ?? err }));
     }
@@ -3153,6 +3153,10 @@ Alpine.data('app', () => ({
     const v = this.group?.relayVersion;
     if (v === undefined) return '';
     return v ? this.t('settings.relayVersion', { v }) : this.t('settings.relayVersionUnknown');
+  },
+
+  get storageLowText() {
+    return this.t(this.group?.storage?.group ? 'storage.groupLow' : 'storage.low', { space: this.storageText });
   },
 
   get storageText() {

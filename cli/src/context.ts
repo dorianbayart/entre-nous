@@ -4,12 +4,13 @@ import { hostname } from 'node:os';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Engine, type EngineEvent } from '../../web/src/core/engine.ts';
+import { PUBLIC_RELAY } from '../../web/src/core/relay.ts';
 import { FileKV } from './store.ts';
 import { CliError, EXIT } from './errors.ts';
 import { tr } from './i18n.ts';
 import { warn } from './term.ts';
 
-export const DEFAULT_RELAY = 'https://entrenous.0xdba.dev';
+export const DEFAULT_RELAY = PUBLIC_RELAY;
 /** How long a command waits for the relay before giving up. */
 const CONNECT_TIMEOUT = 20_000;
 

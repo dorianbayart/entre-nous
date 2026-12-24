@@ -80,8 +80,8 @@ const comparison = {
     <p>Ce sont deux très bons logiciels libres, pensés pour le réseau local&nbsp;: ils ne passent pas par internet.
       KDE Connect fait bien plus que partager (notifications, télécommande, SMS sur Android). LocalSend envoie
       des fichiers d’un appareil à l’autre, à la demande. Entre&nbsp;Nous marche aussi quand tes appareils ne sont pas
-      sur le même réseau, et garde un historique commun à tous tes appareils&nbsp;; sur le même Wi-Fi, il passe en
-      direct comme eux.</p>
+      sur le même réseau, et garde un historique commun à tous tes appareils&nbsp;; sur le même Wi-Fi, il envoie
+      aussi en direct.</p>
 
     <h2>PairDrop ou Snapdrop&nbsp;?</h2>
     <p>PairDrop envoie des fichiers d’un navigateur à l’autre, sur le réseau local ou entre appareils associés.
@@ -89,7 +89,7 @@ const comparison = {
       racheté par LimeWire en&nbsp;2025, n’évolue plus sous sa forme d’origine.</p>
 
     <h2>Pushbullet&nbsp;?</h2>
-    <p>Pushbullet demande un compte Google, limite les fichiers à 25&nbsp;Mo en gratuit et réserve le copier-coller
+    <p>Pushbullet demande un compte Google et réserve le copier-coller
       universel à sa version Pro. Son chiffrement de bout en bout est optionnel et ne couvre pas les fichiers.
       <a href="/fr/alternative-pushbullet/">Entre&nbsp;Nous comme alternative à Pushbullet</a></p>
 
@@ -124,7 +124,7 @@ const comparison = {
     <p>Both are excellent free software, made for the local network: they don’t go over the internet.
       KDE Connect does much more than sharing (notifications, remote control, SMS on Android). LocalSend sends
       files from one device to another, on demand. Entre&nbsp;Nous also works when your devices are on different
-      networks, and keeps one history for all your devices; on the same Wi-Fi, it goes direct just like them.</p>
+      networks, and keeps one history for all your devices; on the same Wi-Fi, it also sends directly.</p>
 
     <h2>PairDrop or Snapdrop?</h2>
     <p>PairDrop sends files from one browser to another, on the local network or between paired devices. Its
@@ -132,7 +132,7 @@ const comparison = {
       LimeWire in 2025, no longer evolves in its original form.</p>
 
     <h2>Pushbullet?</h2>
-    <p>Pushbullet needs a Google account, limits files to 25&nbsp;MB for free and keeps universal copy-paste for
+    <p>Pushbullet needs a Google account and keeps universal copy-paste for
       its Pro version. Its end-to-end encryption is optional and doesn’t cover files.
       <a href="/pushbullet-alternative/">Entre&nbsp;Nous as a Pushbullet alternative</a></p>
 
@@ -158,7 +158,7 @@ const airdrop = {
       <li><strong>De l’iPhone vers un PC Windows</strong>&nbsp;: une photo prise sur ton iPhone arrive sur ton PC, sans perte de qualité.</li>
       <li><strong>D’Android vers un Mac</strong>&nbsp;: <strong>Partager → Entre&nbsp;Nous</strong> depuis n’importe quelle appli, et c’est dans la barre des menus du Mac.</li>
       <li><strong>Du PC vers le téléphone</strong>&nbsp;: ce que tu copies sur l’ordinateur est déjà sur ton téléphone.</li>
-      <li><strong>À distance</strong>&nbsp;: au bureau, en 4G, sur un autre réseau, ça marche pareil. Sur le même Wi-Fi, ça passe en direct, sans internet.</li>
+      <li><strong>À distance</strong>&nbsp;: au bureau, en 4G, sur un autre réseau, ça marche pareil. Sur le même Wi-Fi, ça passe en direct, donc plus vite.</li>
       <li><strong>Un historique commun</strong>&nbsp;: tout ce que tu partages reste visible sur tous tes appareils, jusqu’à son expiration.</li>
     </ul>
 
@@ -192,7 +192,7 @@ ${table('fr', ['Entre Nous', 'AirDrop', 'Presse-papiers universel', 'Quick Share
       <li><strong>From iPhone to a Windows PC</strong>: a photo taken on your iPhone lands on your PC, in full quality.</li>
       <li><strong>From Android to a Mac</strong>: <strong>Share → Entre&nbsp;Nous</strong> from any app, and it’s in the Mac’s menu bar.</li>
       <li><strong>From PC to phone</strong>: what you copy on the computer is already on your phone.</li>
-      <li><strong>Remotely</strong>: at the office, on 4G, on another network, it works the same. On the same Wi-Fi, it goes direct, with no internet.</li>
+      <li><strong>Remotely</strong>: at the office, on 4G, on another network, it works the same. On the same Wi-Fi, it goes direct, so it’s faster.</li>
       <li><strong>One shared history</strong>: everything you share stays visible on all your devices until it expires.</li>
     </ul>
 
@@ -219,7 +219,7 @@ const pushbullet = {
     path: '/fr/alternative-pushbullet/',
     title: 'Alternative à Pushbullet, chiffrée et sans compte · Entre Nous',
     description:
-      'Partage le presse-papier, les liens et les fichiers entre téléphone et ordinateur, sans compte Google ni limite par fichier. Chiffré de bout en bout, gratuit.',
+      'Partage le presse-papier, les liens et les fichiers entre téléphone et ordinateur, sans compte Google. Chiffré de bout en bout, gratuit.',
     crumb: 'Alternative à Pushbullet',
     h1: 'Une alternative à Pushbullet, chiffrée et sans compte',
     intro:
@@ -228,7 +228,7 @@ const pushbullet = {
     <ul>
       <li><strong>Aucun compte</strong>&nbsp;: tes appareils s’associent en scannant un QR&nbsp;code. Ni Google, ni e-mail, ni mot de passe.</li>
       <li><strong>Tout est chiffré de bout en bout</strong>&nbsp;: textes, liens, photos et fichiers. Le serveur ne voit que des données illisibles.</li>
-      <li><strong>Pas de limite de taille par fichier</strong>, et un dossier s’envoie aussi facilement qu’un fichier.</li>
+      <li><strong>Un dossier s’envoie aussi facilement qu’un fichier</strong>, jusqu’à 25&nbsp;Mo par groupe, et sans limite avec le réglage «&nbsp;Réseau local uniquement&nbsp;».</li>
       <li><strong>Le presse-papier partagé est gratuit</strong>&nbsp;: sur Mac, Windows et Linux, ce que tu copies arrive tout seul sur tes autres appareils.</li>
       <li><strong>Sur iPhone aussi</strong>, avec l’appli web, et dans un terminal avec la commande <strong>entrenous</strong>.</li>
       <li><strong>Rien ne traîne</strong>&nbsp;: tout s’efface après 10&nbsp;minutes à 7&nbsp;jours, selon ton choix.</li>
@@ -255,7 +255,7 @@ ${table('fr', ['Entre Nous', 'Pushbullet', 'KDE Connect', 'Lien avec Windows'])}
     path: '/pushbullet-alternative/',
     title: 'Pushbullet alternative, encrypted, no account · Entre Nous',
     description:
-      'Share the clipboard, links and files between phone and computer, with no Google account and no per-file limit. End-to-end encrypted, free and open source.',
+      'Share the clipboard, links and files between phone and computer, with no Google account. End-to-end encrypted, free and open source.',
     crumb: 'Pushbullet alternative',
     h1: 'A Pushbullet alternative, encrypted and with no account',
     intro:
@@ -264,7 +264,7 @@ ${table('fr', ['Entre Nous', 'Pushbullet', 'KDE Connect', 'Lien avec Windows'])}
     <ul>
       <li><strong>No account</strong>: your devices pair by scanning a QR&nbsp;code. No Google, no email, no password.</li>
       <li><strong>Everything is end-to-end encrypted</strong>: text, links, photos and files. The server only ever sees unreadable data.</li>
-      <li><strong>No per-file size limit</strong>, and a folder is as easy to send as a file.</li>
+      <li><strong>A folder is as easy to send as a file</strong>, up to 25&nbsp;MB per group, with no limit when the group is set to “Local network only”.</li>
       <li><strong>The shared clipboard is free</strong>: on Mac, Windows and Linux, what you copy shows up on your other devices by itself.</li>
       <li><strong>On iPhone too</strong>, with the web app, and in a terminal with the <strong>entrenous</strong> command.</li>
       <li><strong>Nothing lingers</strong>: everything is deleted after 10&nbsp;minutes to 7&nbsp;days, you choose.</li>

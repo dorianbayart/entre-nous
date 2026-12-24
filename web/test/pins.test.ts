@@ -59,9 +59,17 @@ test('pins: on every device, kept by the relay, which cannot tell them apart', {
   // the order of the items stays by date: the latest item is the latest sent
   assert.equal(group(mac.e, gid).items[0].id, other);
 
+  // --- one pinned item at most (the free offer), from any device; unpinned, another can be
+  assert.equal(group(mac.e, gid).maxPins, 1);
+  await assert.rejects(mac.e.pin(gid, other, true), (err: any) => err.name === 'PinLimitError');
+  assert.ok(!item(mac.e, gid, other)!.pinned);
+  await phone.e.pin(gid, wifi, false);
+  await until('unpinned on the mac', () => !item(mac.e, gid, wifi)!.pinned);
+
   // --- the relay keeps it, sealed: pinned and unpinned look the same
   await mac.e.pin(gid, other, true);
   await mac.e.pin(gid, other, false);
+  await mac.e.pin(gid, wifi, true);
   await until('unpinned on the phone', () => !item(phone.e, gid, other)?.pinned && rt(phone.e, gid).items.get(other).pin);
   const listed = (await rt(mac.e, gid).conn.request('items.list')).items;
   const sealed = listed.map((i: any) => i.pin);

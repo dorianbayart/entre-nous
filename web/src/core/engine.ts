@@ -48,10 +48,10 @@ import {
   verifyItem,
 } from './items.ts';
 import { EXCERPT_MAX } from './media.ts';
-import { RelayConnection, type RelayEvent } from './relay.ts';
+import { PUBLIC_RELAY, RelayConnection, type RelayEvent } from './relay.ts';
 import { type LinkFactory, Peers } from './peers.ts';
 import type { KV } from './storage.ts';
-import { t } from '../i18n/index.ts';
+import { humanSize, t, tn } from '../i18n/index.ts';
 import { ChunkReader, type ContentReader, type ReaderOptions } from './reader.ts';
 import { SHARE_DEFAULT_TTL, ShareGoneError, newShare, shareUrl } from './share.ts';
 import { DROP_DEFAULT_TTL, DROP_MESSAGE_MAX, DropGoneError, newDrop, openDropItem, sealDropInfo, dropUrl } from './drop.ts';
@@ -159,6 +159,14 @@ export class SendCancelledError extends Error {
   }
 }
 
+/** The group already has all the pinned items its relay allows (the free offer: 1). */
+export class PinLimitError extends Error {
+  constructor(readonly max: number) {
+    super(tn('err.pinLimit', max));
+    this.name = 'PinLimitError';
+  }
+}
+
 /** A version of the apps and what it brings (CHANGELOG.md), in both languages. */
 export interface ChangelogEntry {
   version: string;
@@ -250,10 +258,16 @@ interface Runtime {
   maxTtl: number;
   /** Largest history the relay allows (the free offer: 10); 0 = unlimited. */
   maxItems: number;
+  /** Pinned items the relay allows (the free offer: 1); 0 = unlimited. */
+  maxPins: number;
   persist: boolean;
   /** Version of the relay (0.1.42); null: it does not say (built by hand, or older). */
   relayVersion?: string | null;
-  storage?: { used: number; limit: number };
+  /** Space for contents; `group`: the group's own (otherwise the relay's, shared by all). */
+  storage?: { used: number; limit: number; group?: boolean };
+  storageTimer?: ReturnType<typeof setTimeout>;
+  /** Items being announced to the relay right now. */
+  creating: number;
   ready: boolean;
   /** Direct links to the other devices (local mode). */
   peers?: Peers;
@@ -508,6 +522,8 @@ export class Engine {
       maxTtl: rt.maxTtl,
       /** Largest history the relay allows; 0 = unlimited. */
       maxItemsLimit: rt.maxItems,
+      /** Pinned items the relay allows; 0 = unlimited. */
+      maxPins: rt.maxPins,
       persist: rt.persist,
       /** Undefined until connected; null when the relay does not say it. */
       relayVersion: rt.relayVersion,
@@ -642,6 +658,7 @@ export class Engine {
     if (!this.pinnable(e)) throw new Error('unknown item');
     const before = e.pin;
     if (!!before?.p === on) return;
+    if (on && this.pinsLeft(groupId) < 1) throw new PinLimitError(rt.maxPins);
     // after the change it replaces, even if this device's clock is behind
     const pin: Pin = { p: on, at: Math.max(Date.now(), (before?.at ?? 0) + 1) };
     e.pin = pin;
@@ -659,6 +676,13 @@ export class Engine {
     this.keepHistorySize(rt);
   }
 
+  /** How many more items can be pinned in the group. */
+  pinsLeft(groupId: string): number {
+    const rt = this.rt(groupId);
+    if (!rt.maxPins) return Infinity;
+    return Math.max(0, rt.maxPins - [...rt.items.values()].filter((e) => this.pinnable(e) && e.pin?.p).length);
+  }
+
   /** Unpinning this item would delete it at once: it is older than the items the group keeps. */
   unpinDeletes(groupId: string, itemId: string): boolean {
     const rt = this.runtimes.get(groupId);
@@ -671,14 +695,15 @@ export class Engine {
    * The items beyond the history size of the group: the oldest unpinned ones. `unpinned`: as if
    * that item were not pinned. Only the items this device can read count: it knows whether they
    * are pinned (a device that reads fewer items never deletes one that another keeps).
+   * `coming`: items about to be added.
    */
-  private overflow(rt: Runtime, unpinned?: string): string[] {
+  private overflow(rt: Runtime, unpinned?: string, coming = 0): string[] {
     const max = historyOf(rt);
     if (!max) return [];
     return [...rt.items.values()]
       .filter((e) => this.pinnable(e) && !(e.pin?.p && e.view.id !== unpinned))
       .sort((a, b) => b.relay.createdAt - a.relay.createdAt)
-      .slice(max)
+      .slice(Math.max(0, max - coming))
       .map((e) => e.view.id);
   }
 
@@ -706,6 +731,8 @@ export class Engine {
       online: new Set(),
       maxTtl: 7 * 86400,
       maxItems: 0,
+      maxPins: 0,
+      creating: 0,
       persist: false,
       ready: false,
       noteSending: false,
@@ -938,7 +965,7 @@ export class Engine {
         this.transfers.delete(key);
         throw new SendCancelledError();
       }
-      transfer.error = err.message === 'full' ? t('err.full') : String(err.message ?? err);
+      transfer.error = err.message === 'full' ? this.fullText(groupId, err, o.blob.size) : String(err.message ?? err);
       throw err;
     } finally {
       if (slot) this.freeSlot();
@@ -976,13 +1003,34 @@ export class Engine {
     this.changed();
   }
 
-  /** Room left on the relay (shared by all its groups). */
+  /** Room left for the group (or on the relay, if it has less). */
   async refreshStorage(groupId: string) {
     const rt = this.rt(groupId);
     if (rt.conn.status !== 'online') return;
     const res = await rt.conn.request('storage');
     rt.storage = res.storage;
     this.changed();
+  }
+
+  /** The history changed: so did the room left (once for a burst of changes). */
+  private storageChanged(rt: Runtime) {
+    if (rt.storageTimer) return;
+    rt.storageTimer = setTimeout(() => {
+      rt.storageTimer = undefined;
+      if (this.runtimes.get(rt.g.id) === rt) this.refreshStorage(rt.g.id).catch(() => {});
+    }, 500);
+    (rt.storageTimer as any).unref?.(); // the command line does not wait for it
+  }
+
+  /**
+   * Why a content was refused ("full"): the whole relay is full, the group's space is, or the
+   * content is larger than that space.
+   */
+  fullText(groupId: string, err: any, size = 0): string {
+    const rt = this.runtimes.get(groupId);
+    const s = rt?.storage;
+    if (err?.why === 'relay' || !s?.group) return t(rt?.g.relay === PUBLIC_RELAY ? 'err.publicFull' : 'err.full');
+    return size > s.limit ? t('err.tooBig', { max: humanSize(s.limit) }) : t('err.groupFull', { max: humanSize(s.limit) });
   }
 
   /**
@@ -1123,6 +1171,7 @@ export class Engine {
     opening.answered = true;
     rt.maxTtl = res.maxTtl;
     rt.maxItems = Number.isInteger(res.maxItems) && res.maxItems > 0 ? res.maxItems : 0;
+    rt.maxPins = Number.isInteger(res.maxPins) && res.maxPins > 0 ? res.maxPins : 0;
     rt.persist = res.persist;
     rt.relayVersion = typeof res.version === 'string' ? res.version : null;
     rt.storage = res.storage;
@@ -1227,6 +1276,7 @@ export class Engine {
           this.emit({ type: 'incoming', groupId: rt.g.id, item: view });
         }
         this.changed();
+        this.storageChanged(rt);
         if (!had) this.keepHistorySize(rt);
         break;
       }
@@ -1274,6 +1324,7 @@ export class Engine {
         rt.items.delete(e.id);
         rt.outbox.delete(e.id);
         this.changed();
+        this.storageChanged(rt);
         break;
       case 'refresh': {
         const res = await rt.conn.request('items.list');
@@ -1284,6 +1335,7 @@ export class Engine {
         }
         for (const id of rt.outbox.keys()) if (!rt.items.has(id)) rt.outbox.delete(id);
         this.changed();
+        this.storageChanged(rt);
         this.keepHistorySize(rt);
         break;
       }
@@ -1490,17 +1542,23 @@ export class Engine {
     return sealed.id;
   }
 
-  /** Announces an item to the relay; tried again when the connection drops, until `until`. */
+  /**
+   * Announces an item to the relay; tried again when the connection drops, until `until`. The
+   * oldest items, which its arrival pushes out of the history, make room for it: the relay
+   * replaces them in one go, or refuses the item and deletes nothing.
+   */
   private async createItem(rt: Runtime, until: number, item: Record<string, unknown>): Promise<{ expiresAt: number }> {
     let sent = false;
     return this.retrying(rt, until, async () => {
+      rt.creating++;
       try {
-        return await rt.conn.request('item.create', item);
+        return await rt.conn.request('item.create', { ...item, replaces: this.overflow(rt, undefined, rt.creating) });
       } catch (err: any) {
         // created by a request whose answer was lost
         if (sent && err.message === 'exists') return { expiresAt: until };
         throw err;
       } finally {
+        rt.creating--;
         sent = true;
       }
     });
@@ -1568,7 +1626,7 @@ export class Engine {
         this.transfers.delete(key);
         throw new SendCancelledError();
       }
-      transfer.error = err.message === 'full' ? t('err.full') : String(err.message ?? err);
+      transfer.error = err.message === 'full' ? this.fullText(groupId, err, blob.size) : String(err.message ?? err);
       throw err;
     } finally {
       if (slot) this.freeSlot();

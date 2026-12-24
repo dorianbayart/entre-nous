@@ -194,7 +194,7 @@
       </div>
     </div>
 
-    <p class="alert" x-show="storageLow" x-text="t('storage.low', { space: storageText })"></p>
+    <p class="alert" x-show="storageLow" x-text="storageLowText"></p>
 
     <template x-for="tr in transfers" :key="tr.id">
       <div class="transfer" :class="tr.error ? 'error' : ''">

@@ -35,8 +35,8 @@ iPhone et navigateur : [appli web](https://entrenous.0xdba.dev/app/) · [CLI](ht
 - **Éphémère** : tout s'efface automatiquement, après 10 minutes à 24 heures, selon ton choix.
 - **Sans compte** : tes appareils s'associent en scannant un QR code.
 - **En direct sur ton Wi-Fi** : sur le même réseau, ce que tu partages va directement d'un appareil
-  à l'autre, sans passer par internet.
-- **Textes, photos, vidéos, fichiers**, de n'importe quelle taille, et une note partagée en direct.
+  à l'autre. Une copie chiffrée part aussi sur le serveur, pour tes appareils qui sont ailleurs.
+- **Textes, photos, vidéos, fichiers**, jusqu'à 25 Mo à la fois par groupe (sans limite en « Réseau local uniquement »), et une note partagée en direct.
 - **Envoie un dossier aussi facilement qu'un fichier.** Tu vois ce qu'il y a dedans, tu ne télécharges
   que ce que tu veux.
 - **Accusés de réception** : vois d'un coup d'œil si ce que tu as envoyé est arrivé sur tes autres appareils, et s'il a été lu.

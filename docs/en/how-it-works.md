@@ -101,7 +101,9 @@ sequenceDiagram
 ## Local mode: direct on the same network
 
 When two devices in the group are on the same network, content goes **straight from one to the
-other** over WebRTC, without going through the internet. There's nothing to set up.
+other** over WebRTC. There's nothing to set up. The sender uploads the encrypted chunks to the relay
+**at the same time**, for the devices that are absent or on another network: the direct link makes
+receiving faster, it doesn't avoid the copy on the relay.
 
 ![On the same Wi-Fi, content goes direct; elsewhere, through the relay, always encrypted](../images/reseau-en.svg)
 
@@ -140,7 +142,8 @@ sequenceDiagram
 
 ### Local network only
 
-A group setting so that **nothing leaves the local network**, text included:
+A group setting so that **content doesn't leave the local network**, text included. The encrypted
+announcement (name, type, size) and the shared note still go through the relay:
 
 ```mermaid
 flowchart LR
@@ -235,6 +238,15 @@ sequenceDiagram
   online deletes the unpinned items beyond the N latest, at each new item and when it connects;
   an item sent through a file request while no device is online is deleted at the next
   connection.
+- **Limits the relay enforces**, whatever the apps do:
+  - the retention time (`MAX_TTL`);
+  - the space of each group (`MAX_GROUP_STORAGE`): the announced size is reserved as soon as the item
+    is created, then the bytes received are counted. Headers, the note, share links and file requests
+    count too, and deleted content counts as long as a link keeps it. Beyond that, the relay answers
+    `full`; a 1 MB margin lets texts and key changes through;
+  - the number of items: `MAX_ITEMS` + `MAX_PINS`, pinned ones included. The relay can't tell what is
+    pinned, but it knows which items never were: the oldest of those are deleted first.
+- **Number of pins** (`MAX_PINS`): enforced by the devices, within the total number of items above.
 
 ## Share links
 

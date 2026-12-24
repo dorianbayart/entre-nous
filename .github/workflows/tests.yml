@@ -32,6 +32,8 @@ jobs:
           # built with its version, as on a server (the app's "what's new" depends on it)
           docker compose build --build-arg APP_VERSION=0.1.$(git rev-list --count HEAD)
           docker compose up -d
+          # a small one, to test a full relay
+          docker run -d -e MAX_STORAGE=30m -p 127.0.0.1:8089:8080 entrenous-relay
           for i in $(seq 30); do curl -sf http://127.0.0.1:8080/healthz && break; sleep 1; done
       - working-directory: web
         run: npm ci --no-audit --no-fund
@@ -39,6 +41,8 @@ jobs:
         run: npm run typecheck
       - working-directory: web
         run: npm test
+        env:
+          RELAY_FULL: http://127.0.0.1:8089
       # the command line: two terminal devices; built before the interface tests, which use it too
       - name: CLI
         working-directory: cli

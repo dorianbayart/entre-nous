@@ -111,14 +111,17 @@ The container's environment variables (in `docker-compose.yml`):
 | `MAX_STORAGE` | `0` | total quota for content (`500m`, `2g`…), `0` = unlimited, bounded by memory |
 | `MAX_TTL` | `1d` | longest retention time a group can choose (`7d`, `30d`…) |
 | `MAX_ITEMS` | `10` | largest history a group can choose, `0` = unlimited |
+| `MAX_PINS` | `1` | pinned items of a group, `0` = unlimited |
+| `MAX_GROUP_STORAGE` | `25m` | space for the contents of each group (`500m`, `2g`…), `0` = unlimited |
 | `PERSIST` | `false` | `true` + a volume on `/data`: the history survives restarts |
 | `PORT` | `8080` | listening port inside the container |
 | `IDLE_AFTER` | `10m` | idle time after which `scripts/auto-update.sh` may restart the relay |
 | `RELEASES` | `dorianbayart/entre-nous` | GitHub repository whose latest release is announced to the apps; `off`: none |
 | `LIBERAPAY` | `0xdba` | Liberapay account whose donations the landing page shows, against its goal; `off`: none |
 
-- **Memory**: Redis takes 80% of `mem_limit` and refuses new uploads beyond that (the apps show
-  "Server full") rather than getting the container killed. The remaining space is shown in the
+- **Memory**: Redis takes 80% of `mem_limit` (or `MAX_STORAGE`, if smaller). At 90% of that space, the
+  relay refuses new files and the apps say it is full; uploads under way go on up to 95%, texts and
+  key changes up to 98%. The remaining space is shown in the
   apps' settings.
 - **Persistence**: by default, nothing is written to disk and a restart empties the relay. Pairings
   aren't lost (they live on the devices, which republish the group state when they connect); only

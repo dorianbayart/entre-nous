@@ -82,12 +82,13 @@ export const faq = {
       <h2>Réseau, limites et partage</h2>
       <details>
         <summary>Chez moi, est-ce que ça passe par internet&nbsp;?</summary>
-        <p>Non. Sur le même Wi-Fi, ce que tu partages va directement d’un appareil à l’autre,
-          à la vitesse de ton Wi-Fi. Seul un court message chiffré passe par le serveur, pour que tes appareils se trouvent.</p>
-        <p>Ailleurs (4G, autre réseau), ça passe par le serveur, toujours chiffré.
-          Avec <strong>Réseau local uniquement</strong>, ce que tu partages ne passe jamais par le serveur.</p>
+        <p>En partie. Sur le même Wi-Fi, ce que tu partages va directement d’un appareil à l’autre,
+          à la vitesse de ton Wi-Fi. Une copie chiffrée part aussi sur le serveur, pour tes appareils éteints ou ailleurs.</p>
+        <p>En 4G ou sur un autre réseau, tout passe par le serveur, toujours chiffré.
+          Avec <strong>Réseau local uniquement</strong>, tes fichiers et tes textes restent sur ton réseau.
+          Le serveur reçoit seulement une annonce chiffrée, et la note partagée.</p>
         <a class="figure" href="/images/reseau.svg"><img src="/images/reseau.svg" width="960" height="400" loading="lazy"
-           alt="Sur le même Wi-Fi, le contenu passe en direct ; ailleurs, par le serveur, toujours chiffré"></a>
+           alt="Sur le même Wi-Fi, le contenu passe en direct, en plus d’une copie chiffrée sur le serveur ; hors du réseau local, tout passe par le serveur, toujours chiffré"></a>
       </details>
       <details>
         <summary>Mon téléphone était éteint&nbsp;: est-ce que je reçois quand même&nbsp;?</summary>
@@ -97,7 +98,8 @@ export const faq = {
       </details>
       <details>
         <summary>Y a-t-il une limite de taille&nbsp;?</summary>
-        <p>Non, pas par fichier. Seule compte la place libre sur le serveur, indiquée dans les Réglages.
+        <p>Oui&nbsp;: 25&nbsp;Mo en tout par groupe sur le serveur. La place prise est indiquée dans les Réglages.
+          Avec <strong>Réseau local uniquement</strong>, les fichiers vont d’un appareil à l’autre, sans limite de taille.
           Sur ordinateur, le partage automatique s’arrête à 1&nbsp;Mo par défaut&nbsp;; au-delà, envoie le
           fichier avec le bouton <strong>Fichier</strong>.</p>
       </details>
@@ -187,12 +189,13 @@ export const faq = {
       <h2>Network, limits and sharing</h2>
       <details>
         <summary>At home, does it go through the internet?</summary>
-        <p>No. On the same Wi-Fi, what you share goes straight from one device to the other,
-          at the speed of your Wi-Fi. Only a short encrypted message goes through the server, so that your devices find each other.</p>
-        <p>Elsewhere (4G, another network), it goes through the server, still encrypted.
-          With <strong>Local network only</strong>, what you share never goes through the server.</p>
+        <p>Partly. On the same Wi-Fi, what you share goes straight from one device to the other,
+          at the speed of your Wi-Fi. An encrypted copy also goes to the server, for your devices that are off or elsewhere.</p>
+        <p>On 4G or on another network, everything goes through the server, still encrypted.
+          With <strong>Local network only</strong>, your files and texts stay on your network.
+          The server only gets an encrypted announcement, and the shared note.</p>
         <a class="figure" href="/images/reseau-en.svg"><img src="/images/reseau-en.svg" width="960" height="400" loading="lazy"
-           alt="On the same Wi-Fi, the content goes direct; elsewhere, through the server, still encrypted"></a>
+           alt="On the same Wi-Fi, the content goes direct, on top of an encrypted copy on the server; outside the local network, everything goes through the server, still encrypted"></a>
       </details>
       <details>
         <summary>My phone was off: do I still get what was shared?</summary>
@@ -202,7 +205,8 @@ export const faq = {
       </details>
       <details>
         <summary>Is there a size limit?</summary>
-        <p>No, not per file. Only the free space on the server counts, shown in Settings.
+        <p>Yes: 25&nbsp;MB in all per group on the server. Settings show how much is taken.
+          With <strong>Local network only</strong>, files go from one device to the other, with no size limit.
           On a computer, automatic sharing stops at 1&nbsp;MB by default; above that, send the
           file with the <strong>File</strong> button.</p>
       </details>

@@ -69,7 +69,7 @@ const en = {
   'opt.note.clear': 'clear the note on every device',
 
   'cmd.pin': 'Pin items on top of the history, on every device',
-  'cmd.pin.long': 'ITEM is a position (1 = the latest) or the beginning of an id. A pinned item stays on top of the history and is not deleted when the group keeps a limited number of items; it expires like the others.',
+  'cmd.pin.long': 'ITEM is a position (1 = the latest) or the beginning of an id. A pinned item stays on top of the history and is not deleted when the group keeps a limited number of items; it expires like the others. The server sets how many a group can pin (one on the public server).',
   'cmd.unpin': 'Unpin items, on every device',
   'cmd.unpin.long': 'ITEM is a position (1 = the latest) or the beginning of an id. An item older than those the group keeps is deleted once unpinned: the command asks first (--yes not to ask).',
 
@@ -231,6 +231,8 @@ const en = {
   'err.inviteExpired': 'The invitation expired: nobody joined.',
   'err.noteTooLong': 'The note is too long ({n} characters, at most {max}).',
   'err.badTtl': 'Invalid duration “{value}”: from 1 minute to {max}.',
+  'err.full': 'Not enough space in the group: delete some items, then try again (entrenous status shows the space).',
+  'err.relayFull': 'The relay is full: try again later.',
   'err.badMaxItems': 'Invalid history size “{value}”: from 1 to {max} items on this server.',
   'err.unknownDevice': 'No device “{device}” in “{group}”. Devices: {devices}',
   'err.ambiguousDevice': '“{device}” matches several devices: {devices}',
@@ -339,7 +341,7 @@ const fr: Strings = {
   'opt.note.clear': 'efface la note sur tous les appareils',
 
   'cmd.pin': 'Épingle des éléments en haut de l’historique, sur tous les appareils',
-  'cmd.pin.long': 'ÉLÉMENT est une position (1 = le plus récent) ou le début d’un identifiant. Un élément épinglé reste en haut de l’historique et n’est pas supprimé quand le groupe garde un nombre limité d’éléments ; il expire comme les autres.',
+  'cmd.pin.long': 'ÉLÉMENT est une position (1 = le plus récent) ou le début d’un identifiant. Un élément épinglé reste en haut de l’historique et n’est pas supprimé quand le groupe garde un nombre limité d’éléments ; il expire comme les autres. Le serveur fixe combien un groupe peut en épingler (un seul sur le serveur public).',
   'cmd.unpin': 'Désépingle des éléments, sur tous les appareils',
   'cmd.unpin.long': 'ÉLÉMENT est une position (1 = le plus récent) ou le début d’un identifiant. Un élément plus ancien que ceux que le groupe garde est supprimé une fois désépinglé : la commande le demande d’abord (--yes pour ne pas demander).',
 
@@ -499,6 +501,8 @@ const fr: Strings = {
   'err.inviteExpired': 'L’invitation a expiré : personne ne l’a utilisée.',
   'err.noteTooLong': 'La note est trop longue ({n} caractères, {max} au plus).',
   'err.badTtl': 'Durée invalide « {value} » : de 1 minute à {max}.',
+  'err.full': 'Plus assez de place dans le groupe : supprime des éléments, puis réessaie (entrenous status affiche la place).',
+  'err.relayFull': 'Le relais est saturé : réessaie plus tard.',
   'err.badMaxItems': 'Taille d’historique invalide « {value} » : de 1 à {max} éléments sur ce serveur.',
   'err.unknownDevice': 'Aucun appareil « {device} » dans « {group} ». Appareils : {devices}',
   'err.ambiguousDevice': '« {device} » correspond à plusieurs appareils : {devices}',

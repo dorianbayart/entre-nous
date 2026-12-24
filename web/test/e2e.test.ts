@@ -98,7 +98,7 @@ test('pairing, sync, mailbox, files, retention, removal', { timeout: 90_000 }, a
 
   // --- upload: listed everywhere while in progress, resumed after a network drop
   // big enough to still be uploading when the connection drops (a remote relay is slower)
-  const big = new Uint8Array((/127\.0\.0\.1|localhost/.test(RELAY) ? 40 : 6) * 1024 * 1024);
+  const big = new Uint8Array((/127\.0\.0\.1|localhost/.test(RELAY) ? 20 : 6) * 1024 * 1024);
   for (let i = 0; i < big.length; i++) big[i] = (i * 13 + 5) & 0xff;
   const sending = mac.e.sendBlob(gid, new Blob([big]), 'gros.bin', 'file');
   const pend = await until('phone sees upload in progress', () =>

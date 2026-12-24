@@ -1,6 +1,11 @@
 # Nouveautés
 [English](CHANGELOG.en.md)
 
+## 0.1.71 — 2026-12-24
+- Chaque groupe a 25 Mo de place sur le serveur ; les Réglages montrent ce qui est pris.
+- La version gratuite garde un élément épinglé par groupe ; sans limite avec Entre Nous +, bientôt disponible.
+- Quand un envoi est refusé, l'appli dit pourquoi : groupe plein, fichier trop gros ou relais saturé.
+
 ## 0.1.70 — 2026-12-21
 - Entre Nous +, bientôt disponible : garder ce que tu partages 7 ou 30 jours, et un historique sans limite.
 - La version gratuite garde chaque élément 24 heures au plus, et 10 éléments dans l'historique.

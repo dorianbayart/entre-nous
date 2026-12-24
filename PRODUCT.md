@@ -30,7 +30,7 @@ Les personnes avec qui on partage un élément (lien de partage) ou à qui on de
 
 Entre Nous est un presse-papier partagé entre les appareils d'une même personne (ou d'un groupe :
 famille, collègues), chiffré de bout en bout, éphémère, sans compte. Textes, photos, vidéos,
-fichiers et dossiers, de n'importe quelle taille, arrivent sur les autres appareils en un instant.
+fichiers et dossiers (25 Mo à la fois par groupe en gratuit) arrivent sur les autres appareils en un instant.
 
 Réussite : quelqu'un qui arrive sur le site comprend en quelques secondes ce que ça fait,
 télécharge l'appli de son appareil (ou ouvre l'appli web) et associe un deuxième appareil.
@@ -42,8 +42,8 @@ télécharge l'appli de son appareil (ou ouvre l'appli web) et associe un deuxi�
 - **Chiffré de bout en bout, sans compte** : les appareils s'associent par QR code ou par lien ;
   le serveur ne voit que des données illisibles et ne garde rien sur disque.
 - **Éphémère** : tout s'efface après 10 minutes à 7 jours, au choix.
-- **Direct sur le Wi-Fi** : sur le même réseau, les données vont d'un appareil à l'autre sans
-  passer par internet ; ailleurs, par le relais.
+- **Direct sur le Wi-Fi** : sur le même réseau, les données vont directement d'un appareil à
+  l'autre, et une copie chiffrée part aussi sur le relais ; ailleurs, tout passe par le relais.
 - **Libre (AGPL) et auto-hébergeable**.
 - Le site peut nommer d'autres produits (AirDrop, KDE Connect, LocalSend, Pushbullet,
   PairDrop/Snapdrop…), dans la FAQ et sur des pages « alternative à … », de façon factuelle.

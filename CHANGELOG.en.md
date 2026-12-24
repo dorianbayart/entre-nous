@@ -1,6 +1,11 @@
 # What's new
 [Français](CHANGELOG.md)
 
+## 0.1.71 — 2026-12-24
+- Each group has 25 MB of space on the server; Settings show how much is taken.
+- The free version keeps one pinned item per group; no limit with Entre Nous +, coming soon.
+- When something can't be sent, the app says why: group full, file too large or relay full.
+
 ## 0.1.70 — 2026-12-21
 - Entre Nous +, coming soon: keep what you share for 7 or 30 days, with no limit on the history.
 - The free version keeps each item for 24 hours at most, and 10 items in the history.

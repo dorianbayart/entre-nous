@@ -35,8 +35,8 @@ iPhone and browser: [web app](https://entrenous.0xdba.dev/app/) · [CLI](https:/
 - **Ephemeral**: everything is deleted automatically, after 10 minutes to 24 hours, as you choose.
 - **No account**: your devices pair by scanning a QR code.
 - **Direct on your Wi-Fi**: on the same network, what you share goes straight from one device to
-  the other, without going through the internet.
-- **Text, photos, videos, files** of any size, plus a live shared note.
+  the other. An encrypted copy also goes to the server, for your devices that are elsewhere.
+- **Text, photos, videos, files**, up to 25 MB per group at a time (no limit in local network only mode), plus a live shared note.
 - **Send a folder as easily as a file.** See what's inside, download only what you want.
 - **Read receipts**: see at a glance whether what you sent has reached your other devices, and whether it has been read.
 - **Share and receive files with anyone**, with a simple link (or a QR code).
