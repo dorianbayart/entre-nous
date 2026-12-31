@@ -83,7 +83,7 @@ vers les nouvelles. La documentation anglaise est dans `docs/en/` et `README.md`
 Les autres pages du site sont générées par `web/site.mjs` à la construction, dans les deux langues :
 Nouveautés (depuis le changelog), la documentation (`docs/*.md` et `docs/en/*.md`, liens et ancres
 réécrits pour le site), les articles de `web/site/` (comparatif, alternatives à AirDrop et à
-Pushbullet, ligne de commande, auto-hébergement), les questions fréquentes (`web/site/faq.mjs`), la page 404, `robots.txt` et `sitemap.xml`.
+Pushbullet, ligne de commande, auto-hébergement, politique de confidentialité), les questions fréquentes (`web/site/faq.mjs`), la page 404, `robots.txt` et `sitemap.xml`.
 Chaque page a son adresse canonique et celle de sa traduction ; `SITE_URL` change l'adresse publique
 (par défaut celle du relais public). Le comparatif est daté : à revérifier quand un outil change.
 

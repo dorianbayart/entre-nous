@@ -1,5 +1,5 @@
 // The site's generated pages (web/build.mjs): "What's new", the documentation (docs/*.md), the
-// articles of site/pages.mjs (comparisons, command line, self-hosting), the 404 page, robots.txt
+// articles of site/pages.mjs (comparisons, command line, self-hosting, privacy policy), the 404 page, robots.txt
 // and sitemap.xml. The landing pages (/ in English, /fr/) are written by hand in public/.
 import MarkdownIt from 'markdown-it';
 import { createHash } from 'node:crypto';
@@ -27,6 +27,7 @@ const T = {
       ['/fr/docs/', 'Documentation'],
       ['/fr/faq/', 'Questions fréquentes'],
       ['/fr/nouveautes/', 'Nouveautés'],
+      ['/fr/confidentialite/', 'Confidentialité'],
       [REPO, 'Code source'],
       ['/fr/#soutenir', 'Faire un don'],
     ],
@@ -55,6 +56,7 @@ const T = {
       ['/docs/', 'Documentation'],
       ['/faq/', 'FAQ'],
       ['/changelog/', 'What’s new'],
+      ['/privacy/', 'Privacy'],
       [REPO, 'Source code'],
       ['/#donate', 'Donate'],
     ],
@@ -309,6 +311,7 @@ md.renderer.rules.image = (tokens, idx, options, env, self) => {
     if (w) {
       token.attrSet('width', w);
       token.attrSet('height', h);
+      token.attrSet('class', 'wide'); // drawn for 960 px: its small print needs more than the text's column
     }
   }
   if (/^[\w-]+\.webp$/.test(name) && existsSync(PICTURES + name)) {
@@ -463,8 +466,8 @@ export async function buildSite(outdir, changelog) {
           jsonLd: breadcrumbLd(trail),
           body: `    <h1>${p.h1}</h1>
     <p class="intro">${p.intro}</p>
-${p.body}
-    ${tryBox(lang)}`,
+${p.body}${page.plain ? '' : `
+    ${tryBox(lang)}`}`,
         }),
       );
     }

@@ -105,7 +105,8 @@ for (const code of codes) {
   const dark = await draw(code, DARK);
   // the dark colours: the same rules (same ids), when the system is dark
   const darkStyle = /<style>([\s\S]*?)<\/style>/.exec(dark)?.[1] ?? '';
-  const svg = light.replace(/<\/style>/, `@media (prefers-color-scheme: dark) {${darkStyle}}</style>`);
+  // the page's background too: opened on its own, a dark diagram would be on white
+  const svg = light.replace(/<\/style>/, `:root{background:${LIGHT.background};}@media (prefers-color-scheme: dark) {${darkStyle}:root{background:${DARK.background};}}</style>`);
   writeFileSync(OUT + name, svg);
   console.log('docs/images/schemas/' + name);
 }

@@ -569,7 +569,7 @@ test('site: one address per page, canonical links, sitemap, 404, compression, vi
   const get = (path, headers = {}) => fetch(root + path, { headers, redirect: 'manual' });
   // pages in both languages, each pointing to itself and to the other one
   for (const [fr, en] of [['fr/', ''], ['fr/comparatif/', 'compare/'], ['fr/cli/', 'cli/'], ['fr/auto-hebergement/', 'self-hosting/'],
-    ['fr/docs/securite/', 'docs/security/'], ['fr/nouveautes/', 'changelog/']]) {
+    ['fr/docs/securite/', 'docs/security/'], ['fr/nouveautes/', 'changelog/'], ['fr/confidentialite/', 'privacy/']]) {
     for (const [path, other] of [[fr, en], [en, fr]]) {
       const res = await get(path);
       assert.equal(res.status, 200, path);
@@ -591,6 +591,9 @@ test('site: one address per page, canonical links, sitemap, 404, compression, vi
   const security = await (await get('fr/docs/securite/')).text();
   assert.match(security, /<img src="\/images\/schemas\/\w+\.svg"/);
   assert.doesNotMatch(security, /language-mermaid/);
+  // opened on its own, a diagram keeps its colours: the styles inside it are allowed, scripts are not
+  const diagram = await get(/href="\/(images\/schemas\/\w+\.svg)"/.exec(security)[1]);
+  assert.match(diagram.headers.get('content-security-policy'), /default-src 'none'; style-src 'unsafe-inline'/);
   const sitemap = await (await get('sitemap.xml')).text();
   assert.ok(sitemap.includes('/fr/alternative-airdrop/') && sitemap.includes('/docs/usage/'));
   assert.match(await (await get('robots.txt')).text(), /Sitemap: https:\/\/.+\/sitemap\.xml/);

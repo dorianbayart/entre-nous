@@ -1,6 +1,8 @@
 // The site's articles (site.mjs): one entry per page, in French and in English. `body` is HTML,
-// under the title (h1) and its introduction; the box "Try Entre Nous" closes every page.
+// under the title (h1) and its introduction; the box "Try Entre Nous" closes every page
+// but the `plain` ones.
 import { compare } from './compare.mjs';
+import { privacy } from './privacy.mjs';
 
 const code = (s) => `<pre tabindex="0"><code>${s}</code></pre>`;
 
@@ -246,4 +248,4 @@ MAX_PINS: "0"             # unlimited`)}
   },
 };
 
-export const pages = [...compare, cli, selfHosting];
+export const pages = [...compare, cli, selfHosting, privacy];

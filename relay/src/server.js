@@ -202,6 +202,10 @@ function securityHeaders(req) {
   };
 }
 
+// A picture opened on its own is a document: the site's policy would block the styles inside it (black
+// shapes). Its own styles only, no script and nothing loaded.
+const SVG_POLICY = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'";
+
 /** The visitor's language by Accept-Language: French or English, English otherwise. */
 function landingLang(header = '') {
   let best = 'en';
@@ -333,6 +337,7 @@ async function serveStatic(req, res) {
     const vary = [negotiated && 'Accept-Language, Cookie', COMPRESSIBLE.test(type) && 'Accept-Encoding'].filter(Boolean).join(', ');
     const headers = {
       ...securityHeaders(req),
+      ...(type === MIME['.svg'] ? { 'Content-Security-Policy': SVG_POLICY } : {}),
       'Content-Type': type,
       // pictures a day; the site's style, scripts and icon 12 hours; the pages, the app and the rest
       // checked every time (a new version shows at once)

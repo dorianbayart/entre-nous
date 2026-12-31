@@ -176,6 +176,7 @@ html[lang="en"] .demo video { background-image: url(/images/hero-en.jpg); backgr
   html[lang="en"] .demo video { background-image: url(/images/hero-sombre-en.jpg); background-image: image-set(url(/images/hero-sombre-en.avif) type("image/avif"), url(/images/hero-sombre-en.webp) type("image/webp"), url(/images/hero-sombre-en.jpg) type("image/jpeg")); }
 }
 img.wide { height: auto; }
+.article img.wide { max-width: none; }
 .schema { margin-bottom: 1.5rem; }
 
 /* the documentation's diagrams (scripts/diagrams.mjs): light and dark in the picture itself; a tap
@@ -253,7 +254,7 @@ img.wide { height: auto; }
 .table { overflow-x: auto; margin: 1rem 0 1.5rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .table table { border-collapse: collapse; width: 100%; font-size: 0.875rem; }
 .table th, .table td { padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-.table tr:last-child td { border-bottom: 0; }
+.table tr:last-child td, .table:not(.compare) tbody tr:last-child th { border-bottom: 0; }
 .table thead th, .table thead td { font-weight: 600; background: var(--bg); }
 .table.compare table { min-width: 46rem; }
 .table.compare.wide { width: min(1000px, 100vw - 32px); margin-left: calc(50% - min(500px, 50vw - 16px)); }
