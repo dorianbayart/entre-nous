@@ -44,6 +44,7 @@ npm run typecheck
 npm test                         # le relais doit tourner (RELAY=https://… pour un autre)
                                  # RELAY_FULL=http://… : un relais lancé avec MAX_STORAGE=30m, pour tester la saturation
 npm run test:ui                  # interface, dans Chrome (HEADED=1 pour la voir)
+                                 # RELAY_LARGE=http://… : un relais lancé avec MAX_GROUP_STORAGE=0, pour les gros fichiers
 ```
 
 Les tests lancent de vrais appareils (moteurs) contre le relais : association, envois, reprise après

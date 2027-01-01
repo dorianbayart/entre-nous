@@ -94,7 +94,8 @@ aussi). Il arrive dans l'historique en un seul élément, avec tous ses sous-dos
 ## 4. Recevoir
 
 - **Mac, Linux, Windows, Android** : ce qui arrive est mis directement dans le presse-papier.
-  Colle. Un fichier reçu par un ordinateur se colle aussi dans le gestionnaire de fichiers.
+  Colle. Un fichier reçu par un ordinateur se colle aussi dans le gestionnaire de fichiers, sauf
+  à partir de 100 Mo : touche **Enregistrer**.
 - **iPhone** : touche **Copier** sur l'élément (iOS ne laisse pas une appli remplir le presse-papier sans que tu touches un bouton).
 - **Historique** : tout ce qui a été partagé reste disponible jusqu'à expiration, sur tous les
   appareils : **Copier**, **Enregistrer**, **Partager**, ou **Supprimer** (pour tous : la
@@ -124,6 +125,12 @@ aussi). Il arrive dans l'historique en un seul élément, avec tous ses sous-dos
   fois l'envoi terminé (les applis le copient alors d'elles-mêmes). Sans nouvelles de l'expéditeur
   pendant 5 minutes, l'élément est marqué « envoi interrompu ».
 - **Téléchargement** : sa progression s'affiche dans l'élément, à la place des boutons.
+- **Gros fichiers** (100 Mo et plus) : le fichier s'écrit directement à sa place pendant le
+  téléchargement, même s'il est plus gros que la mémoire de l'appareil. Les applis, et Chrome ou Edge
+  sur ordinateur, te demandent d'abord où l'enregistrer. Avec les autres navigateurs, il arrive dans
+  Téléchargements. Garde Entre Nous ouvert jusqu'à la fin. Safari ne sait pas le faire : le fichier
+  doit y tenir en mémoire. Un gros fichier n'a ni **Copier** ni **Ouvrir**. Une vidéo MP4 ou MOV garde
+  **Lire** ; une vidéo MKV ou WebM s'enregistre, puis s'ouvre avec ton lecteur vidéo.
 
 ### Aperçus
 

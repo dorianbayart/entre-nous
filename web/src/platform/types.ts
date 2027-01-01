@@ -45,6 +45,17 @@ export interface FolderSink {
   dir(path: string): Promise<void>;
 }
 
+/** A large file being saved: its bytes are written in order, as they arrive. */
+export interface FileSink {
+  write(data: Uint8Array): Promise<void>;
+  /** Complete. */
+  close(): Promise<void>;
+  /** Given up: nothing is left of it. */
+  abort(): Promise<void>;
+  /** The browser shows the download itself: nothing more to say once it is over. */
+  shown?: boolean;
+}
+
 export interface PlatformApi {
   kind: Platform;
   native: boolean;
@@ -78,6 +89,12 @@ export interface PlatformApi {
   read(): Promise<Outgoing | null>;
   /** Saves or shares a received file. */
   save(blob: Blob, name: string): Promise<void>;
+  /**
+   * Saves a large file as it arrives: asks where first (browsers that cannot: their Downloads).
+   * `size`: undefined when not known yet (a ZIP). Null: cancelled; undefined: not possible here
+   * (Safari), the file is then saved whole. Called during the tap (browsers need it).
+   */
+  saveFile?(name: string, size: number | undefined, mime: string): Promise<FileSink | null | undefined>;
   /**
    * Apps: opens a received file with the app the system gives it (Word for a .docx); Android
    * asks which one. Its decrypted copy stays in the app's temporary folder until `expiresAt`.

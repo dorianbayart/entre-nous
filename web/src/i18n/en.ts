@@ -399,6 +399,7 @@ export const en: Strings = {
   'folder.list': 'List',
   'folder.empty': 'This folder is empty.',
   'folder.preparing': 'Preparing {n}/{total}',
+  'file.saved': '“{name}” is saved.',
   'folder.saved': 'Saved in {where}',
   'folder.nothing': '“{name}” is empty: nothing to send.',
   'folder.ask': 'Send “{name}”?',

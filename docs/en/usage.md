@@ -91,7 +91,8 @@ history as a single item, with all its subfolders.
 ## 4. Receive
 
 - **Mac, Linux, Windows, Android**: whatever arrives goes straight into the clipboard. Just
-  paste. A file received on a computer can also be pasted in the file manager.
+  paste. A file received on a computer can also be pasted in the file manager, except from
+  100 MB on: press **Save**.
 - **iPhone**: tap **Copy** on the item (iOS doesn't let an app fill the clipboard unless you tap a
   button).
 - **History**: everything that was shared stays available on every device until it expires:
@@ -121,6 +122,12 @@ history as a single item, with all its subfolders.
   once the upload is complete (the apps then copy it on their own). If nothing is heard from the
   sender for 5 minutes, the item is marked "upload interrupted".
 - **Download**: its progress shows in the item, in place of the buttons.
+- **Large files** (100 MB and more): the file is written straight to its place while it downloads,
+  even if it is larger than the device's memory. The apps, and Chrome or Edge on a computer, first
+  ask where to save it. In other browsers, it goes to Downloads. Keep Entre Nous open until the end.
+  Safari cannot do this: there, the file has to fit in memory. A large file has neither
+  **Copy** nor **Open**. An MP4 or MOV video keeps **Play**; an MKV or WebM video is saved, then opened
+  with your video player.
 
 ### Previews
 

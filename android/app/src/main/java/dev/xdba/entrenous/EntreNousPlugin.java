@@ -96,7 +96,7 @@ public class EntreNousPlugin extends Plugin {
     private final Map<String, Uri> docs = new ConcurrentHashMap<>();
     /** A folder being saved: its folders already made, by path ("" is the folder itself). */
     private final Map<String, Map<String, Uri>> saving = new ConcurrentHashMap<>();
-    /** Files of a folder being saved, open until written (cloud folders refuse appending). */
+    /** Files being saved (alone, or in a folder), open until written (cloud folders refuse appending). */
     private final Map<String, OutputStream> writing = new ConcurrentHashMap<>();
     /** Files read in a folder at most (a whole storage picked by mistake stops there). */
     private static final int FOLDER_MAX = 100_000;
@@ -504,12 +504,65 @@ public class EntreNousPlugin extends Plugin {
         }
     }
 
-    /** A file of a folder being saved is complete. */
+    /** A large file, written as it arrives: where, asked with Android's own screen. */
     @PluginMethod
-    public void fileClose(PluginCall call) {
-        OutputStream out = writing.remove(call.getString("token", ""));
+    public void fileSaveTo(PluginCall call) {
+        Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        create.addCategory(Intent.CATEGORY_OPENABLE);
+        create.setType(call.getString("mime", "application/octet-stream"));
+        create.putExtra(Intent.EXTRA_TITLE, safeName(call.getString("name", "fichier")));
+        startActivityForResult(call, create, "fileChosen");
+    }
+
+    @ActivityCallback
+    private void fileChosen(PluginCall call, ActivityResult result) {
+        Uri doc = result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null ? result.getData().getData() : null;
+        if (doc == null) {
+            call.resolve(new JSObject());
+            return;
+        }
+        io.execute(() -> {
+            try {
+                OutputStream out = getContext().getContentResolver().openOutputStream(doc, "wt");
+                if (out == null) throw new Exception("cannot write");
+                String token = UUID.randomUUID().toString();
+                writing.put(token, out);
+                docs.put(token, doc);
+                JSObject o = new JSObject();
+                o.put("token", token);
+                call.resolve(o);
+            } catch (Exception e) {
+                call.reject("file: " + e.getMessage());
+            }
+        });
+    }
+
+    /** A file being saved is given up: what was written of it goes. */
+    @PluginMethod
+    public void fileAbort(PluginCall call) {
+        String token = call.getString("token", "");
+        OutputStream out = writing.remove(token);
+        Uri doc = docs.remove(token);
         try {
             if (out != null) out.close();
+        } catch (Exception ignored) {}
+        try {
+            if (doc != null) DocumentsContract.deleteDocument(getContext().getContentResolver(), doc);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("file: " + e.getMessage());
+        }
+    }
+
+    /** A file being saved (alone, or in a folder) is complete. */
+    @PluginMethod
+    public void fileClose(PluginCall call) {
+        String token = call.getString("token", "");
+        OutputStream out = writing.get(token);
+        try {
+            if (out != null) out.close();
+            writing.remove(token);
+            docs.remove(token);
             call.resolve();
         } catch (Exception e) {
             call.reject("file: " + e.getMessage());

@@ -318,7 +318,23 @@ fn handle(app: &AppHandle, a: &Value) -> Result<Value, String> {
             Ok(json!(true))
         }
         "fileClose" => {
-            b.files.close(&s("token"));
+            b.files.close(&s("token"))?;
+            Ok(json!(true))
+        }
+        // a large file to save as it arrives: where, asked first; its token (null: cancelled)
+        "fileSaveTo" => {
+            let name = a.get("name").and_then(Value::as_str).unwrap_or("fichier");
+            let mut dialog = app.dialog().file().set_file_name(name);
+            if let Ok(downloads) = app.path().download_dir() {
+                dialog = dialog.set_directory(downloads);
+            }
+            let Some(dest) = dialog.blocking_save_file().and_then(|d| d.into_path().ok()) else {
+                return Ok(Value::Null);
+            };
+            Ok(json!(b.files.create_at(dest)?))
+        }
+        "fileAbort" => {
+            b.files.abort(&s("token"));
             Ok(json!(true))
         }
         "fileRead" => {

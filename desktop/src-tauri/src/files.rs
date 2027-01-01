@@ -21,6 +21,8 @@ pub struct Files {
 struct Inner {
     paths: HashMap<String, PathBuf>,
     open: HashMap<String, File>,
+    /// Large files being saved: where each one goes once complete.
+    finals: HashMap<String, PathBuf>,
 }
 
 fn now_ms() -> u64 {
@@ -122,8 +124,46 @@ impl Files {
         file.write_all(data).map_err(|e| e.to_string())
     }
 
-    pub fn close(&self, token: &str) {
-        self.inner.lock().unwrap().open.remove(token);
+    pub fn close(&self, token: &str) -> Result<(), String> {
+        let mut inner = self.inner.lock().unwrap();
+        inner.open.remove(token);
+        // a large file, complete: it takes its name (and the place of the file the user replaces)
+        if let (Some(dest), Some(part)) = (inner.finals.get(token), inner.paths.get(token)) {
+            fs::rename(part, dest).map_err(|e| e.to_string())?;
+            inner.finals.remove(token);
+            inner.paths.remove(token);
+        }
+        Ok(())
+    }
+
+    /// A large file written as it arrives, next to `dest` ("film.mkv.part") until it is complete.
+    pub fn create_at(&self, dest: PathBuf) -> Result<String, String> {
+        let name = dest.file_name().ok_or("bad path")?.to_string_lossy().to_string();
+        let mut n = 1;
+        let (part, file) = loop {
+            let part = dest.with_file_name(if n == 1 { format!("{name}.part") } else { format!("{name}.{n}.part") });
+            match fs::OpenOptions::new().write(true).create_new(true).open(&part) {
+                Ok(f) => break (part, f),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => n += 1,
+                Err(e) => return Err(e.to_string()),
+            }
+        };
+        let token = self.register(part);
+        let mut inner = self.inner.lock().unwrap();
+        inner.open.insert(token.clone(), file);
+        inner.finals.insert(token.clone(), dest);
+        Ok(token)
+    }
+
+    /// A large file given up: what was written of it goes.
+    pub fn abort(&self, token: &str) {
+        let mut inner = self.inner.lock().unwrap();
+        inner.open.remove(token);
+        if inner.finals.remove(token).is_some() {
+            if let Some(part) = inner.paths.remove(token) {
+                let _ = fs::remove_file(part);
+            }
+        }
     }
 
     pub fn read(&self, token: &str, offset: u64, length: usize) -> Result<Vec<u8>, String> {
@@ -178,4 +218,37 @@ fn safe(name: &str) -> String {
     let device = matches!(stem.as_str(), "con" | "prn" | "aux" | "nul")
         || ((stem.starts_with("com") || stem.starts_with("lpt")) && stem.len() == 4 && stem.as_bytes()[3].is_ascii_digit());
     if device { format!("_{s}") } else { s.to_string() }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn large_file() {
+        let files = Files::new();
+        let dir = std::env::temp_dir().join(format!("entrenous-test-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+        let dest = dir.join("film.mkv");
+        fs::write(&dest, b"old").unwrap();
+
+        // given up: nothing left of it, the file it would have replaced is intact
+        let t = files.create_at(dest.clone()).unwrap();
+        files.append(&t, b"half").unwrap();
+        files.abort(&t);
+        assert_eq!(fs::read(&dest).unwrap(), b"old");
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
+
+        // complete: in its place; a ".part" of something else is not touched
+        fs::write(dir.join("film.mkv.part"), b"other").unwrap();
+        let t = files.create_at(dest.clone()).unwrap();
+        files.append(&t, b"new ").unwrap();
+        files.append(&t, b"film").unwrap();
+        assert_eq!(fs::read(&dest).unwrap(), b"old");
+        files.close(&t).unwrap();
+        assert_eq!(fs::read(&dest).unwrap(), b"new film");
+        assert_eq!(fs::read(dir.join("film.mkv.part")).unwrap(), b"other");
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 2);
+        fs::remove_dir_all(&dir).unwrap();
+    }
 }

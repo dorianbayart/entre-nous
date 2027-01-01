@@ -6,6 +6,7 @@
 import { type FolderDir, type FolderFile, type FolderIndex, baseName, dirName, emptyDirs, filesUnder, isGallery, listDir } from '../core/folder.ts';
 import { previewKind } from '../core/media.ts';
 import { humanSize, t, tn } from '../i18n/index.ts';
+import { isLarge, shownKind } from './file-save.ts';
 
 export interface FolderHost {
   index: FolderIndex;
@@ -273,7 +274,7 @@ export class FolderBrowser {
       const b = el('button', 'tile' + (this.picked.has(f.path) ? ' picked' : ''));
       b.title = baseName(f.path);
       b.append(this.fileThumb(f, 'tile-img'));
-      if (previewKind(baseName(f.path), f.mime) === 'video') {
+      if (this.kindOf(f) === 'video') {
         const badge = el('span', 'tile-badge');
         badge.append(icon('play', 'fi play'));
         if (f.duration) badge.append(el('span', '', clock(f.duration)));
@@ -284,7 +285,11 @@ export class FolderBrowser {
         if (this.picked.has(f.path)) mark.append(icon('check'));
         b.append(mark);
       }
-      b.onclick = () => (this.choosing ? this.toggle(f) : this.host.open(f, this.siblings()));
+      b.onclick = () => {
+        if (!this.choosing && this.previewable(f)) return this.host.open(f, this.siblings());
+        this.choosing = true; // a file without a preview is ticked, as in the list
+        this.toggle(f);
+      };
       grid.append(b);
     }
     out.push(grid);
@@ -342,8 +347,12 @@ export class FolderBrowser {
 
   // ------------------------------------------------------------ choice and download
 
+  private kindOf(f: FolderFile) {
+    return shownKind({ name: baseName(f.path), mime: f.mime, size: f.size, whole: !f.thumb });
+  }
+
   private previewable(f: FolderFile) {
-    return !!previewKind(baseName(f.path), f.mime);
+    return !!this.kindOf(f);
   }
 
   /** The files of the folder shown that open in a preview (the viewer goes from one to the next). */
@@ -386,7 +395,7 @@ export class FolderBrowser {
         this.host.download(files, [], base, base ? baseName(base) : index.name);
       };
       actions.push(clear);
-      if (files.length === 1 && !this.previewable(files[0]) && this.host.openFile) {
+      if (files.length === 1 && !this.previewable(files[0]) && !isLarge(files[0].size) && this.host.openFile) {
         const one = el('button', 'secondary', t('openWith'));
         one.onclick = () => this.host.openFile!(files[0]);
         actions.push(one);

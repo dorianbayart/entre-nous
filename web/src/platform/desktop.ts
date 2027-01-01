@@ -5,7 +5,7 @@
 import { b64, fromJSON, toJSON, unb64 } from '../core/bytes.ts';
 import type { KV } from '../core/storage.ts';
 import { utf8 } from '../core/bytes.ts';
-import type { FolderSink, LocalCopy, Outgoing, PlatformApi } from './types.ts';
+import type { FileSink, FolderSink, LocalCopy, Outgoing, PlatformApi } from './types.ts';
 import { folderFromNative } from '../ui/folder-send.ts';
 import { t } from '../i18n/index.ts';
 
@@ -65,6 +65,22 @@ async function readNativeFile(token: string, size: number, mime: string): Promis
 /** Bytes of a local file offered by the native side (a file of a folder being sent). */
 const readToken = async (token: string, offset: number, length: number) => unb64(await call('fileRead', { token, offset, length }));
 
+/** More bytes of a file being saved. */
+async function append(token: string, data: Uint8Array) {
+  for (let at = 0; at < data.length; at += FILE_PART) await call('fileAppend', { token, data: b64(data.subarray(at, at + FILE_PART)) });
+}
+
+/** A large file saved as it arrives: the native side asks where (null: cancelled). */
+async function nativeFile(name: string): Promise<FileSink | null> {
+  const token: string | null = await call('fileSaveTo', { name });
+  if (!token) return null;
+  return {
+    write: (data) => append(token, data),
+    close: async () => void (await call('fileClose', { token })),
+    abort: async () => void (await call('fileAbort', { token })),
+  };
+}
+
 /** A folder being saved by the native side: it asked where, and created it there. */
 async function nativeFolder(name: string): Promise<FolderSink | null> {
   const r: { token: string; where: string } | null = await call('folderCreate', { name });
@@ -74,9 +90,7 @@ async function nativeFolder(name: string): Promise<FolderSink | null> {
     async file(path) {
       const token: string = await call('fileCreate', { name: path.split('/').pop(), folder: r.token, path });
       return {
-        write: async (data) => {
-          for (let at = 0; at < data.length; at += FILE_PART) await call('fileAppend', { token, data: b64(data.subarray(at, at + FILE_PART)) });
-        },
+        write: (data) => append(token, data),
         close: async () => {
           await call('fileClose', { token });
         },
@@ -206,6 +220,8 @@ export function desktopPlatform(): PlatformApi {
       const token = await writeNativeFile(blob, name);
       await call('fileSaveAs', { token, name });
     },
+
+    saveFile: nativeFile,
 
     async openFile(blob, name, expiresAt) {
       const token = await writeNativeFile(blob, name, expiresAt, true);

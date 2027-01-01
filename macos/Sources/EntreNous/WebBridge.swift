@@ -232,7 +232,16 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
             try files.append(a["token"] as! String, data)
             return true
         case "fileClose":
-            files.close(a["token"] as! String)
+            try files.close(a["token"] as! String)
+            return true
+        // a large file to save as it arrives: where, asked first; its token (null: cancelled)
+        case "fileSaveTo":
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = FileStore.safe(a["name"] as? String ?? "fichier")
+            guard let dest = modal(panel) else { return NSNull() }
+            return try files.createAt(dest)
+        case "fileAbort":
+            files.abort(a["token"] as! String)
             return true
         case "fileRead":
             let data = try files.read(a["token"] as! String, offset: a["offset"] as! Int, length: a["length"] as! Int)
@@ -262,8 +271,8 @@ final class WebBridge: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
         }
     }
 
-    /// A folder picker, the popover kept open meanwhile; nil: cancelled.
-    private func modal(_ panel: NSOpenPanel) -> URL? {
+    /// A file or folder picker, the popover kept open meanwhile; nil: cancelled.
+    private func modal(_ panel: NSSavePanel) -> URL? {
         onModal?(true)
         defer { onModal?(false) }
         NSApp.activate(ignoringOtherApps: true)

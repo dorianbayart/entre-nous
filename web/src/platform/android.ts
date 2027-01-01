@@ -86,6 +86,17 @@ export function androidPlatform(): PlatformApi {
       await Native.fileShare({ token, mime: blob.type || 'application/octet-stream' });
     },
 
+    // asked with Android's own "save as" screen
+    async saveFile(name, _size, mime) {
+      const { token } = await Native.fileSaveTo({ name, mime: mime || 'application/octet-stream' });
+      if (!token) return null;
+      return {
+        write: (data) => append(token, data),
+        close: async () => void (await Native.fileClose({ token })),
+        abort: async () => void (await Native.fileAbort({ token })),
+      };
+    },
+
     async openFile(blob, name) {
       const token = await writeFile(blob, name, true);
       await Native.fileOpen({ token, mime: blob.type || 'application/octet-stream' }).catch((err: any) => {
@@ -109,9 +120,7 @@ export function androidPlatform(): PlatformApi {
         async file(path) {
           const { token } = await Native.fileCreate({ name: path.split('/').pop(), folder: r.token, path });
           return {
-            write: async (data: Uint8Array) => {
-              for (let at = 0; at < data.length; at += FILE_PART) await Native.fileAppend({ token, data: b64(data.subarray(at, at + FILE_PART)) });
-            },
+            write: (data: Uint8Array) => append(token, data),
             close: async () => {
               await Native.fileClose({ token });
             },
@@ -184,6 +193,11 @@ export function androidPlatform(): PlatformApi {
     },
   };
   return p;
+}
+
+/** More bytes of a file being saved. */
+async function append(token: string, data: Uint8Array) {
+  for (let at = 0; at < data.length; at += FILE_PART) await Native.fileAppend({ token, data: b64(data.subarray(at, at + FILE_PART)) });
 }
 
 /** A received file, written in the app's cache (piece by piece): its token. `open`: a copy for

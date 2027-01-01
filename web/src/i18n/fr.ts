@@ -399,6 +399,7 @@ export const fr = {
   'folder.list': 'Liste',
   'folder.empty': 'Ce dossier est vide.',
   'folder.preparing': 'Préparation {n}/{total}',
+  'file.saved': '« {name} » est enregistré.',
   'folder.saved': 'Enregistré dans {where}',
   'folder.nothing': '« {name} » est vide : rien à envoyer.',
   'folder.ask': 'Envoyer « {name} » ?',

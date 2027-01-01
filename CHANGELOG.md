@@ -1,6 +1,12 @@
 # Nouveautés
 [English](CHANGELOG.en.md)
 
+## 0.1.77 — 2027-01-01
+- Un film de plusieurs Go s'enregistre sans saturer la mémoire de la tablette ou du téléphone.
+- Pour un gros fichier, les applis te demandent où l'enregistrer avant de le télécharger.
+- Sur ordinateur, un gros fichier reçu n'est plus téléchargé sans te demander.
+- À partir de 100 Mo, un fichier s'enregistre, sans Copier ni Ouvrir ; un film MP4 se lit toujours dans l'appli.
+
 ## 0.1.73 — 2026-12-24
 - Quand une limite bloque un envoi ou une épingle, le message dit si c'est celle de la version gratuite ou de ton serveur.
 

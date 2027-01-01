@@ -1,6 +1,12 @@
 # What's new
 [Français](CHANGELOG.md)
 
+## 0.1.77 — 2027-01-01
+- A film of several GB saves without filling up the memory of your tablet or phone.
+- For a large file, the apps ask where to save it before downloading it.
+- On a computer, a large file you receive is no longer downloaded without asking.
+- From 100 MB on, you save a file instead of copying or opening it; an MP4 film still plays in the app.
+
 ## 0.1.73 — 2026-12-24
 - When a limit blocks a file or a pin, the message says whether it's the free version's or your server's.
 

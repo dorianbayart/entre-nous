@@ -8,6 +8,8 @@ final class FileStore {
     private let root = FileManager.default.temporaryDirectory.appendingPathComponent("entrenous", isDirectory: true)
     private var urls: [String: URL] = [:]
     private var handles: [String: FileHandle] = [:]
+    /// Large files being saved: where each one goes once complete.
+    private var finals: [String: URL] = [:]
     private var timer: Timer?
     private static let defaultLifetime: Double = 24 * 3600
 
@@ -43,8 +45,39 @@ final class FileStore {
         try h.write(contentsOf: data)
     }
 
-    func close(_ token: String) {
+    func close(_ token: String) throws {
+        try handles.removeValue(forKey: token)?.close()
+        // a large file, complete: it takes its name (and the place of the file the user replaces)
+        guard let dest = finals[token], let part = urls[token] else { return }
+        if FileManager.default.fileExists(atPath: dest.path) {
+            _ = try FileManager.default.replaceItemAt(dest, withItemAt: part)
+        } else {
+            try FileManager.default.moveItem(at: part, to: dest)
+        }
+        finals[token] = nil
+        urls[token] = nil
+    }
+
+    /// A large file written as it arrives, next to `dest` ("film.mkv.part") until it is complete.
+    func createAt(_ dest: URL) throws -> String {
+        var part = dest.appendingPathExtension("part")
+        var n = 2
+        while FileManager.default.fileExists(atPath: part.path) {
+            part = dest.appendingPathExtension("\(n).part")
+            n += 1
+        }
+        guard FileManager.default.createFile(atPath: part.path, contents: nil) else { throw BridgeError("cannot write here") }
+        let token = register(part)
+        handles[token] = try FileHandle(forWritingTo: part)
+        finals[token] = dest
+        return token
+    }
+
+    /// A large file given up: what was written of it goes.
+    func abort(_ token: String) {
         try? handles.removeValue(forKey: token)?.close()
+        guard finals.removeValue(forKey: token) != nil, let part = urls.removeValue(forKey: token) else { return }
+        try? FileManager.default.removeItem(at: part)
     }
 
     /// A folder chosen to save into: `name` created in it (or "name 2"…); its token.

@@ -3,12 +3,15 @@
 // to copy, an image's preview, a video or a song played while it arrives, a text file's start;
 // anything can be downloaded. Plain DOM: no framework, a strict Content Security Policy.
 import { ShareGoneError, openShare, shareSecretOf, type SharedItem } from '../core/share.ts';
-import { TEXT_PREVIEW_MAX, audioMime, decodeStart, previewKind } from '../core/media.ts';
+import { TEXT_PREVIEW_MAX, audioMime, decodeStart } from '../core/media.ts';
 import { NotStreamable, stream } from '../ui/player.ts';
 import { duration, humanSize, lang, t, tn } from '../i18n/index.ts';
+import type { ContentReader } from '../core/reader.ts';
 import { type FolderFile, type FolderIndex, baseName, fileReader, readBlob, readIndex } from '../core/folder.ts';
 import { FolderBrowser } from '../ui/folder-view.ts';
 import { chooseTarget, writeFolder } from '../ui/folder-save.ts';
+import { SaveCancelledError, isLarge, shownKind, writeTo } from '../ui/file-save.ts';
+import { webSaveFile } from '../platform/save-stream.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -63,7 +66,7 @@ function show(item: SharedItem) {
     return;
   }
   downloadButton(item);
-  const kind = previewKind(h.name, h.mime);
+  const kind = shownKind({ name: h.name, mime: h.mime, size: item.size });
   if (kind === 'video') playMedia(item, document.createElement('video'), thumb);
   else if (kind === 'audio') playMedia(item, document.createElement('audio'), thumb);
   else if (kind === 'text' || kind === 'markdown' || isText) showTextStart(item);
@@ -117,22 +120,31 @@ function downloadButton(item: SharedItem) {
   b.hidden = false;
   b.onclick = async () => {
     b.disabled = true;
+    const progress = (done: number, total: number) => (b.textContent = `${label} · ${Math.round((done / total) * 100)}${lang() === 'fr' ? ' %' : '%'}`);
+    const name = item.header.name || t('name.file');
     try {
-      const blob = await content(item, (done, total) => (b.textContent = `${label} · ${Math.round((done / total) * 100)}${lang() === 'fr' ? ' %' : '%'}`));
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = item.header.name || t('name.file');
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+      if (!whole && (await saveLarge(item.reader(), name, item.header.mime, (done) => progress(done, item.size)))) return;
+      saveBlob(await content(item, progress), name);
     } catch (err: any) {
+      if (err instanceof SaveCancelledError) return;
       note(err instanceof ShareGoneError ? t('visit.gone') : t('visit.error', { msg: err?.message ?? err }));
     } finally {
       b.textContent = label;
       b.disabled = false;
     }
   };
+}
+
+/** A large file, written as it arrives; false: small, or not possible here (saved whole then). */
+async function saveLarge(reader: ContentReader, name: string, mime: string | undefined, onBytes: (done: number) => void): Promise<boolean> {
+  try {
+    if (!isLarge(reader.size)) return false;
+    const sink = await webSaveFile(name, reader.size, mime ?? '');
+    if (sink) await writeTo(sink, reader, onBytes);
+    return sink !== undefined;
+  } finally {
+    reader.close();
+  }
 }
 
 /** Saves a file here (a browser download). */
@@ -170,7 +182,8 @@ async function playMedia(item: SharedItem, el: HTMLVideoElement | HTMLAudioEleme
   } catch (err) {
     if (!(err instanceof NotStreamable)) return note(t('visit.error', { msg: (err as Error)?.message ?? err }));
     const mime = h.mime || (el instanceof HTMLVideoElement ? 'video/mp4' : audioMime(h.name));
-    if (!el.canPlayType(mime)) return unreadable();
+    // a large one is not loaded whole in memory just to be played: it can be saved
+    if (!el.canPlayType(mime) || isLarge(item.size)) return unreadable();
     el.src = URL.createObjectURL(await content(item));
   }
 }
@@ -243,11 +256,12 @@ async function showFolder(item: SharedItem) {
         if (files.length === 1 && !dirs.length) {
           browser.setBusy(pct(0));
           const f = files[0];
+          if (await saveLarge(fileReader(reader, f, false), baseName(f.path), f.mime, (n) => browser.setBusy(pct(n)))) return;
           saveBlob(await readBlob(reader, f, (n) => browser.setBusy(pct(n))), baseName(f.path));
           return;
         }
         // where it goes is asked first, while the tap counts
-        const target = await chooseTarget(name, {});
+        const target = await chooseTarget(name, { saveFile: webSaveFile }, total);
         if (!target) return;
         browser.setBusy(pct(0));
         const res = await writeFolder(
@@ -257,9 +271,9 @@ async function showFolder(item: SharedItem) {
           (done) => browser.setBusy(pct(done)),
         );
         if ('zip' in res) saveBlob(res.zip, name + '.zip');
-        else note(t('folder.saved', { where: res.where }));
+        else if ('where' in res) note(t('folder.saved', { where: res.where }));
       } catch (err: any) {
-        note(err instanceof ShareGoneError ? t('visit.gone') : t('visit.error', { msg: err?.message ?? err }));
+        if (!(err instanceof SaveCancelledError)) note(err instanceof ShareGoneError ? t('visit.gone') : t('visit.error', { msg: err?.message ?? err }));
       } finally {
         browser.setBusy('');
       }
@@ -319,7 +333,7 @@ async function preview(item: SharedItem, f: FolderFile, siblings: FolderFile[], 
     $('preview-note').hidden = false;
   };
   const read = () => fileReader(item.reader({ keep: 8, ahead: 3 }), f);
-  const kind = previewKind(name, f.mime);
+  const kind = shownKind({ name, mime: f.mime, size: f.size });
   const thumb = await thumbOf(f).catch(() => undefined);
   if (seq !== previewSeq) return;
   try {
@@ -340,7 +354,7 @@ async function preview(item: SharedItem, f: FolderFile, siblings: FolderFile[], 
       } catch (err) {
         if (!(err instanceof NotStreamable)) throw err;
         const mime = f.mime || (kind === 'video' ? 'video/mp4' : audioMime(name));
-        if (!el.canPlayType(mime)) return say(t('viewer.unreadable'));
+        if (!el.canPlayType(mime) || isLarge(f.size)) return say(t('viewer.unreadable'));
         const r = item.reader({ keep: 2, ahead: 1 });
         const blob = await readBlob(r, f).finally(() => r.close());
         if (seq !== previewSeq) return;
@@ -370,9 +384,10 @@ async function preview(item: SharedItem, f: FolderFile, siblings: FolderFile[], 
     save.disabled = true;
     const r = item.reader({ keep: 2, ahead: 1 });
     try {
+      if (await saveLarge(fileReader(item.reader(), f), name, f.mime, () => {})) return;
       saveBlob(await readBlob(r, f), name);
     } catch (err: any) {
-      say(t('visit.error', { msg: err?.message ?? err }));
+      if (!(err instanceof SaveCancelledError)) say(t('visit.error', { msg: err?.message ?? err }));
     } finally {
       r.close();
       save.disabled = false;

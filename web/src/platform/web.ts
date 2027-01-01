@@ -2,6 +2,7 @@
 import { IndexedKV } from '../core/storage.ts';
 import type { Platform } from '../core/group.ts';
 import type { Outgoing, PlatformApi } from './types.ts';
+import { webSaveFile } from './save-stream.ts';
 import { t } from '../i18n/index.ts';
 
 const ua = navigator.userAgent;
@@ -118,6 +119,8 @@ export function webPlatform(): PlatformApi {
     async openUrl(url) {
       window.open(url, '_blank', 'noopener,noreferrer');
     },
+
+    saveFile: webSaveFile,
 
     async save(blob, name) {
       const file = new File([blob], name, { type: blob.type });

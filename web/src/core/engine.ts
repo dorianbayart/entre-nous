@@ -1820,9 +1820,10 @@ export class Engine {
 
   /**
    * A download of part of an item (files of a folder), shown in progress on its item:
-   * `chunks` is how many chunks it reads. Closing the reader ends it.
+   * `chunks` is how many chunks it reads, `ahead` how many it fetches in advance (a large file
+   * read from start to end). Closing the reader ends it.
    */
-  downloadReader(groupId: string, itemId: string, name: string, chunks: number): ContentReader {
+  downloadReader(groupId: string, itemId: string, name: string, chunks: number, ahead = 1): ContentReader {
     const rt = this.rt(groupId);
     const entry = rt.items.get(itemId);
     if (!entry) throw new ItemGoneError();
@@ -1841,7 +1842,7 @@ export class Engine {
     if (!own) this.transfers.set(id, transfer);
     this.changed();
     // little read ahead: a small file of a folder fetches no more than it needs
-    const reader = this.openReader(rt, itemId, { keep: 8, ahead: 1 }, own ? undefined : transfer);
+    const reader = this.openReader(rt, itemId, { keep: 8, ahead }, own ? undefined : transfer);
     return {
       size: reader.size,
       name: reader.name,

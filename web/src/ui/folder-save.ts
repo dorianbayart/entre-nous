@@ -1,8 +1,9 @@
 // Saving files of a folder: the folder itself where the device can write one (the apps, and
 // Chrome or Edge on a computer), otherwise a ZIP (Firefox, Safari, phones' browsers). The
 // bytes are read piece by piece and written as they come.
-import type { FolderSink, PlatformApi } from '../platform/types.ts';
+import type { FileSink, FolderSink, PlatformApi } from '../platform/types.ts';
 import { ZipWriter } from '../core/zip.ts';
+import { isLarge } from './file-save.ts';
 
 export interface SaveFile {
   /** Path in what is saved ("Jour 1/a.jpg"). */
@@ -14,7 +15,7 @@ export interface SaveFile {
 /** Bytes read at once from a file being saved. */
 const PIECE = 1024 * 1024;
 
-export type SaveTarget = { kind: 'sink'; sink: FolderSink } | { kind: 'zip' };
+export type SaveTarget = { kind: 'sink'; sink: FolderSink } | { kind: 'zip'; file?: FileSink };
 
 /** Browsers' own folder picker (Chrome, Edge on a computer). */
 const pickDirectory: ((o: object) => Promise<any>) | undefined =
@@ -24,9 +25,10 @@ const pickDirectory: ((o: object) => Promise<any>) | undefined =
 
 /**
  * Where a folder named `name` goes: asked at once, while the tap still counts (a browser's
- * picker needs it). Null: cancelled.
+ * picker needs it). `size`: its bytes; a large ZIP is written as it is made, not kept in
+ * memory. Null: cancelled.
  */
-export async function chooseTarget(name: string, platform: Pick<PlatformApi, 'saveFolder'>): Promise<SaveTarget | null> {
+export async function chooseTarget(name: string, platform: Pick<PlatformApi, 'saveFolder' | 'saveFile'>, size: number): Promise<SaveTarget | null> {
   if (platform.saveFolder) {
     const sink = await platform.saveFolder(name);
     return sink ? { kind: 'sink', sink } : null;
@@ -37,11 +39,17 @@ export async function chooseTarget(name: string, platform: Pick<PlatformApi, 'sa
       root = await pickDirectory({ mode: 'readwrite', id: 'entrenous' });
     } catch (err: any) {
       if (err?.name === 'AbortError') return null;
-      return { kind: 'zip' }; // refused (a system folder…): a ZIP instead
+      return zipTarget(name, platform, size); // refused (a system folder…): a ZIP instead
     }
     return { kind: 'sink', sink: await browserSink(root, name) };
   }
-  return { kind: 'zip' };
+  return zipTarget(name, platform, size);
+}
+
+async function zipTarget(name: string, platform: Pick<PlatformApi, 'saveFile'>, size: number): Promise<SaveTarget | null> {
+  if (!isLarge(size)) return { kind: 'zip' };
+  const file = await platform.saveFile?.(name + '.zip', undefined, 'application/zip');
+  return file === null ? null : { kind: 'zip', file };
 }
 
 /** A new folder in `root` (the picked one): `name`, or `name (2)` if it exists. */
@@ -96,14 +104,15 @@ async function* pieces(f: SaveFile) {
 
 /**
  * Writes `files` (and the empty folders `dirs`) where `target` says; `onBytes`: bytes written so
- * far. Resolves with where it went (a folder), or the ZIP to save.
+ * far. Resolves with where it went (a folder), the ZIP to save, or nothing more to do (a large
+ * ZIP, already written).
  */
 export async function writeFolder(
   target: SaveTarget,
   files: SaveFile[],
   dirs: string[],
   onBytes?: (done: number) => void,
-): Promise<{ where: string } | { zip: Blob }> {
+): Promise<{ where: string } | { zip: Blob } | { written: true }> {
   let done = 0;
   const counted = async function* (f: SaveFile) {
     for await (const p of pieces(f)) {
@@ -124,8 +133,17 @@ export async function writeFolder(
     }
     return { where: target.sink.where };
   }
-  const zip = new ZipWriter();
-  for (const d of dirs) await zip.addDir(d);
-  for (const f of files) await zip.addFile(f.path, f.size, counted(f));
-  return { zip: await zip.finish() };
+  const out = target.file;
+  const zip = new ZipWriter(out && ((data) => out.write(data)));
+  try {
+    for (const d of dirs) await zip.addDir(d);
+    for (const f of files) await zip.addFile(f.path, f.size, counted(f));
+    const blob = await zip.finish();
+    if (!out) return { zip: blob };
+    await out.close();
+    return { written: true };
+  } catch (err) {
+    await out?.abort().catch(() => {});
+    throw err;
+  }
 }

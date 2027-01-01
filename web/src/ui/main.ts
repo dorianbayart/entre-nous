@@ -25,6 +25,7 @@ import { type FolderFile, type FolderIndex, baseName, emptyDirs, fileReader, rea
 import { FolderBrowser } from './folder-view.ts';
 import { droppedEntries, folderFromInput, needsConfirm, prepareFolder } from './folder-send.ts';
 import { chooseTarget, writeFolder } from './folder-save.ts';
+import { SaveCancelledError, isLarge, shownKind, writeTo } from './file-save.ts';
 import { CHUNK_SIZE } from '../core/crypto.ts';
 import { LANGS, duration, humanSize, storageSpace, lang as currentLang, pick, setLang, systemLangs, t as translate, tn as translateN, type Key, type Lang } from '../i18n/index.ts';
 
@@ -197,8 +198,8 @@ function clock(seconds: number) {
 
 /** Toast text of a failed copy or save: a deleted item says so plainly. */
 /** In the apps, the viewer's messages say to open the file with another app (not to save it). */
-const hint = <K extends 'viewer.unreadable' | 'viewer.noPreview' | 'viewer.truncated'>(key: K) =>
-  platform.openFile ? (`${key}Open` as const) : key;
+const hint = <K extends 'viewer.unreadable' | 'viewer.noPreview' | 'viewer.truncated'>(key: K, item: ItemView) =>
+  platform.openFile && !isLarge(item.size) ? (`${key}Open` as const) : key;
 const failure = (key: Key, err: any) => (err instanceof ItemGoneError ? err.message : translate(key, { msg: err?.message ?? err }));
 
 /** The nodes of a text with **bold**, [[glyph]] and line breaks (never parsed as HTML). */
@@ -1187,6 +1188,7 @@ Alpine.data('app', () => ({
     if (item.pending && !item.mine) return false;
     if (item.kind === 'folder') return false;
     if (item.kind === 'text') return true;
+    if (isLarge(item.size)) return false;
     if (item.kind === 'image') return !platform.imageCopyMax || (item.size ?? 0) <= platform.imageCopyMax;
     return this.desktop; // desktop apps paste any file
   },
@@ -1217,19 +1219,50 @@ Alpine.data('app', () => ({
       .catch((err) => this.toast(failure('toast.copyFailed', err)));
   },
 
-  async save(item: ItemView) {
+  async save(item: FileView) {
     engine.markRead(this.groupId!, item.id);
     try {
-      const c = await this.contentOf(this.groupId!, item);
-      await platform.save(c.blob!, c.name ?? this.t('name.file'));
+      await this.saveContent(this.groupId!, item);
     } catch (err: any) {
-      this.toast(failure('toast.error', err));
+      if (!(err instanceof SaveCancelledError)) this.toast(failure('toast.error', err));
     }
+  },
+
+  /** Saves an item, or a file of a folder: a large one is written to the disk as it arrives. */
+  async saveContent(groupId: string, item: FileView) {
+    if (isLarge(item.size) && platform.saveFile) {
+      // opened before asking where: it keeps the connection while Android shows its own screen,
+      // and the item already shows as downloading
+      const reader = this.wholeReader(groupId, item);
+      try {
+        const name = item.name || this.t('name.file');
+        const sink = await platform.saveFile(name, reader.size, item.mime ?? '');
+        if (sink === null) return;
+        if (sink) {
+          await writeTo(sink, reader);
+          if (!sink.shown) this.toast(this.t('file.saved', { name }));
+          return;
+        }
+      } finally {
+        reader.close();
+      }
+    }
+    const c = await this.contentOf(groupId, item);
+    await platform.save(c.blob!, c.name ?? this.t('name.file'));
+  },
+
+  /** An item, or a file of a folder, read from start to end (with its download's progress). */
+  wholeReader(groupId: string, item: FileView): ContentReader {
+    const ahead = 4;
+    if (!item.folder || !item.path) return engine.downloadReader(groupId, item.id, item.name ?? '', item.chunks, ahead);
+    const file = folderOpen?.index.files.find((f) => f.path === item.path);
+    if (!file) throw new ItemGoneError();
+    return fileReader(engine.downloadReader(groupId, item.folder, baseName(file.path), chunksOf([file]), ahead), file);
   },
 
   /** Apps: a file the system opens itself (Word for a .docx); Android asks with which app. */
   canOpenWith(item: ItemView) {
-    return !!platform.openFile && this.canSave(item);
+    return !!platform.openFile && this.canSave(item) && !isLarge(item.size);
   },
 
   /** On the card, for a file without a preview here: it opens first. */
@@ -1287,6 +1320,8 @@ Alpine.data('app', () => ({
     if (groupId !== this.groupId || !platform.autoWrite || copiedIds.has(item.id)) return;
     copiedIds.add(item.id);
     if (item.kind === 'folder' || (item.kind === 'file' && !this.desktop)) return;
+    // large: not fetched whole without asking; the user saves it where they want
+    if (isLarge(item.size)) return;
     if (!this.native && !document.hasFocus()) return;
     const mime = item.kind === 'text' ? 'text/plain' : (item.mime ?? 'application/octet-stream');
     if (item.kind === 'text') lastShared = b64(hash(utf8(item.text ?? '')));
@@ -1313,7 +1348,7 @@ Alpine.data('app', () => ({
   /** How an item opens in the preview, or undefined (saved only). */
   previewOf(item: ItemView): PreviewKind | undefined {
     if (item.error || item.unavailable || item.kind === 'text' || item.kind === 'folder' || this.interrupted(item)) return undefined;
-    return previewKind(item.name, item.mime);
+    return shownKind({ ...item, whole: item.previewless && !item.thumb });
   },
 
   isVideo(item: ItemView) {
@@ -1442,8 +1477,9 @@ Alpine.data('app', () => ({
   /** The image of the viewer cannot be shown here (a format this device does not read). */
   onViewerImageError() {
     if (this.viewer.open && this.viewer.kind === 'image' && this.viewer.src) {
+      const item = this.viewerItem;
       this.viewer.src = '';
-      this.viewer.error = this.t(hint('viewer.unreadable'));
+      if (item) this.viewer.error = this.t(hint('viewer.unreadable', item));
     }
   },
 
@@ -1494,7 +1530,7 @@ Alpine.data('app', () => ({
           if (stale()) return;
           viewerUrl = URL.createObjectURL(c.blob!);
           this.viewer.src = viewerUrl;
-        } else this.viewer.error = this.t(hint('viewer.noPreview'));
+        } else this.viewer.error = this.t(hint('viewer.noPreview', item));
       } else if (kind === 'video') {
         await this.playVideo(groupId, item, stale);
       } else if (kind === 'audio') {
@@ -1515,7 +1551,7 @@ Alpine.data('app', () => ({
         const text = decodeStart(bytes, whole);
         textShown = text;
         const cut = drawLines((this as any).$refs.lines, text);
-        if (!whole || cut) this.viewer.note = this.t(hint('viewer.truncated'), { size: humanSize(item.size) });
+        if (!whole || cut) this.viewer.note = this.t(hint('viewer.truncated', item), { size: humanSize(item.size) });
         if (kind === 'markdown') await renderMarkdown((this as any).$refs.md, text);
       }
     } catch (err: any) {
@@ -1528,13 +1564,13 @@ Alpine.data('app', () => ({
 
   /**
    * Streams the video (it plays while it arrives); where it cannot be streamed (an older
-   * iPhone, a WebM…), downloads it whole first, if this device can play it at all.
+   * iPhone, a WebM…), downloads it whole first, unless it is large, if this device can play it.
    */
   async playVideo(groupId: string, item: ItemView, stale: () => boolean) {
     const video = this.videoEl()!;
     video.poster = item.thumb ?? '';
     const onError = () => {
-      if (!stale()) this.viewer.error = this.t(hint('viewer.unreadable'));
+      if (!stale()) this.viewer.error = this.t(hint('viewer.unreadable', item));
     };
     video.onerror = onError;
     video.addEventListener('streamerror', onError);
@@ -1551,8 +1587,8 @@ Alpine.data('app', () => ({
     } catch (err) {
       if (stale()) return;
       if (!(err instanceof NotStreamable)) throw err;
-      if (!video.canPlayType(item.mime || 'video/mp4')) {
-        this.viewer.error = this.t(hint('viewer.unreadable'));
+      if (isLarge(item.size) || !video.canPlayType(item.mime || 'video/mp4')) {
+        this.viewer.error = this.t(hint('viewer.unreadable', item));
         return;
       }
       const c = await this.contentOf(groupId, item);
@@ -1572,7 +1608,7 @@ Alpine.data('app', () => ({
   async playAudio(groupId: string, item: ItemView, stale: () => boolean) {
     const audio = this.audioEl()!;
     const onError = () => {
-      if (!stale()) this.viewer.error = this.t(hint('viewer.unreadable'));
+      if (!stale()) this.viewer.error = this.t(hint('viewer.unreadable', item));
     };
     audio.onerror = onError;
     audio.addEventListener('streamerror', onError);
@@ -1591,8 +1627,8 @@ Alpine.data('app', () => ({
     } catch (err) {
       if (stale()) return;
       if (!(err instanceof NotStreamable)) throw err;
-      if (!audio.canPlayType(item.mime || audioMime(item.name))) {
-        this.viewer.error = this.t(hint('viewer.unreadable'));
+      if (isLarge(item.size) || !audio.canPlayType(item.mime || audioMime(item.name))) {
+        this.viewer.error = this.t(hint('viewer.unreadable', item));
         return;
       }
       const c = await this.contentOf(groupId, item);
@@ -2426,13 +2462,12 @@ Alpine.data('app', () => ({
     try {
       if (files.length === 1 && !dirs.length) {
         open.browser?.setBusy(this.t('viewer.loading'));
-        const c = await this.contentOf(groupId, this.fileView(open, files[0]));
-        await platform.save(c.blob!, c.name ?? this.t('name.file'));
+        await this.saveContent(groupId, this.fileView(open, files[0]));
         return;
       }
-      const target = await chooseTarget(name, platform);
-      if (!target) return;
       const total = files.reduce((n, f) => n + f.size, 0);
+      const target = await chooseTarget(name, platform, total);
+      if (!target) return;
       const reader = engine.downloadReader(groupId, itemId, name, chunksOf(files));
       try {
         const pct = (done: number) => (total ? Math.round((done / total) * 100) : 100) + (this.lang === 'fr' ? ' %' : '%');
@@ -2444,12 +2479,12 @@ Alpine.data('app', () => ({
           (done) => open.browser?.setBusy(pct(done)),
         );
         if ('zip' in res) await platform.save(res.zip, name + '.zip');
-        else this.toast(this.t('folder.saved', { where: res.where }));
+        else if ('where' in res) this.toast(this.t('folder.saved', { where: res.where }));
       } finally {
         reader.close();
       }
     } catch (err: any) {
-      this.toast(failure('toast.error', err));
+      if (!(err instanceof SaveCancelledError)) this.toast(failure('toast.error', err));
     } finally {
       open.browser?.setBusy('');
     }
@@ -2478,7 +2513,7 @@ Alpine.data('app', () => ({
     let reader: ContentReader | undefined;
     try {
       // asked first: a browser's folder picker needs the tap
-      const target = await chooseTarget(name, platform);
+      const target = await chooseTarget(name, platform, item.size ?? 0);
       if (!target) return;
       reader = engine.downloadReader(groupId, item.id, name, item.chunks);
       const r = reader;
@@ -2489,9 +2524,9 @@ Alpine.data('app', () => ({
         emptyDirs(index),
       );
       if ('zip' in res) await platform.save(res.zip, name + '.zip');
-      else this.toast(this.t('folder.saved', { where: res.where }));
+      else if ('where' in res) this.toast(this.t('folder.saved', { where: res.where }));
     } catch (err: any) {
-      this.toast(failure('toast.error', err));
+      if (!(err instanceof SaveCancelledError)) this.toast(failure('toast.error', err));
     } finally {
       reader?.close();
     }

@@ -175,6 +175,20 @@ Ce document garde les choix structurants et ce qui est réellement implémenté 
   (évènement `progress` du relais à chaque bloc reçu) ; « Copier » et « Enregistrer » attendent
   la fin, et la réception automatique (Mac, notification, boîte aux lettres) ne part qu'à ce
   moment-là. Sans nouveau bloc depuis 30 s : « envoi en pause ».
+- **Gros fichiers** (100 Mo et plus, quel que soit le groupe ; `ui/file-save.ts`) : écrits sur le
+  disque au fur et à mesure, jamais entiers en mémoire (2 Go sur une tablette de 4 Go fermaient
+  l'onglet, le 2027-01-01). Applis : emplacement demandé d'abord ; sur ordinateur, `nom.part`
+  jusqu'à la fin. Chrome et Edge sur ordinateur : `showSaveFilePicker`. Ailleurs (Brave, qui le
+  bloque, Firefox, Chrome sur Android) : un téléchargement du navigateur, dont le service worker
+  fournit les octets (`platform/save-stream.ts`). Pas OPFS : Brave le limite à 2 Go. Safari : comme
+  avant. Un dossier en ZIP suit le même chemin. Un enregistrement interrompu ne laisse rien.
+  Ordinateur : un gros fichier reçu ne va plus de lui-même dans le presse-papier (il serait chargé entier).
+  Seulement « Enregistrer » : ni « Copier », ni « Ouvrir », ni lecture d'une vidéo qui ne se lit pas en
+  continu (MKV, WebM), qui le chargeraient entier ; MP4, MOV, musique, PDF et texte s'ouvrent toujours
+  dans l'appli (`shownKind`).
+- Débit sur une petite tablette (Lenovo TB125FU, Brave, 5 GHz, 2027-01-01) : environ 3 Mo/s, limité
+  par le déchiffrement en JavaScript (XChaCha20-Poly1305, 60 % du temps du fil principal), pas par
+  le Wi-Fi.
 - **Aperçus** (photo, vidéo, audio, PDF, texte, Markdown), dans l'appli, sans enregistrer :
   - faits par l'**émetteur** pour ce qui s'affiche avant tout téléchargement, joints à l'en-tête
     chiffré : aperçu de 720 px au plus de côté, JPEG progressif qualité 85 (encodeur maison,
@@ -191,7 +205,7 @@ Ce document garde les choix structurants et ce qui est réellement implémenté 
     d'avance, et garde la connexion ouverte en arrière-plan tant qu'il est ouvert ;
   - **vidéo en continu** : MediaSource (ManagedMediaSource sur iPhone, iOS 17.1+) et mp4box.js
     (BSD-3), qui lit l'index d'un MP4/MOV où qu'il soit et le découpe en fragments ; ~30 s
-    d'avance en mémoire. Ailleurs (WebM, iOS plus ancien) : téléchargement entier puis lecture ;
+    d'avance en mémoire. Ailleurs (WebM, iOS plus ancien) : téléchargement entier puis lecture, sauf pour un gros fichier ;
   - **audio en continu** : M4A par le même chemin (mp4box, piste son seule) ; MP3 donné tel quel à
     MediaSource (`audio/mpeg`, horodaté par le navigateur), un saut part de la trame trouvée à la
     place du moment (table des matières Xing/Info, sinon débit) ; Opus (Ogg) remballé à la volée
